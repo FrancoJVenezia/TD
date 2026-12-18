@@ -54,6 +54,14 @@ func get_earned_gems() -> int:
 	return total
 
 
+func is_waiting_next_wave() -> bool:
+	return _waiting_next_wave
+
+
+func get_between_waves_time_left() -> float:
+	return maxf(_between_waves_timer, 0.0)
+
+
 func start_next_wave() -> void:
 	if level_data == null or _all_cleared:
 		return

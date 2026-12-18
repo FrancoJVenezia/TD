@@ -1,0 +1,52 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_script"]
+
+[node name="HUD" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Root" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/Root"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HealthLabel" type="Label" parent="Margin/Root/TopBar"]
+layout_mode = 2
+text = "❤ 20"
+
+[node name="GoldLabel" type="Label" parent="Margin/Root/TopBar"]
+layout_mode = 2
+text = "💰 150"
+
+[node name="WaveLabel" type="Label" parent="Margin/Root/TopBar"]
+layout_mode = 2
+text = "Oleada 1 / 1"
+
+[node name="Spacer" type="Control" parent="Margin/Root"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomBar" type="HBoxContainer" parent="Margin/Root"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NextWaveButton" type="Button" parent="Margin/Root/BottomBar"]
+layout_mode = 2
+text = "Siguiente oleada"
+
+[node name="SpeedButton" type="Button" parent="Margin/Root/BottomBar"]
+layout_mode = 2
+text = "x1"

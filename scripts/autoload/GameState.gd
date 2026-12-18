@@ -28,6 +28,10 @@ func get_wave_manager() -> WaveManager:
 	return _level_node.wave_manager if _level_node != null else null
 
 
+func get_level() -> Level:
+	return _level_node
+
+
 func change_state(new_state: State) -> void:
 	if new_state == current:
 		return
