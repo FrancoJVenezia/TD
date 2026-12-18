@@ -1,25 +1,25 @@
 class_name Level extends Node3D
 
 
-const ENEMY = preload("uid://dcrlrjiiupykg")
+const LEVEL_DATA_PATH: String = "res://data/levels/level_01.tres"
+
 @onready var tower: Tower = $Tower
 
 @onready var enemy_path: Path3D = $EnemyPath
 @onready var base: Node3D = $Base
 @onready var build_slots: Node3D = $BuildSlots
 @onready var health: Health = $Base/Health
+@onready var wave_manager: WaveManager = $WaveManager
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	Wallet.reset_run_currency(150)
+	var level_data: LevelData = load(LEVEL_DATA_PATH)
+	Wallet.reset_run_currency(level_data.starting_gold)
 	EventBus.enemy_reached_base.connect(on_enemy_reached_base)
 	EventBus.enemy_died.connect(_on_enemy_died)
-	var e := ENEMY.instantiate()
-	
-	$EnemyPath.add_child(e)     # ⚠️ hijo del Path3D, NO del Level
-	e.setup(load("res://data/enemies/grunt.tres"))
-	e.progress = 0.0
 	tower.setup(load("res://data/towers/arrow_tower.tres"))
+	wave_manager.setup(level_data, enemy_path)
+	wave_manager.start_next_wave()
 	print('Vida actual: ', health.current)
 
 

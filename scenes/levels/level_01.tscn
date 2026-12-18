@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/build_controller.gd" id="5_build_controller"]
 [ext_resource type="PackedScene" path="res://scenes/ui/build_menu.tscn" id="6_build_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/tower_panel.tscn" id="7_tower_panel"]
+[ext_resource type="Script" path="res://scripts/wave_manager.gd" id="8_wave_manager"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_445s5"]
 albedo_color = Color(0.5, 0.5, 0.5, 1)
@@ -61,6 +62,9 @@ path_joined = false
 
 [node name="BuildController" type="Node" parent="."]
 script = ExtResource("5_build_controller")
+
+[node name="WaveManager" type="Node" parent="."]
+script = ExtResource("8_wave_manager")
 
 [node name="TestUI" type="CanvasLayer" parent="."]
 
