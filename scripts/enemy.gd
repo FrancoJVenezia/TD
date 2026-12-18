@@ -1,12 +1,13 @@
 class_name Enemy extends PathFollow3D
 
 var data: EnemyData
-var speed: float = 3.0        # en F1 pasa a ser stats.get_stat(MOVE_SPEED)
+var stats := StatBlock.new()
 @onready var health: Health = $Health
 
 func setup(enemy_data: EnemyData) -> void:
 	data = enemy_data
-	speed = data.move_speed
+	stats.set_base(StatId.MOVE_SPEED, data.move_speed)
+	stats.set_base(StatId.GOLD_REWARD, float(data.gold_reward))
 	health.armor = data.armor
 	health.set_max_health(data.max_health, false)
 	health.died.connect(_on_died)
@@ -14,9 +15,13 @@ func setup(enemy_data: EnemyData) -> void:
 	$Model.add_child(m)
 
 func _physics_process(delta: float) -> void:
-	progress += speed * delta
+	stats.tick(delta)
+	progress += stats.get_stat(StatId.MOVE_SPEED) * delta
 	if progress_ratio >= 1.0:
 		_reach_base()
+
+func get_gold_reward() -> int:
+	return int(stats.get_stat(StatId.GOLD_REWARD))
 
 func _reach_base() -> void:
 	EventBus.enemy_reached_base.emit(self)
