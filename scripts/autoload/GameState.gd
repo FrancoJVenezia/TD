@@ -21,6 +21,11 @@ const _VALID_TRANSITIONS: Dictionary = {
 var current: State = State.MENU
 var current_level_data: LevelData
 var _level_node: Level = null
+var _gems_awarded: bool = false
+
+
+func get_wave_manager() -> WaveManager:
+	return _level_node.wave_manager if _level_node != null else null
 
 
 func change_state(new_state: State) -> void:
@@ -32,6 +37,11 @@ func change_state(new_state: State) -> void:
 		])
 	var from := current
 	current = new_state
+	match new_state:
+		State.PLAYING:
+			get_tree().paused = false
+		State.DEFEAT, State.VICTORY:
+			get_tree().paused = true
 	state_changed.emit(from, new_state)
 	EventBus.game_state_changed.emit(from, new_state)
 
@@ -42,6 +52,7 @@ func start_level(data: LevelData) -> void:
 		return
 
 	current_level_data = data
+	_gems_awarded = false
 	_unload_level()
 
 	if current != State.LEVEL_SELECT and current != State.PLAYING:
@@ -53,6 +64,8 @@ func start_level(data: LevelData) -> void:
 		return
 	_scene_root().add_child(_level_node)
 
+	_level_node.health.set_max_health(data.base_health, false)
+	_level_node.health.current = data.base_health
 	Wallet.reset_run_currency(data.starting_gold)
 	_level_node.wave_manager.setup(data, _level_node.enemy_path)
 	_level_node.wave_manager.start_next_wave()
@@ -72,6 +85,7 @@ func restart_level() -> void:
 func quit_to_menu() -> void:
 	_unload_level()
 	current_level_data = null
+	get_tree().paused = false
 	change_state(State.MENU)
 
 
@@ -91,8 +105,20 @@ func _unload_level() -> void:
 
 
 func _on_base_died() -> void:
+	_award_run_gems()
 	change_state(State.DEFEAT)
 
 
 func _on_all_waves_cleared() -> void:
+	_award_run_gems()
 	change_state(State.VICTORY)
+
+
+## Las gems de las boss waves completadas se ganan aunque el run se pierda.
+func _award_run_gems() -> void:
+	if _gems_awarded or _level_node == null:
+		return
+	_gems_awarded = true
+	var gems := _level_node.wave_manager.get_earned_gems()
+	if gems > 0:
+		Wallet.add(Wallet.GEMS, gems)

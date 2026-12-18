@@ -20,6 +20,7 @@ var _pending: Array = []
 var _between_waves_timer: float = 0.0
 var _waiting_next_wave: bool = false
 var _all_cleared: bool = false
+var _cleared_waves: Array[int] = []
 
 
 func setup(data: LevelData, path: Path3D) -> void:
@@ -40,6 +41,17 @@ func reset() -> void:
 	_between_waves_timer = 0.0
 	_waiting_next_wave = false
 	_all_cleared = false
+	_cleared_waves.clear()
+
+
+## Gems de las boss waves que sí se completaron en este run.
+func get_earned_gems() -> int:
+	if level_data == null:
+		return 0
+	var total := 0
+	for index in _cleared_waves:
+		total += level_data.waves[index].gems_reward
+	return total
 
 
 func start_next_wave() -> void:
@@ -127,6 +139,7 @@ func _check_cleared() -> void:
 	if current_index < 0:
 		return
 
+	_cleared_waves.append(current_index)
 	wave_cleared.emit(current_index)
 	EventBus.wave_cleared.emit(current_index)
 
