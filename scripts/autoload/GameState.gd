@@ -44,7 +44,7 @@ func change_state(new_state: State) -> void:
 	match new_state:
 		State.PLAYING:
 			get_tree().paused = false
-		State.DEFEAT, State.VICTORY:
+		State.PAUSED, State.DEFEAT, State.VICTORY:
 			get_tree().paused = true
 	state_changed.emit(from, new_state)
 	EventBus.game_state_changed.emit(from, new_state)

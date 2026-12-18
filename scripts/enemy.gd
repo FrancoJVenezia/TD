@@ -11,8 +11,9 @@ func setup(enemy_data: EnemyData) -> void:
 	health.armor = data.armor
 	health.set_max_health(data.max_health, false)
 	health.died.connect(_on_died)
-	var m := data.model_scene.instantiate()
-	$Model.add_child(m)
+	if data.model_scene != null:
+		var m := data.model_scene.instantiate()
+		$Model.add_child(m)
 
 func _physics_process(delta: float) -> void:
 	stats.tick(delta)

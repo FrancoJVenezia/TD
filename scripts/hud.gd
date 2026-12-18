@@ -3,8 +3,6 @@ extends CanvasLayer
 ## HUD: todo se actualiza por señal. La única excepción es el countdown,
 ## que escribe el label solo cuando cambia el segundo entero.
 
-const SPEEDS: Array[float] = [1.0, 2.0, 3.0]
-
 @onready var _health_label: Label = $Margin/Root/TopBar/HealthLabel
 @onready var _gold_label: Label = $Margin/Root/TopBar/GoldLabel
 @onready var _wave_label: Label = $Margin/Root/TopBar/WaveLabel
@@ -13,7 +11,6 @@ const SPEEDS: Array[float] = [1.0, 2.0, 3.0]
 
 var _health: Health
 var _last_countdown: int = -1
-var _speed_index: int = 0
 
 
 func _ready() -> void:
@@ -21,9 +18,11 @@ func _ready() -> void:
 	Wallet.balance_changed.connect(_on_balance_changed)
 	EventBus.wave_started.connect(_on_wave_started)
 	GameState.state_changed.connect(_on_state_changed)
+	TimeControl.speed_changed.connect(_on_speed_changed)
 	_next_wave_button.pressed.connect(_on_next_wave_pressed)
-	_speed_button.pressed.connect(_on_speed_pressed)
+	_speed_button.pressed.connect(TimeControl.cycle_speed)
 	_gold_label.text = "💰 %d" % Wallet.get_balance(Wallet.GOLD)
+	_speed_button.text = "x%d" % int(TimeControl.get_speed())
 	_next_wave_button.text = "Siguiente oleada"
 	_next_wave_button.disabled = true
 
@@ -52,9 +51,6 @@ func _on_state_changed(_from: int, to: int) -> void:
 	if to != GameState.State.PLAYING:
 		return
 
-	Engine.time_scale = 1.0
-	_speed_index = 0
-	_speed_button.text = "x1"
 	_connect_level_health()
 	var level := GameState.get_level()
 	if level != null:
@@ -100,7 +96,5 @@ func _on_next_wave_pressed() -> void:
 		wm.start_next_wave()
 
 
-func _on_speed_pressed() -> void:
-	_speed_index = (_speed_index + 1) % SPEEDS.size()
-	Engine.time_scale = SPEEDS[_speed_index]
-	_speed_button.text = "x%d" % int(SPEEDS[_speed_index])
+func _on_speed_changed(value: float) -> void:
+	_speed_button.text = "x%d" % int(value)
