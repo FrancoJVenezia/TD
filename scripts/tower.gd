@@ -1,8 +1,10 @@
 class_name Tower extends Node3D
 
 const MODIFIER_TICK_INTERVAL: float = 0.1
+const SELL_RATIO: float = 0.6
 
 var data: TowerData
+var level: int = 0
 var invested_gold: int = 0
 var stats := StatBlock.new()
 var _in_range: Array[Enemy] = []
@@ -58,6 +60,32 @@ func setup(tower_data: TowerData) -> void:
 		_model.add_child(data.model_scene.instantiate())
 	if is_node_ready():
 		_refresh_range()
+
+
+func can_upgrade() -> bool:
+	return data != null and level < data.upgrade_levels.size()
+
+
+func get_upgrade_cost() -> int:
+	if not can_upgrade():
+		return 0
+	return data.upgrade_levels[level].cost
+
+
+func apply_upgrade() -> void:
+	if not can_upgrade():
+		return
+	var lv := data.upgrade_levels[level]
+	var src := StringName("level_%d" % level)
+	stats.add_modifier(Modifier.new(StatId.DAMAGE, Modifier.Mode.PCT_ADD, lv.damage_mult - 1.0, src))
+	stats.add_modifier(Modifier.new(StatId.FIRE_RATE, Modifier.Mode.PCT_ADD, lv.fire_rate_mult - 1.0, src))
+	stats.add_modifier(Modifier.new(StatId.RANGE, Modifier.Mode.PCT_ADD, lv.attack_range_mult - 1.0, src))
+	level += 1
+	_refresh_range()
+
+
+func get_sell_value() -> int:
+	return int(invested_gold * SELL_RATIO)
 
 
 func _validate_target() -> void:

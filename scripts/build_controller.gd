@@ -11,6 +11,7 @@ var _hovered: BuildSlot
 var _selected: BuildSlot
 
 @onready var _build_menu: BuildMenu = get_node("../TestUI/BuildMenu")
+@onready var _tower_panel: TowerPanel = get_node("../TestUI/TowerPanel")
 
 
 func _physics_process(_delta: float) -> void:
@@ -66,10 +67,13 @@ func _set_hovered_slot(slot: BuildSlot) -> void:
 
 
 func _on_slot_selected(slot: BuildSlot) -> void:
-	if not slot.is_free():
-		return
 	_selected = slot
-	_build_menu.open_for_slot(slot)
+	if slot.is_free():
+		_tower_panel.close()
+		_build_menu.open_for_slot(slot)
+	else:
+		_build_menu.close()
+		_tower_panel.open_for(slot.occupant)
 
 
 func _on_tower_chosen(data: TowerData) -> void:
@@ -85,4 +89,26 @@ func _on_tower_chosen(data: TowerData) -> void:
 	tower.setup(data)
 	tower.invested_gold = data.cost
 	_build_menu.close()
+	_selected = null
+
+
+func _on_upgrade_requested(tower: Tower) -> void:
+	if not is_instance_valid(tower) or not tower.can_upgrade():
+		return
+	var cost := tower.get_upgrade_cost()
+	if not Wallet.try_spend(Wallet.GOLD, cost):
+		return
+	tower.invested_gold += cost
+	tower.apply_upgrade()
+	_tower_panel.refresh()
+
+
+func _on_sell_requested(tower: Tower) -> void:
+	if not is_instance_valid(tower) or not is_instance_valid(_selected):
+		return
+	if _selected.occupant != tower:
+		return
+	Wallet.add(Wallet.GOLD, tower.get_sell_value())
+	_tower_panel.close()
+	_selected.clear()
 	_selected = null
