@@ -1,8 +1,6 @@
 class_name Level extends Node3D
 
 
-const LEVEL_DATA_PATH: String = "res://data/levels/level_01.tres"
-
 @onready var tower: Tower = $Tower
 
 @onready var enemy_path: Path3D = $EnemyPath
@@ -11,15 +9,12 @@ const LEVEL_DATA_PATH: String = "res://data/levels/level_01.tres"
 @onready var health: Health = $Base/Health
 @onready var wave_manager: WaveManager = $WaveManager
 
-# Called when the node enters the scene tree for the first time.
+# El Level no se inicializa solo: GameState lo instancia, resetea el oro y
+# arranca las oleadas. Acá solo se conectan las señales propias del nivel.
 func _ready() -> void:
-	var level_data: LevelData = load(LEVEL_DATA_PATH)
-	Wallet.reset_run_currency(level_data.starting_gold)
 	EventBus.enemy_reached_base.connect(on_enemy_reached_base)
 	EventBus.enemy_died.connect(_on_enemy_died)
 	tower.setup(load("res://data/towers/arrow_tower.tres"))
-	wave_manager.setup(level_data, enemy_path)
-	wave_manager.start_next_wave()
 	print('Vida actual: ', health.current)
 
 
