@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_73sii"]
+
+[resource]
+script = ExtResource("1_73sii")
+id = &"boss"
+display_name = "Boss"
+max_health = 4000.0
+move_speed = 1.5
+armor = 3.0
+gold_reward = 25
+gems_reward = 3
+scale_multiplier = 2.0
+metadata/_custom_type_script = "uid://dx3ia0oobvi50"

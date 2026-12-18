@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_wrwnl")
+id = &"tank"
 max_health = 400.0
 move_speed = 1.5
 armor = 3.0

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_yyxed")
+id = &"runner"
 max_health = 50.0
 move_speed = 6.0
 gold_reward = 8
