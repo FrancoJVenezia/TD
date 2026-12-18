@@ -5,9 +5,12 @@ signal slot_hover_changed(slot: BuildSlot)
 
 const SLOT_COLLISION_MASK: int = 1 << 4
 const RAY_LENGTH: float = 1000.0
+const TOWER_SCENE: PackedScene = preload("res://scenes/towers/tower.tscn")
 
 var _hovered: BuildSlot
 var _selected: BuildSlot
+
+@onready var _build_menu: BuildMenu = get_node("../TestUI/BuildMenu")
 
 
 func _physics_process(_delta: float) -> void:
@@ -63,4 +66,23 @@ func _set_hovered_slot(slot: BuildSlot) -> void:
 
 
 func _on_slot_selected(slot: BuildSlot) -> void:
-	print("Slot seleccionado: ", slot.name)
+	if not slot.is_free():
+		return
+	_selected = slot
+	_build_menu.open_for_slot(slot)
+
+
+func _on_tower_chosen(data: TowerData) -> void:
+	if not is_instance_valid(_selected) or not _selected.is_free():
+		return
+	if not Wallet.try_spend(Wallet.GOLD, data.cost):
+		return
+	var tower := TOWER_SCENE.instantiate() as Tower
+	if tower == null:
+		Wallet.add(Wallet.GOLD, data.cost)
+		return
+	_selected.place_tower(tower)
+	tower.setup(data)
+	tower.invested_gold = data.cost
+	_build_menu.close()
+	_selected = null

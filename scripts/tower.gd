@@ -3,6 +3,7 @@ class_name Tower extends Node3D
 const MODIFIER_TICK_INTERVAL: float = 0.1
 
 var data: TowerData
+var invested_gold: int = 0
 var stats := StatBlock.new()
 var _in_range: Array[Enemy] = []
 var _current_target: Enemy

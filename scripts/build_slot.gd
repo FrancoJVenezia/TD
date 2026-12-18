@@ -34,4 +34,3 @@ func set_highlight(on: bool) -> void:
 	if material == null:
 		return
 	material.albedo_color = Color(0.25, 0.9, 0.35, 0.55) if on else Color(0.2, 0.65, 1.0, 0.4)
-

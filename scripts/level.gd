@@ -11,6 +11,7 @@ const ENEMY = preload("uid://dcrlrjiiupykg")
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	Wallet.reset_run_currency(100)
 	EventBus.enemy_reached_base.connect(on_enemy_reached_base)
 	var e := ENEMY.instantiate()
 	
