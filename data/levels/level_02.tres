@@ -1,0 +1,156 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tower_data.gd" id="1_td"]
+[ext_resource type="Resource" path="res://data/towers/arrow_tower.tres" id="2_arrow"]
+[ext_resource type="PackedScene" path="res://scenes/levels/level_02.tscn" id="3_scene"]
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="4_ld"]
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="5_wd"]
+[ext_resource type="Script" path="res://scripts/data/spawn_group.gd" id="6_sg"]
+[ext_resource type="Resource" path="res://data/enemies/grunt.tres" id="7_grunt"]
+[ext_resource type="Resource" path="res://data/enemies/runner.tres" id="8_runner"]
+[ext_resource type="Resource" path="res://data/enemies/tank.tres" id="9_tank"]
+[ext_resource type="Resource" path="res://data/enemies/boss.tres" id="10_boss"]
+[ext_resource type="Resource" path="res://data/towers/cannon_tower.tres" id="11_cannon"]
+[ext_resource type="Resource" path="res://data/towers/frost_tower.tres" id="12_frost"]
+[ext_resource type="Resource" path="res://data/towers/support_tower.tres" id="13_support"]
+[ext_resource type="Texture2D" path="res://assets/ui/map_level_02.png" id="14_preview"]
+
+[sub_resource type="Resource" id="SG_1a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("7_grunt")
+count = 10
+interval = 0.9
+
+[sub_resource type="Resource" id="W_1"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_1a")])
+
+[sub_resource type="Resource" id="SG_2a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("7_grunt")
+count = 8
+interval = 0.85
+
+[sub_resource type="Resource" id="SG_2b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("8_runner")
+count = 6
+interval = 0.65
+delay = 2.5
+
+[sub_resource type="Resource" id="W_2"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_2a"), SubResource("SG_2b")])
+
+[sub_resource type="Resource" id="SG_3a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("8_runner")
+count = 10
+interval = 0.6
+
+[sub_resource type="Resource" id="SG_3b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 2
+interval = 2.2
+delay = 2.0
+
+[sub_resource type="Resource" id="W_3"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_3a"), SubResource("SG_3b")])
+
+[sub_resource type="Resource" id="SG_4a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("7_grunt")
+count = 12
+interval = 0.75
+
+[sub_resource type="Resource" id="SG_4b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 4
+interval = 1.8
+delay = 2.0
+
+[sub_resource type="Resource" id="W_4"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_4a"), SubResource("SG_4b")])
+
+[sub_resource type="Resource" id="SG_5a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("8_runner")
+count = 12
+interval = 0.55
+
+[sub_resource type="Resource" id="SG_5b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 5
+interval = 1.6
+delay = 1.5
+
+[sub_resource type="Resource" id="W_5"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_5a"), SubResource("SG_5b")])
+
+[sub_resource type="Resource" id="SG_6a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("7_grunt")
+count = 16
+interval = 0.6
+
+[sub_resource type="Resource" id="SG_6b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("8_runner")
+count = 8
+interval = 0.5
+delay = 2.0
+
+[sub_resource type="Resource" id="SG_6c"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 4
+interval = 1.8
+delay = 3.5
+
+[sub_resource type="Resource" id="W_6"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_6a"), SubResource("SG_6b"), SubResource("SG_6c")])
+
+[sub_resource type="Resource" id="SG_7a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("8_runner")
+count = 8
+interval = 0.6
+
+[sub_resource type="Resource" id="SG_7b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 3
+interval = 2.0
+delay = 2.0
+
+[sub_resource type="Resource" id="SG_7c"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("10_boss")
+count = 1
+interval = 1.0
+delay = 4.5
+
+[sub_resource type="Resource" id="W_7"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_7a"), SubResource("SG_7b"), SubResource("SG_7c")])
+is_boss_wave = true
+
+[resource]
+script = ExtResource("4_ld")
+display_name = "Cañón Carmesí"
+description = "Un cañón rojizo con curvas cerradas y 7 oleadas implacables. Aprovechá el fuego cruzado."
+difficulty = "Difícil"
+preview_texture = ExtResource("14_preview")
+scene = ExtResource("3_scene")
+starting_gold = 180
+base_health = 20
+time_between_waves = 12.0
+waves = Array[ExtResource("5_wd")]([SubResource("W_1"), SubResource("W_2"), SubResource("W_3"), SubResource("W_4"), SubResource("W_5"), SubResource("W_6"), SubResource("W_7")])
+available_towers = Array[ExtResource("1_td")]([ExtResource("2_arrow"), ExtResource("11_cannon"), ExtResource("12_frost"), ExtResource("13_support")])

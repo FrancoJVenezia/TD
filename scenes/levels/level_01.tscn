@@ -2,19 +2,21 @@
 
 [ext_resource type="Script" uid="uid://cw0udg76a0wmr" path="res://scripts/level.gd" id="1_qdh5e"]
 [ext_resource type="Script" uid="uid://uvegd81h83w7" path="res://scripts/core/health.gd" id="2_50wog"]
-[ext_resource type="PackedScene" uid="uid://ci4501adc61vj" path="res://scenes/towers/tower.tscn" id="3_2djvx"]
 [ext_resource type="PackedScene" path="res://scenes/levels/build_slot.tscn" id="4_build_slot"]
 [ext_resource type="Script" path="res://scripts/build_controller.gd" id="5_build_controller"]
 [ext_resource type="PackedScene" path="res://scenes/ui/build_menu.tscn" id="6_build_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/tower_panel.tscn" id="7_tower_panel"]
 [ext_resource type="Script" path="res://scripts/wave_manager.gd" id="8_wave_manager"]
+[ext_resource type="PackedScene" path="res://scenes/levels/citadel_base.tscn" id="9_citadel"]
+[ext_resource type="Script" path="res://scripts/core/level_scenery.gd" id="10_scenery"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_445s5"]
-albedo_color = Color(0.5, 0.5, 0.5, 1)
+albedo_color = Color(0.22, 0.36, 0.16, 1)
+roughness = 0.92
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_50wog"]
 material = SubResource("StandardMaterial3D_445s5")
-size = Vector2(40, 40)
+size = Vector2(46, 46)
 
 [sub_resource type="Curve3D" id="Curve3D_1ey3t"]
 _data = {
@@ -23,33 +25,63 @@ _data = {
 }
 point_count = 17
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hhfpc"]
-albedo_color = Color(0, 0.24269372, 1, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_path"]
+albedo_color = Color(0.62, 0.52, 0.36, 1)
+roughness = 0.94
 
-[sub_resource type="BoxMesh" id="BoxMesh_t0hvh"]
-material = SubResource("StandardMaterial3D_hhfpc")
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.24, 0.45, 0.78, 1)
+sky_horizon_color = Color(0.76, 0.78, 0.76, 1)
+ground_bottom_color = Color(0.14, 0.19, 0.12, 1)
+ground_horizon_color = Color(0.58, 0.58, 0.48, 1)
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.05
+ssao_enabled = true
+ssao_radius = 1.1
+ssao_intensity = 1.3
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.12
+fog_enabled = true
+fog_light_color = Color(0.74, 0.79, 0.82, 1)
+fog_density = 0.004
 
 [node name="Level_01" type="Node3D" unique_id=683390276]
 script = ExtResource("1_qdh5e")
 metadata/_custom_type_script = "uid://cw0udg76a0wmr"
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=379091844]
-transform = Transform3D(-0.2537579, -0.39804456, 0.881571, 0, 0.9114033, 0.41151434, -0.96726775, 0.10442501, -0.23127578, 0, 0, 0)
-light_color = Color(1, 1, 0.81352156, 1)
+transform = Transform3D(0.7660444, -0.4545195, 0.4545195, 0, 0.7071068, 0.7071068, -0.6427876, -0.5416752, 0.5416752, 0, 12, 0)
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 1.35
 shadow_enabled = true
+directional_shadow_blend_splits = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
 
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=51724355]
 mesh = SubResource("PlaneMesh_50wog")
 
 [node name="EnemyPath" type="Path3D" parent="." unique_id=160853750]
-transform = Transform3D(1, 0, 0, 0, 0.1, 0, 0, 0, 1, 0, 0, 0)
 curve = SubResource("Curve3D_1ey3t")
 
 [node name="CSGPolygon3D" type="CSGPolygon3D" parent="EnemyPath" unique_id=48904318]
+polygon = PackedVector2Array(-0.92, 0.01, 0.92, 0.01, 0.82, 0.07, -0.82, 0.07)
 mode = 2
 path_node = NodePath("..")
 path_interval_type = 0
-path_interval = 1.0
+path_interval = 0.75
 path_simplify_angle = 0.0
 path_rotation = 2
 path_rotation_accurate = false
@@ -57,8 +89,53 @@ path_local = false
 path_continuous_u = true
 path_u_distance = 1.0
 path_joined = false
+material = SubResource("StandardMaterial3D_path")
 
 [node name="BuildSlots" type="Node3D" parent="." unique_id=1887118405]
+
+[node name="BuildSlot1" parent="BuildSlots" unique_id=1843373488 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7543416, 0, -10.111646)
+
+[node name="BuildSlot2" parent="BuildSlots" unique_id=608380669 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -7)
+
+[node name="BuildSlot3" parent="BuildSlots" unique_id=559473116 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.633541, 0, -7.153263)
+
+[node name="BuildSlot4" parent="BuildSlots" unique_id=254802345 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5431776, 0, -2.7156935)
+
+[node name="BuildSlot5" parent="BuildSlots" unique_id=413689673 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -1.6084776)
+
+[node name="BuildSlot6" parent="BuildSlots" unique_id=467366087 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6656933, 0, 2.3235908)
+
+[node name="BuildSlot7" parent="BuildSlots" unique_id=1189898145 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.003197, 0, 3)
+
+[node name="BuildSlot8" parent="BuildSlots" unique_id=1890383063 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 7.0146904)
+
+[node name="BuildSlot9" parent="BuildSlots" unique_id=885532009 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 8)
+
+[node name="BuildSlot10" parent="BuildSlots" unique_id=3437763 instance=ExtResource("4_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4496226, 0, 9.469931)
+
+[node name="Base" type="Node3D" parent="." unique_id=1659158335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, 11.45)
+
+[node name="CitadelModel" parent="Base" instance=ExtResource("9_citadel")]
+
+[node name="Health" type="Node" parent="Base" unique_id=765161206]
+script = ExtResource("2_50wog")
+metadata/_custom_type_script = "uid://uvegd81h83w7"
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("10_scenery")
+biome = 0
+prop_seed = 101
 
 [node name="BuildController" type="Node" parent="."]
 script = ExtResource("5_build_controller")
@@ -67,63 +144,21 @@ script = ExtResource("5_build_controller")
 script = ExtResource("8_wave_manager")
 
 [node name="TestUI" type="CanvasLayer" parent="."]
+layer = 6
 
 [node name="BuildMenu" parent="TestUI" instance=ExtResource("6_build_menu")]
 
 [node name="TowerPanel" parent="TestUI" instance=ExtResource("7_tower_panel")]
 
-[connection signal="slot_selected" from="BuildController" to="BuildController" method="_on_slot_selected"]
-[connection signal="tower_chosen" from="TestUI/BuildMenu" to="BuildController" method="_on_tower_chosen"]
-[connection signal="upgrade_requested" from="TestUI/TowerPanel" to="BuildController" method="_on_upgrade_requested"]
-[connection signal="sell_requested" from="TestUI/TowerPanel" to="BuildController" method="_on_sell_requested"]
-
-[node name="BuildSlot1" parent="BuildSlots" unique_id=1843373488 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7543416, 0.3189276, -10.111646)
-
-[node name="BuildSlot2" parent="BuildSlots" unique_id=608380669 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.05, -7)
-
-[node name="BuildSlot3" parent="BuildSlots" unique_id=559473116 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.633541, 0.05, -7.153263)
-
-[node name="BuildSlot4" parent="BuildSlots" unique_id=254802345 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5431776, 0.05, -2.7156935)
-
-[node name="BuildSlot5" parent="BuildSlots" unique_id=413689673 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, -1.6084776)
-
-[node name="BuildSlot6" parent="BuildSlots" unique_id=467366087 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6656933, 0.05, 2.3235908)
-
-[node name="BuildSlot7" parent="BuildSlots" unique_id=1189898145 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.003197, 0.05, 3)
-
-[node name="BuildSlot8" parent="BuildSlots" unique_id=1890383063 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.05, 7.0146904)
-
-[node name="BuildSlot9" parent="BuildSlots" unique_id=885532009 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.05, 8)
-
-[node name="BuildSlot10" parent="BuildSlots" unique_id=3437763 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4496226, 0.05, 9.469931)
-
-[node name="Base" type="Node3D" parent="." unique_id=1659158335]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7810383, 0.5, 11.108313)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Base" unique_id=1569529217]
-mesh = SubResource("BoxMesh_t0hvh")
-
-[node name="Health" type="Node" parent="Base" unique_id=765161206]
-script = ExtResource("2_50wog")
-metadata/_custom_type_script = "uid://uvegd81h83w7"
-
 [node name="Camera3D" type="Camera3D" parent="." unique_id=486455848]
 transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, 20, 14)
 projection = 1
 current = true
-size = 20.0
+size = 22.0
 
 [node name="Projectiles Root" type="Node3D" parent="." unique_id=2095388487]
 
-[node name="Tower" parent="." unique_id=1079095775 instance=ExtResource("3_2djvx")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.136179, 0.65396595, 1.7186608)
+[connection signal="slot_selected" from="BuildController" to="BuildController" method="_on_slot_selected"]
+[connection signal="tower_chosen" from="TestUI/BuildMenu" to="BuildController" method="_on_tower_chosen"]
+[connection signal="upgrade_requested" from="TestUI/TowerPanel" to="BuildController" method="_on_upgrade_requested"]
+[connection signal="sell_requested" from="TestUI/TowerPanel" to="BuildController" method="_on_sell_requested"]

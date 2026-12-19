@@ -1,0 +1,131 @@
+[gd_scene load_steps=16 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Stone"]
+albedo_color = Color(0.56, 0.54, 0.5, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_StoneDark"]
+albedo_color = Color(0.36, 0.37, 0.4, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Roof"]
+albedo_color = Color(0.18, 0.28, 0.46, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_Gold"]
+albedo_color = Color(0.86, 0.67, 0.28, 1)
+metallic = 0.65
+roughness = 0.32
+
+[sub_resource type="StandardMaterial3D" id="Mat_Gate"]
+albedo_color = Color(0.28, 0.18, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Crystal"]
+albedo_color = Color(0.38, 0.85, 1, 1)
+emission_enabled = true
+emission = Color(0.28, 0.78, 1, 1)
+emission_energy_multiplier = 2.2
+roughness = 0.15
+
+[sub_resource type="BoxMesh" id="Mesh_Plinth"]
+size = Vector3(3.4, 0.35, 2.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Wall"]
+size = Vector3(2.8, 1.35, 1.7)
+
+[sub_resource type="CylinderMesh" id="Mesh_Turret"]
+top_radius = 0.48
+bottom_radius = 0.56
+height = 2.0
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="Mesh_Roof"]
+top_radius = 0.04
+bottom_radius = 0.64
+height = 0.95
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="Mesh_Keep"]
+size = Vector3(1.25, 1.9, 1.15)
+
+[sub_resource type="BoxMesh" id="Mesh_Gate"]
+size = Vector3(0.95, 1.0, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_Trim"]
+size = Vector3(2.92, 0.14, 1.82)
+
+[sub_resource type="SphereMesh" id="Mesh_Crystal"]
+radius = 0.34
+height = 0.92
+radial_segments = 6
+rings = 2
+
+[sub_resource type="TorusMesh" id="Mesh_Halo"]
+inner_radius = 0.44
+outer_radius = 0.52
+rings = 16
+ring_segments = 6
+
+[node name="CitadelModel" type="Node3D"]
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
+mesh = SubResource("Mesh_Plinth")
+material_override = SubResource("Mat_StoneDark")
+
+[node name="MainWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("Mesh_Wall")
+material_override = SubResource("Mat_Stone")
+
+[node name="GoldTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+mesh = SubResource("Mesh_Trim")
+material_override = SubResource("Mat_Gold")
+
+[node name="Keep" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.1)
+mesh = SubResource("Mesh_Keep")
+material_override = SubResource("Mat_Stone")
+
+[node name="Gate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, -0.82)
+mesh = SubResource("Mesh_Gate")
+material_override = SubResource("Mat_Gate")
+
+[node name="TurretLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 1.25, -0.55)
+mesh = SubResource("Mesh_Turret")
+material_override = SubResource("Mat_Stone")
+
+[node name="RoofLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 2.68, -0.55)
+mesh = SubResource("Mesh_Roof")
+material_override = SubResource("Mat_Roof")
+
+[node name="TurretRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.25, -0.55)
+mesh = SubResource("Mesh_Turret")
+material_override = SubResource("Mat_Stone")
+
+[node name="RoofRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 2.68, -0.55)
+mesh = SubResource("Mesh_Roof")
+material_override = SubResource("Mat_Roof")
+
+[node name="ArcaneCrystal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0.1)
+mesh = SubResource("Mesh_Crystal")
+material_override = SubResource("Mat_Crystal")
+
+[node name="CrystalHalo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.92, 0.39, 0, -0.39, 0.92, 0, 3.25, 0.1)
+mesh = SubResource("Mesh_Halo")
+material_override = SubResource("Mat_Gold")
+
+[node name="CrystalLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -0.2)
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 1.6
+omni_range = 6.5
