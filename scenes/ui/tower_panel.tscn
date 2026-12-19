@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/tower_panel.gd" id="1_script"]
 
 [node name="TowerPanel" type="Control"]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,8 +20,8 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -276.0
-offset_top = -200.0
+offset_left = -336.0
+offset_top = -278.0
 offset_right = -16.0
 offset_bottom = -16.0
 grow_horizontal = 0
@@ -28,23 +29,70 @@ grow_vertical = 0
 
 [node name="VBox" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="NameLabel" type="Label" parent="Panel/VBox"]
+[node name="Header" type="HBoxContainer" parent="Panel/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Panel/VBox/Header"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleBox" type="VBoxContainer" parent="Panel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="NameLabel" type="Label" parent="Panel/VBox/Header/TitleBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
 text = "Torre"
 
-[node name="LevelLabel" type="Label" parent="Panel/VBox"]
+[node name="LevelLabel" type="Label" parent="Panel/VBox/Header/TitleBox"]
 layout_mode = 2
-text = "Nivel 1"
+theme_override_colors/font_color = Color(0.956863, 0.807843, 0.454902, 1)
+theme_override_font_sizes/font_size = 13
+text = "Nivel 1 / 3"
 
-[node name="StatsLabel" type="Label" parent="Panel/VBox"]
+[node name="CloseButton" type="Button" parent="Panel/VBox/Header"]
+custom_minimum_size = Vector2(30, 28)
 layout_mode = 2
+size_flags_vertical = 0
+text = "X"
+
+[node name="StatsBox" type="PanelContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="StatsLabel" type="Label" parent="Panel/VBox/StatsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.96, 1)
+theme_override_font_sizes/font_size = 13
 text = "Daño 0 · Cadencia 0/s · Rango 0"
+autowrap_mode = 3
 
-[node name="UpgradeButton" type="Button" parent="Panel/VBox"]
+[node name="TargetButton" type="Button" parent="Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
+text = "Objetivo: Primero"
+
+[node name="Actions" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="UpgradeButton" type="Button" parent="Panel/VBox/Actions"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
 text = "Mejorar"
 
-[node name="SellButton" type="Button" parent="Panel/VBox"]
+[node name="SellButton" type="Button" parent="Panel/VBox/Actions"]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DangerButton"
 text = "Vender"

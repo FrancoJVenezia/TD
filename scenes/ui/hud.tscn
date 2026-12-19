@@ -1,10 +1,54 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_health.png" id="2_health"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_gold.png" id="3_gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_gems.png" id="4_gems"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_wave.png" id="5_wave"]
 
 [node name="HUD" type="CanvasLayer"]
+layer = 5
 process_mode = 3
 script = ExtResource("1_script")
+
+[node name="BossBar" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 74.0
+offset_right = 260.0
+offset_bottom = 160.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"CardPanel"
+
+[node name="VBox" type="VBoxContainer" parent="BossBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="BossName" type="Label" parent="BossBar/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.956863, 0.807843, 0.454902, 1)
+theme_override_font_sizes/font_size = 18
+text = "Boss"
+horizontal_alignment = 1
+
+[node name="BossHealth" type="ProgressBar" parent="BossBar/VBox"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="BossHpLabel" type="Label" parent="BossBar/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.88, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+text = "100 / 100 HP"
+horizontal_alignment = 1
 
 [node name="Margin" type="MarginContainer" parent="."]
 anchors_preset = 15
@@ -13,6 +57,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="Root" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -21,18 +69,110 @@ mouse_filter = 2
 [node name="TopBar" type="HBoxContainer" parent="Margin/Root"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="HealthLabel" type="Label" parent="Margin/Root/TopBar"]
+[node name="HealthPill" type="PanelContainer" parent="Margin/Root/TopBar"]
 layout_mode = 2
-text = "❤ 20"
+theme_type_variation = &"HudPill"
 
-[node name="GoldLabel" type="Label" parent="Margin/Root/TopBar"]
+[node name="HBox" type="HBoxContainer" parent="Margin/Root/TopBar/HealthPill"]
 layout_mode = 2
-text = "💰 150"
+theme_override_constants/separation = 8
 
-[node name="WaveLabel" type="Label" parent="Margin/Root/TopBar"]
+[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/HealthPill/HBox"]
+custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
-text = "Oleada 1 / 1"
+texture = ExtResource("2_health")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthLabel" type="Label" parent="Margin/Root/TopBar/HealthPill/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "20"
+vertical_alignment = 1
+
+[node name="GoldPill" type="PanelContainer" parent="Margin/Root/TopBar"]
+layout_mode = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Margin/Root/TopBar/GoldPill"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/GoldPill/HBox"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+texture = ExtResource("3_gold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoldLabel" type="Label" parent="Margin/Root/TopBar/GoldPill/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.956863, 0.807843, 0.454902, 1)
+theme_override_font_sizes/font_size = 18
+text = "150"
+vertical_alignment = 1
+
+[node name="GemsPill" type="PanelContainer" parent="Margin/Root/TopBar"]
+layout_mode = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Margin/Root/TopBar/GemsPill"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/GemsPill/HBox"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+texture = ExtResource("4_gems")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GemsLabel" type="Label" parent="Margin/Root/TopBar/GemsPill/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788235, 0.564706, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "0"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Margin/Root/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WavePill" type="PanelContainer" parent="Margin/Root/TopBar"]
+layout_mode = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Margin/Root/TopBar/WavePill"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/WavePill/HBox"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+texture = ExtResource("5_wave")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WaveLabel" type="Label" parent="Margin/Root/TopBar/WavePill/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Oleada 1 / 5"
+vertical_alignment = 1
+
+[node name="SpeedButton" type="Button" parent="Margin/Root/TopBar"]
+custom_minimum_size = Vector2(60, 40)
+layout_mode = 2
+tooltip_text = "Cambiar velocidad (Tab)"
+text = "x1"
+
+[node name="PauseButton" type="Button" parent="Margin/Root/TopBar"]
+custom_minimum_size = Vector2(88, 40)
+layout_mode = 2
+tooltip_text = "Pausar partida (Espacio / Esc)"
+text = "Pausa"
 
 [node name="Spacer" type="Control" parent="Margin/Root"]
 layout_mode = 2
@@ -43,10 +183,30 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="NextWaveButton" type="Button" parent="Margin/Root/BottomBar"]
+[node name="WaveBox" type="VBoxContainer" parent="Margin/Root/BottomBar"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NextWavePreview" type="PanelContainer" parent="Margin/Root/BottomBar/WaveBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="PreviewLabel" type="Label" parent="Margin/Root/BottomBar/WaveBox/NextWavePreview"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "Próxima oleada"
+
+[node name="NextWaveButton" type="Button" parent="Margin/Root/BottomBar/WaveBox"]
+custom_minimum_size = Vector2(228, 46)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "Siguiente oleada"
 
-[node name="SpeedButton" type="Button" parent="Margin/Root/BottomBar"]
+[node name="BottomSpacer" type="Control" parent="Margin/Root/BottomBar"]
 layout_mode = 2
-text = "x1"
+size_flags_horizontal = 3
+mouse_filter = 2

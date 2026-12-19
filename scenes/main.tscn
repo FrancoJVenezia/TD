@@ -1,9 +1,13 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/defeat_screen.tscn" id="2_defeat"]
 [ext_resource type="PackedScene" path="res://scenes/ui/victory_screen.tscn" id="3_victory"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_screen.tscn" id="5_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/level_select_screen.tscn" id="6_level_select"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_screen.tscn" id="7_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/upgrades_screen.tscn" id="8_upgrades"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -11,93 +15,20 @@ script = ExtResource("1_main")
 [node name="Projectiles Root" type="Node3D" parent="."]
 
 [node name="HUD" parent="." instance=ExtResource("4_hud")]
+layer = 5
 
 [node name="UI" type="CanvasLayer" parent="."]
+layer = 10
 process_mode = 3
+
+[node name="MenuScreen" parent="UI" instance=ExtResource("5_menu")]
+
+[node name="LevelSelectScreen" parent="UI" instance=ExtResource("6_level_select")]
+
+[node name="PauseScreen" parent="UI" instance=ExtResource("7_pause")]
 
 [node name="DefeatScreen" parent="UI" instance=ExtResource("2_defeat")]
 
 [node name="VictoryScreen" parent="UI" instance=ExtResource("3_victory")]
 
-[node name="MenuScreen" type="Control" parent="UI"]
-visible = false
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="PanelContainer" parent="UI/MenuScreen"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -120.0
-offset_right = 160.0
-offset_bottom = 120.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="VBox" type="VBoxContainer" parent="UI/MenuScreen/Panel"]
-layout_mode = 2
-alignment = 1
-
-[node name="Title" type="Label" parent="UI/MenuScreen/Panel/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "TD"
-horizontal_alignment = 1
-
-[node name="PlayButton" type="Button" parent="UI/MenuScreen/Panel/VBox"]
-layout_mode = 2
-text = "Jugar"
-
-[node name="UpgradesButton" type="Button" parent="UI/MenuScreen/Panel/VBox"]
-layout_mode = 2
-text = "Mejoras"
-
-[node name="UpgradesScreen" type="Control" parent="UI"]
-visible = false
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="PanelContainer" parent="UI/UpgradesScreen"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -100.0
-offset_right = 160.0
-offset_bottom = 100.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="VBox" type="VBoxContainer" parent="UI/UpgradesScreen/Panel"]
-layout_mode = 2
-alignment = 1
-
-[node name="Title" type="Label" parent="UI/UpgradesScreen/Panel/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Mejoras"
-horizontal_alignment = 1
-
-[node name="Info" type="Label" parent="UI/UpgradesScreen/Panel/VBox"]
-layout_mode = 2
-text = "Próximamente (F5)"
-horizontal_alignment = 1
-
-[node name="BackButton" type="Button" parent="UI/UpgradesScreen/Panel/VBox"]
-layout_mode = 2
-text = "Volver"
+[node name="UpgradesScreen" parent="UI" instance=ExtResource("8_upgrades")]

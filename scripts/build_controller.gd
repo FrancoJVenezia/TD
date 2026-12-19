@@ -14,22 +14,46 @@ var _selected: BuildSlot
 @onready var _tower_panel: TowerPanel = get_node("../TestUI/TowerPanel")
 
 
+func _ready() -> void:
+	_build_menu.close_requested.connect(clear_selection)
+	_tower_panel.close_requested.connect(clear_selection)
+
+
 func _physics_process(_delta: float) -> void:
+	if GameState.current != GameState.State.PLAYING:
+		_set_hovered_slot(null)
+		return
 	_update_hovered_slot()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameState.current != GameState.State.PLAYING:
+		return
 	if not event is InputEventMouseButton:
 		return
 	var mouse_event := event as InputEventMouseButton
-	if not mouse_event.pressed or mouse_event.button_index != MOUSE_BUTTON_LEFT:
+	if not mouse_event.pressed:
+		return
+
+	if mouse_event.button_index == MOUSE_BUTTON_RIGHT:
+		clear_selection()
+		return
+
+	if mouse_event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if _hovered == null:
+		clear_selection()
 		return
 
 	_selected = _hovered
 	slot_selected.emit(_selected)
 	get_viewport().set_input_as_handled()
+
+
+func clear_selection() -> void:
+	_build_menu.close()
+	_tower_panel.close()
+	_selected = null
 
 
 func _update_hovered_slot() -> void:
@@ -88,6 +112,7 @@ func _on_tower_chosen(data: TowerData) -> void:
 	_selected.place_tower(tower)
 	tower.setup(data)
 	tower.invested_gold = data.cost
+	EventBus.tower_placed.emit(tower)
 	_build_menu.close()
 	_selected = null
 
@@ -100,6 +125,7 @@ func _on_upgrade_requested(tower: Tower) -> void:
 		return
 	tower.invested_gold += cost
 	tower.apply_upgrade()
+	EventBus.tower_upgraded.emit(tower)
 	_tower_panel.refresh()
 
 
@@ -109,6 +135,7 @@ func _on_sell_requested(tower: Tower) -> void:
 	if _selected.occupant != tower:
 		return
 	Wallet.add(Wallet.GOLD, tower.get_sell_value())
+	EventBus.tower_sold.emit(tower)
 	_tower_panel.close()
 	_selected.clear()
 	_selected = null

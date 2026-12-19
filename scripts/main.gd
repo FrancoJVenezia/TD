@@ -1,64 +1,105 @@
 extends Node
 
-const LEVEL_01_PATH: String = "res://data/levels/level_01.tres"
+## Raíz del juego. Conecta las pantallas de UI con GameState y arranca en MENU.
 
+const LEVEL_PATHS: Array[String] = [
+	"res://data/levels/level_01.tres",
+	"res://data/levels/level_02.tres",
+]
+
+@export var levels: Array[LevelData] = []
+
+@onready var _menu_screen: MenuScreen = $UI/MenuScreen
+@onready var _level_select_screen: LevelSelectScreen = $UI/LevelSelectScreen
+@onready var _pause_screen: PauseScreen = $UI/PauseScreen
 @onready var _defeat_screen: EndScreen = $UI/DefeatScreen
 @onready var _victory_screen: EndScreen = $UI/VictoryScreen
-@onready var _menu_screen: Control = $UI/MenuScreen
-@onready var _upgrades_screen: Control = $UI/UpgradesScreen
-@onready var _play_button: Button = $UI/MenuScreen/Panel/VBox/PlayButton
-@onready var _menu_upgrades_button: Button = $UI/MenuScreen/Panel/VBox/UpgradesButton
-@onready var _upgrades_back_button: Button = $UI/UpgradesScreen/Panel/VBox/BackButton
-
-var _level_data: LevelData
+@onready var _upgrades_screen: UpgradesScreen = $UI/UpgradesScreen
 
 
 func _ready() -> void:
-	_level_data = load(LEVEL_01_PATH)
+	if levels.is_empty():
+		for path in LEVEL_PATHS:
+			if ResourceLoader.exists(path):
+				var lv := load(path) as LevelData
+				if lv != null:
+					levels.append(lv)
+	_level_select_screen.set_levels(levels)
+
 	GameState.state_changed.connect(_on_state_changed)
+
+	_menu_screen.play_pressed.connect(GameState.go_to_level_select)
+	_menu_screen.upgrades_pressed.connect(GameState.open_meta_shop)
+	_menu_screen.quit_pressed.connect(_quit_game)
+
+	_level_select_screen.level_selected.connect(GameState.start_level)
+	_level_select_screen.back_pressed.connect(GameState.quit_to_menu)
+
+	_pause_screen.resume_pressed.connect(func() -> void: TimeControl.pause(false))
+	_pause_screen.retry_pressed.connect(GameState.restart_level)
+	_pause_screen.level_select_pressed.connect(GameState.go_to_level_select)
+	_pause_screen.menu_pressed.connect(GameState.quit_to_menu)
+
 	_defeat_screen.retry_pressed.connect(GameState.restart_level)
 	_defeat_screen.menu_pressed.connect(GameState.quit_to_menu)
-	_defeat_screen.upgrades_pressed.connect(_open_upgrades)
+	_defeat_screen.upgrades_pressed.connect(GameState.open_meta_shop)
+	_defeat_screen.level_select_pressed.connect(GameState.go_to_level_select)
+
 	_victory_screen.retry_pressed.connect(GameState.restart_level)
 	_victory_screen.menu_pressed.connect(GameState.quit_to_menu)
-	_victory_screen.upgrades_pressed.connect(_open_upgrades)
-	_play_button.pressed.connect(_play)
-	_menu_upgrades_button.pressed.connect(_open_upgrades)
-	_upgrades_back_button.pressed.connect(GameState.quit_to_menu)
-	_play()
+	_victory_screen.upgrades_pressed.connect(GameState.open_meta_shop)
+	_victory_screen.level_select_pressed.connect(GameState.go_to_level_select)
+
+	_upgrades_screen.back_pressed.connect(GameState.close_meta_shop)
+
+	# El juego siempre inicia en el menú principal, nunca directo en un nivel.
+	_on_state_changed(GameState.current, GameState.current)
 
 
-func _play() -> void:
-	if _level_data != null:
-		GameState.start_level(_level_data)
-
-
-func _open_upgrades() -> void:
-	GameState.change_state(GameState.State.META_SHOP)
+func _quit_game() -> void:
+	MetaProgress.save_game()
+	get_tree().quit()
 
 
 func _on_state_changed(_from: int, to: int) -> void:
+	_menu_screen.visible = false
+	_level_select_screen.visible = false
+	_pause_screen.visible = false
 	_defeat_screen.hide_screen()
 	_victory_screen.hide_screen()
-	_menu_screen.visible = to == GameState.State.MENU
-	_upgrades_screen.visible = to == GameState.State.META_SHOP
+	_upgrades_screen.visible = false
 
 	match to:
+		GameState.State.MENU:
+			_menu_screen.show_menu()
+		GameState.State.LEVEL_SELECT:
+			_level_select_screen.show_select()
+		GameState.State.PAUSED:
+			_pause_screen.show_pause()
+		GameState.State.META_SHOP:
+			_upgrades_screen.show_shop()
 		GameState.State.DEFEAT:
-			_defeat_screen.show_result("Derrota", _defeat_detail())
+			_defeat_screen.show_result("DERROTA", _defeat_detail())
 		GameState.State.VICTORY:
-			_victory_screen.show_result("¡Victoria!", _victory_detail())
+			_victory_screen.show_result("¡VICTORIA!", _victory_detail())
 
 
 func _defeat_detail() -> String:
 	var wm := GameState.get_wave_manager()
 	if wm == null:
 		return ""
-	return "Llegaste a la oleada %d · +%d gems" % [wm.current_index + 1, wm.get_earned_gems()]
+	return "Llegaste a la oleada %d de %d · Gemas ganadas: +%d" % [
+		wm.current_index + 1,
+		wm.level_data.waves.size(),
+		wm.get_earned_gems(),
+	]
 
 
 func _victory_detail() -> String:
 	var wm := GameState.get_wave_manager()
 	if wm == null:
 		return ""
-	return "Completaste las %d oleadas · +%d gems" % [wm.level_data.waves.size(), wm.get_earned_gems()]
+	return "Completaste las %d oleadas · Gemas ganadas: +%d" % [
+		wm.level_data.waves.size(),
+		wm.get_earned_gems(),
+	]

@@ -1,9 +1,13 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/build_menu.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/towers/arrow_tower.tres" id="2_tower"]
+[ext_resource type="Resource" path="res://data/towers/cannon_tower.tres" id="3_cannon"]
+[ext_resource type="Resource" path="res://data/towers/frost_tower.tres" id="4_frost"]
+[ext_resource type="Resource" path="res://data/towers/support_tower.tres" id="5_support"]
 
 [node name="BuildMenu" type="Control"]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,19 +16,42 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
-available_towers = Array[ExtResource("2_tower")]([ExtResource("2_tower")])
+available_towers = Array[ExtResource("2_tower")]([ExtResource("2_tower"), ExtResource("3_cannon"), ExtResource("4_frost"), ExtResource("5_support")])
 
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 12
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -132.0
+offset_left = -260.0
+offset_top = -194.0
+offset_right = 260.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel"]
+[node name="VBox" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
-alignment = 1
+theme_override_constants/separation = 8
 
+[node name="Header" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionLabel"
+theme_override_font_sizes/font_size = 15
+text = "CONSTRUIR TORRE"
+
+[node name="CloseButton" type="Button" parent="Panel/VBox/Header"]
+custom_minimum_size = Vector2(30, 28)
+layout_mode = 2
+text = "X"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
