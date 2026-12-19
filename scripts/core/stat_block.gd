@@ -15,6 +15,9 @@ func set_base(stat: int, value: float) -> void:
 	_dirty = true
 	stat_changed.emit(stat, get_stat(stat))
 
+func get_base(stat: int) -> float:
+	return _base.get(stat, 0.0)
+
 func get_stat(stat: int) -> float:
 	if _dirty:
 		_cache.clear()
@@ -23,7 +26,18 @@ func get_stat(stat: int) -> float:
 		_cache[stat] = _compute(stat)
 	return _cache[stat]
 
+# Si el modifier trae source, reemplaza al existente con el mismo (stat, source)
+# en vez de acumularse: así el slow refresca su duración, no su intensidad.
 func add_modifier(m: Modifier) -> void:
+	if m == null:
+		return
+	if m.source != &"":
+		for i in _mods.size():
+			if _mods[i].stat == m.stat and _mods[i].source == m.source:
+				_mods[i] = m
+				_dirty = true
+				stat_changed.emit(m.stat, get_stat(m.stat))
+				return
 	_mods.append(m)
 	_dirty = true
 	stat_changed.emit(m.stat, get_stat(m.stat))

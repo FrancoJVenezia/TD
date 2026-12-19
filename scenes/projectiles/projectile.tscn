@@ -1,12 +1,9 @@
-[gd_scene format=3 uid="uid://dpxmv5p7j88h4"]
+[gd_scene load_steps=3 format=3 uid="uid://dpxmv5p7j88h4"]
 
 [ext_resource type="Script" uid="uid://ocyjkxiyceli" path="res://scenes/projectiles/projectile.gd" id="1_dtkph"]
+[ext_resource type="PackedScene" path="res://assets/models/projectile_arrow.glb" id="2_arrow"]
 
-[sub_resource type="SphereMesh" id="SphereMesh_hhfpc"]
-
-[node name="Projectile" type="Node3D" unique_id=1000312473]
+[node name="Projectile" type="Node3D"]
 script = ExtResource("1_dtkph")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1798075928]
-transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0, 0, 0)
-mesh = SubResource("SphereMesh_hhfpc")
+[node name="Arrow" parent="." instance=ExtResource("2_arrow")]
