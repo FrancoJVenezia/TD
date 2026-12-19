@@ -1,3 +1,38 @@
-# Godot 4+ specific ignores
+# Godot editor data
 .godot/
+.import/
+
+# Export artifacts
+/export/
+*.apk
+*.aab
+*.ipa
+*.exe
+*.x86_64
+*.x86_32
+*.arm32
+*.arm64
+*.pck
+*.zip
+
+# C# / Mono build output
+.mono/
+bin/
+obj/
+*.csproj.user
+*.sln.user
+*.user
+
+# IDE and OS files
+.vs/
+.vscode/settings.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Android project output
 /android/
+
+# Python
+__pycache__/

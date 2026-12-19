@@ -1,49 +1,61 @@
-# AGENTS.md
+# TD — guía para agentes
 
-Instrucciones para agentes de código (Codex, Claude Code y otros) que trabajen en este repositorio.
+Tower defense 3D en **Godot 4.7** (Forward Plus, Jolt Physics, D3D12 en Windows), escrito en **GDScript**. Usar siempre sintaxis y APIs de Godot 4.7; nunca patrones de Godot 3.
 
-## Proyecto
+- Editor: `F:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`
+- Escena principal: `res://scenes/levels/level_01.tscn` (flujo completo en `res://scenes/main.tscn`).
 
-"TD" es un tower defense 3D en **Godot 4.7** (Forward Plus, Jolt Physics, D3D12 en Windows), escrito en **GDScript**. Usar siempre sintaxis y APIs de Godot 4.7; nunca patrones de Godot 3.
-
-- Editor: Godot de Steam, en `F:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`.
-- Escena principal: `res://scenes/levels/level_01.tscn`.
-- `.godot/` es la caché del editor: no se edita ni se commitea.
-
-## Tareas
-
-Las tareas del juego viven en el tablero **TD** de Trello: https://trello.com/b/T7cqMdTz/td. Los commits usan los códigos de las tarjetas (`[F0.1]`, `f1.2`…). Antes de implementar algo, leer la tarjeta correspondiente.
+## Ahorro de tokens (obligatorio)
+- Respondé corto y en español. Nada de resúmenes, planes largos ni repetir código que no cambió.
+- Editá con cambios mínimos (diff/patch). No reescribas archivos enteros.
+- Leé solo los archivos que necesitás. Buscá con grep antes de abrir un archivo y leé solo el rango de líneas que importa.
+- No leas ni busques en: `.godot/`, `addons/`, `assets/` (binarios), `*.import`, `*.uid`, `.git/`.
+- Los `.tscn` grandes (niveles) solo se leen si la tarea es sobre esa escena.
+- Cargá una skill de `.agents/skills/` solo si la tarea toca ese tema (ver la tabla). Nunca "por las dudas".
+- No uses subagentes.
 
 ## Arquitectura
-
-- **Autoloads** (`scripts/autoload/`):
-  - `EventBus`: señales globales de combate, economía, oleadas y estado de juego. Los sistemas se comunican por acá, no con referencias directas.
-  - `Wallet`, `MetaProgress`, `GameState`: todavía vacíos.
-- **Núcleo** (`scripts/core/`):
-  - `StatBlock` + `Modifier` (modos FLAT / PCT_ADD / PCT_MULT, con duración opcional) para todos los stats modificables. `MOVE_SPEED` y `FIRE_RATE` tienen un piso del 10 % del valor base.
-  - `Health`: vida, armadura y muerte.
-  - `DamageInfo`.
-  - `StatId`.
-- **Datos como Resources** (`scripts/data/` define las clases, `data/` tiene las instancias `.tres`): `EnemyData`, `TowerData` y `TowerLevelData`. El balance se edita en los `.tres`, no en el código.
+- **Autoloads** (`scripts/autoload/`): `EventBus` (señales globales de combate, economía, oleadas y estado), `GameState`, `MetaProgress`, `Wallet`, `time_control`, `audio_manager`. Los sistemas se comunican por señales/EventBus, no con referencias directas.
+- **Núcleo** (`scripts/core/`): `StatBlock` + `Modifier` (FLAT / PCT_ADD / PCT_MULT, duración opcional; piso 10 % en `MOVE_SPEED` y `FIRE_RATE`), `StatId`, `Health` (vida, armadura, muerte), `DamageInfo`, `targeting`, `combat_vfx`, `level_scenery`.
+- **Datos como Resources** (`scripts/data/` define las clases, `data/` tiene las instancias `.tres`): `EnemyData`, `TowerData`, `TowerLevelData`, `LevelData`, `WaveData`, `SpawnGroup`, `EffectData`, `UpgradeData`. El balance se edita en los `.tres`, no en el código.
 - **Enemigos**: `Enemy extends PathFollow3D`. Se instancian como hijos del `Path3D` del nivel, no del `Level`.
 - **Capas de física**: `world`, `enemy`, `tower_range`, `projectile`, `build_slot`.
 
 ## Convenciones
-
 - `fire_rate` se mide en **disparos por segundo**.
-- Comentarios en español.
-- Tipado estático en GDScript (`:=`, tipos en parámetros y retornos).
+- Comentarios en español. Tipado estático en GDScript (`:=`, tipos en parámetros y retornos).
 - Antes de crear un commit o hacer push, pedir aprobación explícita al usuario y esperar su respuesta en otro mensaje. La aprobación automática de la aplicación no reemplaza esta confirmación.
+- Tareas en Trello (desactivado en `.codex/config.toml` para ahorrar tokens): https://trello.com/b/T7cqMdTz/td. Los commits usan los códigos de las tarjetas (`[F0.1]`, `f1.2`…).
 
-## Herramientas instaladas
+## Verificar (en vez de razonar largo)
+Después de cada cambio corré:
+```
+python tools/ai/verificar.py                      # lint + corre la escena principal
+python tools/ai/verificar.py res://scenes/x.tscn  # corre una escena puntual
+python tools/ai/verificar.py --solo-lint          # sin abrir Godot, instantáneo
+```
+Imprime `OK` o una línea por problema, con el arreglo sugerido. No leas los scripts de `tools/ai/`, solo ejecutalos.
+Si agregaste un `class_name` nuevo, corré antes: `& "F:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe" --headless --path . --import`
 
-- **Skills** (`.agents/skills/` para Codex, `.claude/skills/` para Claude; son las mismas):
-  - GodotPrompter: 59 skills de Godot. Empezar por `using-godot-prompter`.
-  - awesome-gamedev-agent-skills: 74 skills multi-motor, entre ellas `tower-defense`. `router` elige la adecuada.
-  - `godot`, de haxqer: scripts para inspeccionar, validar, testear y exportar.
-- **Subagentes** de GodotPrompter: `.codex/agents/` y `.claude/agents/`.
-- **MCP**:
-  - `godot` (Coding-Solo/godot-mcp): lanza el editor y corre el juego. Configurado en `.codex/config.toml` y `.mcp.json`.
-  - `godot-ai`: plugin en `addons/godot_ai/` que da acceso al editor abierto. Se configura desde su dock en Godot.
-  - Trello.
+## Skills (`.agents/skills/<nombre>/SKILL.md`)
+| Tema de la tarea | Skill |
+|---|---|
+| Sintaxis o patrones de GDScript | godot-gdscript |
+| Escenas, instanciar, autoloads | godot-nodes-scenes |
+| Editar un `.tscn`/`.tres` como texto | godot-tscn |
+| Recursos `.tres` / `Resource` custom | godot-resources |
+| Señales y grupos | godot-signals-groups |
+| Colisiones, capas, raycasts | godot-physics |
+| Luces, materiales, entorno 3D | godot-3d-essentials |
+| Shaders | godot-shaders |
+| AnimationPlayer, Tween | godot-animation |
+| HUD, menús | godot-ui-control |
+| Feedback de golpes, shake, hit-stop | game-feel |
+| IA de enemigos | game-ai |
+| Diseño de tower defense (oleadas, economía) | tower-defense |
+
+## MCP y licencias
+- `godot` (Coding-Solo/godot-mcp): configurado en `.codex/config.toml` y `.mcp.json`.
+- `godot-ai`: plugin en `addons/godot_ai/` (se configura desde su dock en Godot).
+- Trello: desactivado en `.codex/config.toml` para ahorrar tokens.
 - Licencias de terceros: `.agents/THIRD_PARTY/`.
