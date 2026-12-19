@@ -9,19 +9,21 @@ signal state_changed(from: State, to: State)
 
 ## Transiciones esperadas. Solo avisa si es inválida; no bloquea el flujo.
 const _VALID_TRANSITIONS: Dictionary = {
-	State.MENU: [State.LEVEL_SELECT],
-	State.LEVEL_SELECT: [State.MENU, State.PLAYING],
-	State.PLAYING: [State.PAUSED, State.DEFEAT, State.VICTORY],
-	State.PAUSED: [State.PLAYING, State.MENU],
-	State.DEFEAT: [State.META_SHOP, State.LEVEL_SELECT, State.PLAYING, State.MENU],
-	State.VICTORY: [State.META_SHOP, State.LEVEL_SELECT, State.PLAYING, State.MENU],
-	State.META_SHOP: [State.LEVEL_SELECT, State.MENU],
+	State.MENU: [State.LEVEL_SELECT, State.PLAYING, State.META_SHOP],
+	State.LEVEL_SELECT: [State.MENU, State.PLAYING, State.META_SHOP],
+	State.PLAYING: [State.PAUSED, State.DEFEAT, State.VICTORY, State.MENU, State.LEVEL_SELECT],
+	State.PAUSED: [State.PLAYING, State.MENU, State.LEVEL_SELECT],
+	State.DEFEAT: [State.PLAYING, State.MENU, State.LEVEL_SELECT, State.META_SHOP],
+	State.VICTORY: [State.PLAYING, State.MENU, State.LEVEL_SELECT, State.META_SHOP],
+	State.META_SHOP: [State.MENU, State.LEVEL_SELECT, State.DEFEAT, State.VICTORY],
 }
 
 var current: State = State.MENU
 var current_level_data: LevelData
 var _level_node: Level = null
 var _gems_awarded: bool = false
+## Estado desde el que se abrió la tienda, para volver exactamente ahí.
+var _meta_return_state: State = State.MENU
 
 
 func get_wave_manager() -> WaveManager:
@@ -68,8 +70,9 @@ func start_level(data: LevelData) -> void:
 		return
 	_scene_root().add_child(_level_node)
 
-	_level_node.health.set_max_health(data.base_health, false)
-	_level_node.health.current = data.base_health
+	var base_health := data.base_health + MetaProgress.get_base_health_bonus()
+	_level_node.health.set_max_health(float(base_health), false)
+	_level_node.health.current = float(base_health)
 	Wallet.reset_run_currency(data.starting_gold)
 	_level_node.wave_manager.setup(data, _level_node.enemy_path)
 	_level_node.wave_manager.start_next_wave()
@@ -89,8 +92,39 @@ func restart_level() -> void:
 func quit_to_menu() -> void:
 	_unload_level()
 	current_level_data = null
-	get_tree().paused = false
+	TimeControl.set_paused(false)
+	TimeControl.set_speed(1.0)
 	change_state(State.MENU)
+
+
+## Vuelve al selector de niveles. Si venís de una partida (pausa, derrota o
+## victoria) libera el nivel y limpia pausa/velocidad antes de cambiar.
+func go_to_level_select() -> void:
+	if current in [State.PLAYING, State.PAUSED, State.DEFEAT, State.VICTORY]:
+		_unload_level()
+		current_level_data = null
+	TimeControl.set_paused(false)
+	TimeControl.set_speed(1.0)
+	change_state(State.LEVEL_SELECT)
+
+
+## Abre la tienda recordando de dónde vino (MENU, LEVEL_SELECT, DEFEAT o VICTORY).
+func open_meta_shop() -> void:
+	if current == State.META_SHOP:
+		return
+	match current:
+		State.MENU, State.LEVEL_SELECT, State.DEFEAT, State.VICTORY:
+			_meta_return_state = current
+		_:
+			_meta_return_state = State.MENU
+	change_state(State.META_SHOP)
+
+
+## Vuelve exactamente a la pantalla desde la que se abrió la tienda.
+func close_meta_shop() -> void:
+	if current != State.META_SHOP:
+		return
+	change_state(_meta_return_state)
 
 
 func _scene_root() -> Node:
@@ -126,3 +160,4 @@ func _award_run_gems() -> void:
 	var gems := _level_node.wave_manager.get_earned_gems()
 	if gems > 0:
 		Wallet.add(Wallet.GEMS, gems)
+	MetaProgress.save_game()

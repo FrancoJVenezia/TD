@@ -59,6 +59,12 @@ func pause(on: bool) -> void:
 		GameState.change_state(GameState.State.PLAYING)
 
 
+## Fuerza la pausa del árbol sin pasar por GameState. Solo para limpiezas de
+## flujo (volver al menú, cambiar de nivel): GameState sigue siendo el dueño.
+func set_paused(on: bool) -> void:
+	get_tree().paused = on
+
+
 func _apply_speed() -> void:
 	Engine.time_scale = SPEEDS[_index]
 	speed_changed.emit(SPEEDS[_index])

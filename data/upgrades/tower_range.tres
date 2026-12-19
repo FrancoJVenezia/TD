@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tower_range"
+display_name = "Rango de torres"
+description = "+5% de rango por nivel, a todas las torres."
+target = 0
+stat = 2
+mode = 1
+value_per_level = 0.05
+max_level = 5
+base_cost = 3
