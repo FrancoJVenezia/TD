@@ -1,19 +1,55 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu_screen.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/ui/menu_bg.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_gems.png" id="3_gems"]
+[ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="2_cinzel"]
+[ext_resource type="FontFile" path="res://assets/fonts/Outfit.ttf" id="3_outfit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_gems.png" id="4_gems"]
 
-[sub_resource type="Gradient" id="Gradient_shade"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.0313726, 0.0470588, 0.0784314, 0.96, 0.0313726, 0.0470588, 0.0784314, 0.82, 0.0313726, 0.0470588, 0.0784314, 0)
+[sub_resource type="Gradient" id="Gradient_wash"]
+offsets = PackedFloat32Array(0, 0.48, 1)
+colors = PackedColorArray(0.035, 0.047, 0.075, 0.68, 0.035, 0.047, 0.075, 0.34, 0.035, 0.047, 0.075, 0)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_shade"]
-gradient = SubResource("Gradient_shade")
+[sub_resource type="GradientTexture2D" id="GradientTex_wash"]
+gradient = SubResource("Gradient_wash")
 width = 256
 height = 8
 fill_from = Vector2(0, 0.5)
 fill_to = Vector2(1, 0.5)
+
+[sub_resource type="FontVariation" id="FontVar_Title"]
+base_font = ExtResource("2_cinzel")
+variation_opentype = {
+2003265652: 700
+}
+spacing_glyph = 7
+
+[sub_resource type="FontVariation" id="FontVar_SubTitle"]
+base_font = ExtResource("2_cinzel")
+variation_opentype = {
+2003265652: 500
+}
+spacing_glyph = 12
+
+[sub_resource type="FontVariation" id="FontVar_Eyebrow"]
+base_font = ExtResource("3_outfit")
+variation_opentype = {
+2003265652: 600
+}
+spacing_glyph = 6
+
+[sub_resource type="FontVariation" id="FontVar_Nav"]
+base_font = ExtResource("3_outfit")
+variation_opentype = {
+2003265652: 500
+}
+spacing_glyph = 4
+
+[sub_resource type="FontVariation" id="FontVar_Micro"]
+base_font = ExtResource("3_outfit")
+variation_opentype = {
+2003265652: 400
+}
+spacing_glyph = 3
 
 [node name="MenuScreen" type="Control"]
 layout_mode = 3
@@ -24,7 +60,17 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="LeftWash" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_right = 0.52
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTex_wash")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,98 +78,161 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_bg")
-expand_mode = 1
-stretch_mode = 6
+theme_override_constants/margin_left = 76
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 56
+theme_override_constants/margin_bottom = 44
 
-[node name="LeftShade" type="TextureRect" parent="."]
-layout_mode = 1
-anchor_right = 0.62
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
 mouse_filter = 2
-texture = SubResource("GradientTexture2D_shade")
-expand_mode = 1
 
-[node name="Content" type="MarginContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="TopSpacer" type="Control" parent="Margin/Layout"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 72
-theme_override_constants/margin_top = 48
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 48
 
-[node name="VBox" type="VBoxContainer" parent="Content"]
-custom_minimum_size = Vector2(430, 0)
+[node name="TitleBlock" type="VBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_constants/separation = 4
 
-[node name="Title" type="Label" parent="Content/VBox"]
+[node name="Eyebrow" type="Label" parent="Margin/Layout/TitleBlock"]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "BASTIÓN ARCANO"
+theme_override_colors/font_color = Color(0.898039, 0.713726, 0.415686, 0.92)
+theme_override_fonts/font = SubResource("FontVar_Eyebrow")
+theme_override_font_sizes/font_size = 12
+text = "TOWER DEFENSE"
 
-[node name="Subtitle" type="Label" parent="Content/VBox"]
+[node name="TitleMain" type="Label" parent="Margin/Layout/TitleBlock"]
 layout_mode = 2
-theme_type_variation = &"SubtitleLabel"
-text = "TOWER DEFENSE 3D"
+theme_override_colors/font_color = Color(0.972549, 0.952941, 0.913725, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.06, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_outline_size = 6
+theme_override_fonts/font = SubResource("FontVar_Title")
+theme_override_font_sizes/font_size = 58
+text = "BASTIÓN"
 
-[node name="TitleGap" type="Control" parent="Content/VBox"]
-custom_minimum_size = Vector2(0, 12)
+[node name="SubRow" type="HBoxContainer" parent="Margin/Layout/TitleBlock"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Rule" type="ColorRect" parent="Margin/Layout/TitleBlock/SubRow"]
+custom_minimum_size = Vector2(44, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.898039, 0.713726, 0.415686, 0.75)
+
+[node name="TitleSub" type="Label" parent="Margin/Layout/TitleBlock/SubRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.819608, 0.764706, 0.654902, 0.95)
+theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.06, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = SubResource("FontVar_SubTitle")
+theme_override_font_sizes/font_size = 20
+text = "ARCANO"
+
+[node name="NavGap" type="Control" parent="Margin/Layout"]
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="GemsPill" type="PanelContainer" parent="Content/VBox"]
+[node name="NavList" type="VBoxContainer" parent="Margin/Layout"]
+custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 size_flags_horizontal = 0
-theme_type_variation = &"HudPill"
+mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="HBox" type="HBoxContainer" parent="Content/VBox/GemsPill"]
+[node name="PlayButton" type="Button" parent="Margin/Layout/NavList"]
+custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
+theme_override_fonts/font = SubResource("FontVar_Nav")
+theme_override_font_sizes/font_size = 20
+text = "JUGAR"
+alignment = 0
+
+[node name="UpgradesButton" type="Button" parent="Margin/Layout/NavList"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVar_Nav")
+theme_override_font_sizes/font_size = 20
+text = "MEJORAS"
+alignment = 0
+
+[node name="QuitButton" type="Button" parent="Margin/Layout/NavList"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVar_Nav")
+theme_override_font_sizes/font_size = 20
+text = "SALIR"
+alignment = 0
+
+[node name="BottomSpacer" type="Control" parent="Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Footer" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="GemsRow" type="HBoxContainer" parent="Margin/Layout/Footer"]
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="GemsIcon" type="TextureRect" parent="Content/VBox/GemsPill/HBox"]
-custom_minimum_size = Vector2(28, 28)
+[node name="GemsIcon" type="TextureRect" parent="Margin/Layout/Footer/GemsRow"]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
-texture = ExtResource("3_gems")
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_gems")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GemsLabel" type="Label" parent="Content/VBox/GemsPill/HBox"]
+[node name="GemsLabel" type="Label" parent="Margin/Layout/Footer/GemsRow"]
 layout_mode = 2
-text = "0"
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 0.88)
+theme_override_fonts/font = SubResource("FontVar_Micro")
+theme_override_font_sizes/font_size = 13
+text = "0 GEMAS"
 vertical_alignment = 1
 
-[node name="ButtonsGap" type="Control" parent="Content/VBox"]
-custom_minimum_size = Vector2(0, 16)
+[node name="Sep" type="ColorRect" parent="Margin/Layout/Footer"]
+custom_minimum_size = Vector2(1, 14)
 layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(1, 1, 1, 0.2)
+
+[node name="VersionLabel" type="Label" parent="Margin/Layout/Footer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.78, 0.84, 0.55)
+theme_override_fonts/font = SubResource("FontVar_Micro")
+theme_override_font_sizes/font_size = 12
+text = "V0.7  ·  ALPHA"
+vertical_alignment = 1
+
+[node name="FooterSpacer" type="Control" parent="Margin/Layout/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="PlayButton" type="Button" parent="Content/VBox"]
-custom_minimum_size = Vector2(260, 48)
+[node name="HintLabel" type="Label" parent="Margin/Layout/Footer"]
 layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"PrimaryButton"
-text = "Jugar"
-
-[node name="UpgradesButton" type="Button" parent="Content/VBox"]
-custom_minimum_size = Vector2(260, 48)
-layout_mode = 2
-size_flags_horizontal = 0
-text = "Mejoras"
-
-[node name="QuitButton" type="Button" parent="Content/VBox"]
-custom_minimum_size = Vector2(260, 48)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"DangerButton"
-text = "Salir"
+theme_override_colors/font_color = Color(0.92, 0.94, 0.97, 0.72)
+theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.06, 0.65)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = SubResource("FontVar_Micro")
+theme_override_font_sizes/font_size = 11
+text = "FLECHAS / MOUSE PARA NAVEGAR   ·   ESC PAUSA"
+vertical_alignment = 1

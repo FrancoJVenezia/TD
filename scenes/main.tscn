@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/defeat_screen.tscn" id="2_defeat"]
@@ -8,9 +8,12 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/level_select_screen.tscn" id="6_level_select"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_screen.tscn" id="7_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/upgrades_screen.tscn" id="8_upgrades"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop_3d.tscn" id="9_backdrop"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
+
+[node name="MenuBackdrop3D" parent="." instance=ExtResource("9_backdrop")]
 
 [node name="Projectiles Root" type="Node3D" parent="."]
 

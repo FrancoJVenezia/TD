@@ -9,6 +9,7 @@ const LEVEL_PATHS: Array[String] = [
 
 @export var levels: Array[LevelData] = []
 
+@onready var _backdrop_3d: MenuBackdrop3D = $MenuBackdrop3D
 @onready var _menu_screen: MenuScreen = $UI/MenuScreen
 @onready var _level_select_screen: LevelSelectScreen = $UI/LevelSelectScreen
 @onready var _pause_screen: PauseScreen = $UI/PauseScreen
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_menu_screen.play_pressed.connect(GameState.go_to_level_select)
 	_menu_screen.upgrades_pressed.connect(GameState.open_meta_shop)
 	_menu_screen.quit_pressed.connect(_quit_game)
+	_menu_screen.focus_item_changed.connect(_backdrop_3d.set_focus_preset)
 
 	_level_select_screen.level_selected.connect(GameState.start_level)
 	_level_select_screen.back_pressed.connect(GameState.quit_to_menu)
@@ -68,6 +70,14 @@ func _on_state_changed(_from: int, to: int) -> void:
 	_defeat_screen.hide_screen()
 	_victory_screen.hide_screen()
 	_upgrades_screen.visible = false
+
+	# El diorama 3D solo corre cuando no hay un nivel 3D activo.
+	var show_diorama := to in [
+		GameState.State.MENU,
+		GameState.State.LEVEL_SELECT,
+		GameState.State.META_SHOP,
+	] and GameState.get_level() == null
+	_backdrop_3d.set_active(show_diorama)
 
 	match to:
 		GameState.State.MENU:
