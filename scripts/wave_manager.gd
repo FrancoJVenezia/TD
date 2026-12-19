@@ -135,6 +135,7 @@ func _spawn_enemy(enemy_data: EnemyData) -> void:
 	e.setup(enemy_data)
 	e.progress = 0.0
 	_alive_count += 1
+	EventBus.enemy_spawned.emit(e)
 
 
 func _check_cleared() -> void:

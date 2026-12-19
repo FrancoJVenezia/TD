@@ -1,16 +1,29 @@
 class_name Tower extends Node3D
 
+const CombatVfx := preload("res://scripts/core/combat_vfx.gd")
 const MODIFIER_TICK_INTERVAL: float = 0.1
 const SELL_RATIO: float = 0.6
+const TOWER_GROUP: StringName = &"towers"
+## El aura refresca el buff más seguido de lo que dura: si la torre se vende,
+## el buff expira solo en 0.6 s.
+const AURA_TICK_INTERVAL: float = 0.25
+const AURA_DURATION: float = 0.6
+const AURA_DAMAGE_PER_LEVEL: float = 0.12
+const AURA_FIRE_RATE_PER_LEVEL: float = 0.10
 
 var data: TowerData
 var level: int = 0
 var invested_gold: int = 0
+var target_mode: int = TowerData.TargetMode.FIRST
 var stats := StatBlock.new()
 var _in_range: Array[Enemy] = []
 var _current_target: Enemy
 var _cooldown: float = 0.0
 var _modifier_tick_elapsed: float = 0.0
+var _aura_tick_elapsed: float = 0.0
+var _head: Node3D
+var _crystal: Node3D
+var _range_ring: MeshInstance3D
 
 @onready var _model: Node3D = $Model
 @onready var _range_area: Area3D = $RangeArea
@@ -19,6 +32,7 @@ var _modifier_tick_elapsed: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(TOWER_GROUP)
 	if _range_shape.shape is SphereShape3D:
 		_range_shape.shape = _range_shape.shape.duplicate()
 	_range_area.area_entered.connect(_on_range_area_entered)
@@ -33,13 +47,18 @@ func _physics_process(delta: float) -> void:
 	while _modifier_tick_elapsed >= MODIFIER_TICK_INTERVAL:
 		stats.tick(MODIFIER_TICK_INTERVAL)
 		_modifier_tick_elapsed -= MODIFIER_TICK_INTERVAL
+	# La torre de soporte no dispara: reparte buffs y anima su cristal.
+	if data != null and data.delivery == TowerData.Delivery.AURA:
+		_tick_aura(delta)
+		_animate_crystal(delta)
+		return
 	_cooldown -= delta
 	_validate_target()
 
 	if _current_target == null:
 		if data == null:
 			return
-		_current_target = Targeting.pick(_in_range, data.target_mode, global_position)
+		_current_target = Targeting.pick(_in_range, target_mode, global_position)
 	if _current_target == null:
 		return
 
@@ -51,15 +70,79 @@ func _physics_process(delta: float) -> void:
 
 func setup(tower_data: TowerData) -> void:
 	data = tower_data
+	target_mode = data.target_mode
 	stats.set_base(StatId.DAMAGE, data.damage)
 	stats.set_base(StatId.FIRE_RATE, data.fire_rate)
 	stats.set_base(StatId.RANGE, data.attack_range)
 	stats.set_base(StatId.PROJECTILE_SPEED, data.projectile_speed)
+	MetaProgress.apply_to_stats(stats, data.tags, UpgradeData.Target.TOWER)
 
 	if data.model_scene != null:
 		_model.add_child(data.model_scene.instantiate())
 	if is_node_ready():
 		_refresh_range()
+
+
+func cycle_target_mode() -> void:
+	target_mode = (target_mode + 1) % 4
+	_current_target = null
+
+
+func get_target_mode_label() -> String:
+	match target_mode:
+		TowerData.TargetMode.FIRST:
+			return "Primero"
+		TowerData.TargetMode.LAST:
+			return "Último"
+		TowerData.TargetMode.CLOSEST:
+			return "Cercano"
+		TowerData.TargetMode.STRONGEST:
+			return "Más fuerte"
+		_:
+			return "Primero"
+
+
+## Muestra u oculta el anillo 3D de alcance en el suelo al seleccionar la torre.
+func set_range_visible(show_ring: bool) -> void:
+	if show_ring and _range_ring == null:
+		_create_range_ring()
+	if _range_ring != null:
+		_range_ring.visible = show_ring
+		if show_ring:
+			_update_range_ring_radius()
+
+
+func _create_range_ring() -> void:
+	var ring := MeshInstance3D.new()
+	ring.name = "RangeRing"
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.96
+	torus.outer_radius = 1.0
+	torus.rings = 48
+	torus.ring_segments = 8
+	ring.mesh = torus
+
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var is_aura := data != null and data.delivery == TowerData.Delivery.AURA
+	var col := Color(0.95, 0.78, 0.32, 0.75) if is_aura else Color(0.38, 0.84, 1.0, 0.72)
+	mat.albedo_color = col
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = 1.1
+	ring.material_override = mat
+	ring.position = Vector3(0.0, 0.08, 0.0)
+	add_child(ring)
+	_range_ring = ring
+
+
+func _update_range_ring_radius() -> void:
+	if _range_ring == null:
+		return
+	var r := maxf(0.5, stats.get_stat(StatId.RANGE))
+	_range_ring.scale = Vector3(r, 0.25, r)
 
 
 func can_upgrade() -> bool:
@@ -100,12 +183,15 @@ func _is_target_valid(enemy: Enemy) -> bool:
 
 
 func _aim_at(enemy: Enemy) -> void:
-	var flat_target := Vector3(
-		enemy.global_position.x,
-		_model.global_position.y,
-		enemy.global_position.z
-	)
-	if not _model.global_position.is_equal_approx(flat_target):
+	if _head == null:
+		_head = _model.find_child("Head", true, false) as Node3D
+	var pivot := _head.global_position if _head != null else _model.global_position
+	var flat_target := Vector3(enemy.global_position.x, pivot.y, enemy.global_position.z)
+	if pivot.is_equal_approx(flat_target):
+		return
+	if _head != null:
+		_head.look_at(flat_target, Vector3.UP)
+	else:
 		_model.look_at(flat_target, Vector3.UP)
 
 
@@ -113,6 +199,7 @@ func _fire() -> void:
 	if data == null:
 		return
 	var info := _build_damage()
+	EventBus.tower_fired.emit(self)
 	match data.delivery:
 		TowerData.Delivery.PROJECTILE:
 			if data.projectile_scene == null:
@@ -126,9 +213,91 @@ func _fire() -> void:
 			projectile.global_position = $Muzzle.global_position
 			projectile.setup(_current_target, stats.get_stat(StatId.PROJECTILE_SPEED), info)
 		TowerData.Delivery.INSTANT:
-			pass # F4
+			_fire_instant(info)
 		TowerData.Delivery.AREA_PULSE:
-			pass # F4
+			_fire_area_pulse(info)
+
+
+## Golpe directo al objetivo y, si hay splash, a los enemigos alrededor.
+func _fire_instant(info: DamageInfo) -> void:
+	if _current_target == null:
+		return
+	_apply_hit(_current_target, info)
+	if info.splash_radius > 0.0:
+		for enemy in Enemy.get_alive_in_radius(
+			get_tree(), _current_target.global_position, info.splash_radius
+		):
+			if enemy != _current_target:
+				_apply_hit(enemy, info)
+
+
+## Pulso: si tiene splash_radius explota alrededor del objetivo; si no, pulsa todo el rango de la torre.
+func _fire_area_pulse(info: DamageInfo) -> void:
+	if info.splash_radius > 0.0 and _current_target != null:
+		var center := _current_target.global_position
+		for enemy in Enemy.get_alive_in_radius(get_tree(), center, info.splash_radius):
+			_apply_hit(enemy, info)
+		_spawn_pulse_vfx(info, center, info.splash_radius)
+		return
+	for enemy in _in_range.duplicate():
+		if _is_alive_enemy(enemy):
+			_apply_hit(enemy, info)
+	_spawn_pulse_vfx(info, global_position, stats.get_stat(StatId.RANGE))
+
+
+func _apply_hit(enemy: Enemy, info: DamageInfo) -> void:
+	enemy.apply_damage(info)
+
+
+func _is_alive_enemy(enemy: Enemy) -> bool:
+	return is_instance_valid(enemy) and enemy.is_inside_tree() \
+		and is_instance_valid(enemy.health) and enemy.health.is_alive()
+
+
+func _spawn_pulse_vfx(info: DamageInfo, center: Vector3, radius: float) -> void:
+	var color: Color = CombatVfx.COLOR_FROST if info.has_effect_on(StatId.MOVE_SPEED) \
+		else CombatVfx.COLOR_EXPLOSION
+	CombatVfx.spawn_pulse(self, center, radius, color)
+
+
+# --- Aura de soporte ---
+
+func _tick_aura(delta: float) -> void:
+	_aura_tick_elapsed += delta
+	while _aura_tick_elapsed >= AURA_TICK_INTERVAL:
+		_aura_tick_elapsed -= AURA_TICK_INTERVAL
+		_apply_aura()
+
+
+## Refresca buffs temporales sobre las torres no-AURA dentro del rango.
+func _apply_aura() -> void:
+	var radius := stats.get_stat(StatId.RANGE)
+	var source := StringName("aura_%d" % get_instance_id())
+	var damage_bonus := 0.25 + level * AURA_DAMAGE_PER_LEVEL
+	var fire_rate_bonus := 0.20 + level * AURA_FIRE_RATE_PER_LEVEL
+	for node in get_tree().get_nodes_in_group(TOWER_GROUP):
+		var other := node as Tower
+		if other == null or other == self or not is_instance_valid(other):
+			continue
+		if other.data == null or other.data.delivery == TowerData.Delivery.AURA:
+			continue
+		if global_position.distance_to(other.global_position) > radius:
+			continue
+		other.stats.add_modifier(Modifier.new(
+			StatId.DAMAGE, Modifier.Mode.PCT_ADD, damage_bonus, source, AURA_DURATION
+		))
+		other.stats.add_modifier(Modifier.new(
+			StatId.FIRE_RATE, Modifier.Mode.PCT_ADD, fire_rate_bonus, source, AURA_DURATION
+		))
+
+
+func _animate_crystal(delta: float) -> void:
+	if _crystal == null:
+		_crystal = _model.find_child("Crystal", true, false) as Node3D
+		if _crystal == null:
+			_crystal = _model.find_child("Head", true, false) as Node3D
+	if _crystal != null:
+		_crystal.rotate_y(delta * 1.5)
 
 
 func _build_damage() -> DamageInfo:
@@ -136,6 +305,15 @@ func _build_damage() -> DamageInfo:
 	info.amount = stats.get_stat(StatId.DAMAGE)
 	info.source_tags = data.tags
 	info.splash_radius = data.splash_radius
+	for effect in data.effects:
+		if effect == null:
+			continue
+		# Source consistente por efecto: dos torres iguales refrescan, no acumulan.
+		var source := effect.source_tag if effect.source_tag != &"" \
+			else StringName("effect_%d" % effect.stat)
+		info.effects.append(
+			Modifier.new(effect.stat, effect.mode, effect.value, source, effect.duration)
+		)
 	return info
 
 
@@ -145,6 +323,7 @@ func _refresh_range() -> void:
 		push_error("RangeArea/CollisionShape3D debe usar SphereShape3D.")
 		return
 	sphere.radius = stats.get_stat(StatId.RANGE)
+	_update_range_ring_radius()
 
 
 func _on_stat_changed(stat: int, _value: float) -> void:

@@ -1,21 +1,52 @@
 class_name Enemy extends PathFollow3D
 
+const ENEMY_GROUP: StringName = &"enemies"
+
 var data: EnemyData
 var stats := StatBlock.new()
 @onready var health: Health = $Health
+@onready var _model: Node3D = $Model
+
+var _frosted: bool = false
+## Evita recompensar o dañar la base dos veces si muerte y llegada coinciden.
+var _is_dead: bool = false
+var _hp_bar: MeshInstance3D
+var _hp_bar_mat: ShaderMaterial
+## Material de escarcha compartido: no toca los materiales originales del .glb.
+static var _frost_overlay: StandardMaterial3D
+static var _hp_bar_shader: Shader
+static var _hp_bar_mesh: QuadMesh
+
+func _ready() -> void:
+	add_to_group(ENEMY_GROUP)
+	stats.stat_changed.connect(_on_stat_changed)
 
 func setup(enemy_data: EnemyData) -> void:
 	data = enemy_data
 	stats.set_base(StatId.MOVE_SPEED, data.move_speed)
 	stats.set_base(StatId.GOLD_REWARD, float(data.gold_reward))
+	MetaProgress.apply_to_stats(stats, data.tags, UpgradeData.Target.ENEMY)
 	health.armor = data.armor
-	health.set_max_health(data.max_health, false)
+	# Health._ready() ya corrió con el default: acá fijamos current = max real.
+	health.init_health(data.max_health)
+	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	if data.model_scene != null:
 		var m := data.model_scene.instantiate()
-		$Model.add_child(m)
+		_model.add_child(m)
+	# La escala va solo al modelo visual: las shapes de Jolt no deben escalarse.
+	_model.scale = Vector3.ONE * data.scale_multiplier
+	if not is_boss():
+		_create_health_bar()
+
+
+## Un enemigo es boss si su EnemyData está marcado con el tag "boss".
+func is_boss() -> bool:
+	return data != null and data.tags.has("boss")
 
 func _physics_process(delta: float) -> void:
+	if _is_dead or not is_instance_valid(health) or not health.is_alive():
+		return
 	stats.tick(delta)
 	progress += stats.get_stat(StatId.MOVE_SPEED) * delta
 	if progress_ratio >= 1.0:
@@ -24,10 +55,141 @@ func _physics_process(delta: float) -> void:
 func get_gold_reward() -> int:
 	return int(stats.get_stat(StatId.GOLD_REWARD))
 
+## Aplica un golpe completo: daño (si hay) y efectos. Daño 0 solo aplica efectos.
+func apply_damage(info: DamageInfo) -> void:
+	if info == null:
+		return
+	if info.amount > 0.0 and is_instance_valid(health):
+		health.take_damage(info)
+	if not is_instance_valid(health) or not health.is_alive():
+		return
+	for effect in info.effects:
+		if effect == null:
+			continue
+		# Copia propia por enemigo: la duración no se comparte entre instancias.
+		stats.add_modifier(
+			Modifier.new(effect.stat, effect.mode, effect.value, effect.source, effect.duration)
+		)
+
+## Enemigos vivos dentro de un radio (splash de proyectiles y pulsos).
+static func get_alive_in_radius(tree: SceneTree, center: Vector3, radius: float) -> Array[Enemy]:
+	var result: Array[Enemy] = []
+	if tree == null:
+		return result
+	for node in tree.get_nodes_in_group(ENEMY_GROUP):
+		var enemy := node as Enemy
+		if enemy == null or not is_instance_valid(enemy) or not enemy.is_inside_tree():
+			continue
+		if not is_instance_valid(enemy.health) or not enemy.health.is_alive():
+			continue
+		if enemy.global_position.distance_to(center) <= radius:
+			result.append(enemy)
+	return result
+
 func _reach_base() -> void:
+	if _is_dead:
+		return
+	_is_dead = true
 	EventBus.enemy_reached_base.emit(self)
 	queue_free()
 
 func _on_died() -> void:
+	if _is_dead:
+		return
+	_is_dead = true
 	EventBus.enemy_died.emit(self, [])
 	queue_free()
+
+
+func _on_damaged(_amount: float, current: float) -> void:
+	if _hp_bar == null or _hp_bar_mat == null:
+		return
+	var ratio := clampf(current / maxf(1.0, health.max_health), 0.0, 1.0)
+	_hp_bar.visible = ratio < 0.999 and ratio > 0.0
+	_hp_bar_mat.set_shader_parameter("fill_ratio", ratio)
+
+
+func _create_health_bar() -> void:
+	if _hp_bar_shader == null:
+		_hp_bar_shader = Shader.new()
+		_hp_bar_shader.code = """
+shader_type spatial;
+render_mode unshaded, depth_test_disabled, cull_disabled;
+uniform float fill_ratio : hint_range(0.0, 1.0) = 1.0;
+void vertex() {
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+		INV_VIEW_MATRIX[0],
+		INV_VIEW_MATRIX[1],
+		INV_VIEW_MATRIX[2],
+		MODEL_MATRIX[3]
+	);
+}
+void fragment() {
+	vec2 uv = UV;
+	bool border = uv.x < 0.04 || uv.x > 0.96 || uv.y < 0.16 || uv.y > 0.84;
+	if (border) {
+		ALBEDO = vec3(0.08, 0.10, 0.14);
+		ALPHA = 0.92;
+	} else {
+		float inner_x = (uv.x - 0.04) / 0.92;
+		if (inner_x <= fill_ratio) {
+			vec3 low_col = vec3(0.92, 0.25, 0.28);
+			vec3 mid_col = vec3(0.95, 0.76, 0.22);
+			vec3 high_col = vec3(0.24, 0.85, 0.46);
+			ALBEDO = fill_ratio > 0.5
+				? mix(mid_col, high_col, (fill_ratio - 0.5) * 2.0)
+				: mix(low_col, mid_col, fill_ratio * 2.0);
+			ALPHA = 0.96;
+		} else {
+			ALBEDO = vec3(0.14, 0.16, 0.22);
+			ALPHA = 0.78;
+		}
+	}
+}
+"""
+	if _hp_bar_mesh == null:
+		_hp_bar_mesh = QuadMesh.new()
+		_hp_bar_mesh.size = Vector2(1.05, 0.16)
+
+	_hp_bar_mat = ShaderMaterial.new()
+	_hp_bar_mat.shader = _hp_bar_shader
+	_hp_bar_mat.set_shader_parameter("fill_ratio", 1.0)
+
+	_hp_bar = MeshInstance3D.new()
+	_hp_bar.name = "HealthBar3D"
+	_hp_bar.mesh = _hp_bar_mesh
+	_hp_bar.material_override = _hp_bar_mat
+	_hp_bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_hp_bar.position = Vector3(0.0, 1.55 * data.scale_multiplier, 0.0)
+	_hp_bar.visible = false
+	add_child(_hp_bar)
+
+func _on_stat_changed(stat: int, value: float) -> void:
+	if stat != StatId.MOVE_SPEED:
+		return
+	var base := stats.get_base(StatId.MOVE_SPEED)
+	# Slow activo mientras el stat quede por debajo del base.
+	_set_frost_tint(value < base and not is_equal_approx(value, base))
+
+func _set_frost_tint(active: bool) -> void:
+	if active == _frosted or _model == null:
+		return
+	_frosted = active
+	var overlay := _get_frost_overlay() if active else null
+	for child in _model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		if mesh != null:
+			mesh.material_overlay = overlay
+
+static func _get_frost_overlay() -> StandardMaterial3D:
+	if _frost_overlay != null:
+		return _frost_overlay
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.45, 0.75, 1.0, 0.35)
+	mat.emission_enabled = true
+	mat.emission = Color(0.35, 0.7, 1.0)
+	mat.emission_energy_multiplier = 0.8
+	_frost_overlay = mat
+	return _frost_overlay

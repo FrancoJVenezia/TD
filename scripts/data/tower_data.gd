@@ -1,6 +1,6 @@
 class_name TowerData extends Resource
 
-enum Delivery { PROJECTILE, INSTANT, AREA_PULSE }
+enum Delivery { PROJECTILE, INSTANT, AREA_PULSE, AURA }
 enum TargetMode { FIRST, LAST, CLOSEST, STRONGEST }
 
 @export var id: StringName = &"arrow"
@@ -22,6 +22,9 @@ enum TargetMode { FIRST, LAST, CLOSEST, STRONGEST }
 @export_group("Economía")
 @export var cost: int = 50
 @export var upgrade_levels: Array[TowerLevelData] = []
+
+@export_group("Efectos")
+@export var effects: Array[EffectData] = []
 
 @export_group("Presentación")
 @export var model_scene: PackedScene
