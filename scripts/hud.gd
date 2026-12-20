@@ -1,32 +1,35 @@
 extends CanvasLayer
 
-## HUD en partida: actualizado por señales. El único polling liviano es el
-## countdown entre oleadas (actualiza el texto solo al cambiar el segundo).
+## HUD en partida: actualizado por señales + pulso luminoso sutil en el CTA
+## cuando espera que el jugador inicie o adelante una oleada.
 
-@onready var _health_label: Label = $Margin/Root/TopBar/HealthPill/HBox/HealthLabel
-@onready var _gold_label: Label = $Margin/Root/TopBar/GoldPill/HBox/GoldLabel
-@onready var _gems_label: Label = $Margin/Root/TopBar/GemsPill/HBox/GemsLabel
-@onready var _wave_label: Label = $Margin/Root/TopBar/WavePill/HBox/WaveLabel
-@onready var _speed_button: Button = $Margin/Root/TopBar/SpeedButton
+const ICON_PLAY: Texture2D = preload("res://assets/ui/icons/icon_play.svg")
+
+@onready var _health_label: Label = $Margin/Root/TopBar/ResourceBar/HBox/HealthGroup/HealthLabel
+@onready var _gold_label: Label = $Margin/Root/TopBar/ResourceBar/HBox/GoldGroup/GoldLabel
+@onready var _gems_label: Label = $Margin/Root/TopBar/ResourceBar/HBox/GemsGroup/GemsLabel
 @onready var _pause_button: Button = $Margin/Root/TopBar/PauseButton
-@onready var _next_wave_button: Button = $Margin/Root/BottomBar/WaveBox/NextWaveButton
-@onready var _next_wave_preview: PanelContainer = $Margin/Root/BottomBar/WaveBox/NextWavePreview
-@onready var _preview_label: Label = $Margin/Root/BottomBar/WaveBox/NextWavePreview/PreviewLabel
+@onready var _wave_label: Label = $Margin/Root/BottomBar/PacingCluster/WaveInfoPill/VBox/WaveHeader/WaveLabel
+@onready var _preview_label: Label = $Margin/Root/BottomBar/PacingCluster/WaveInfoPill/VBox/PreviewLabel
+@onready var _next_wave_button: Button = $Margin/Root/BottomBar/PacingCluster/ControlsRow/NextWaveButton
+@onready var _speed_button: Button = $Margin/Root/BottomBar/PacingCluster/ControlsRow/SpeedButton
 @onready var _boss_bar: PanelContainer = $BossBar
 @onready var _boss_name: Label = $BossBar/VBox/BossName
 @onready var _boss_health_bar: ProgressBar = $BossBar/VBox/BossHealth
 @onready var _boss_hp_label: Label = $BossBar/VBox/BossHpLabel
 
 var _health: Health
+var _last_level: Level
 var _last_countdown: int = -1
 var _boss_enemy: Enemy
 var _boss_health: Health
+var _pulse_time: float = 0.0
+var _cta_pulsing: bool = false
 
 
 func _ready() -> void:
 	visible = false
 	_boss_bar.visible = false
-	_next_wave_preview.visible = false
 	Wallet.balance_changed.connect(_on_balance_changed)
 	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.enemy_spawned.connect(_on_enemy_spawned)
@@ -40,52 +43,79 @@ func _ready() -> void:
 	_gold_label.text = str(Wallet.get_balance(Wallet.GOLD))
 	_gems_label.text = str(Wallet.get_balance(Wallet.GEMS))
 	_on_speed_changed(TimeControl.get_speed())
-	_next_wave_button.text = "Siguiente oleada"
 	_next_wave_button.disabled = true
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not visible:
 		return
 	var wm := GameState.get_wave_manager()
 	if wm == null or wm.level_data == null:
 		return
-	var has_next := wm.current_index + 1 < wm.level_data.waves.size()
-	var can_trigger := GameState.current == GameState.State.PLAYING and has_next
+
+	var total := wm.level_data.waves.size()
+	var has_next := wm.current_index + 1 < total
+	var playing := GameState.current == GameState.State.PLAYING
 	_next_wave_button.visible = has_next
-	_next_wave_button.disabled = not can_trigger
+	_next_wave_button.disabled = not (playing and has_next)
 
-	if not wm.is_waiting_next_wave():
-		if _last_countdown != -1:
+	if wm.is_prep_phase():
+		_cta_pulsing = playing
+		_next_wave_button.theme_type_variation = &"PrimaryButton"
+		_next_wave_button.icon = ICON_PLAY
+		_next_wave_button.text = "Iniciar oleada 1"
+		_last_countdown = -1
+	elif wm.is_waiting_next_wave():
+		_cta_pulsing = playing
+		_next_wave_button.theme_type_variation = &"PrimaryButton"
+		_next_wave_button.icon = ICON_PLAY
+		var seconds := int(ceil(wm.get_between_waves_time_left()))
+		if seconds != _last_countdown:
+			_last_countdown = seconds
+			var bonus := wm.get_early_skip_gold()
+			_next_wave_button.text = "Siguiente (%ds)  +%d" % [seconds, bonus]
+	else:
+		_cta_pulsing = false
+		_next_wave_button.theme_type_variation = &""
+		_next_wave_button.icon = null
+		var active_label := "Adelantar (+%d)" % wm.get_early_skip_gold()
+		if _last_countdown != -1 or _next_wave_button.text != active_label:
 			_last_countdown = -1
-			_next_wave_button.text = "Adelantar oleada"
-		_update_next_wave_preview(wm)
-		return
+			_next_wave_button.text = active_label
 
-	var seconds := int(ceil(wm.get_between_waves_time_left()))
-	if seconds != _last_countdown:
-		_last_countdown = seconds
-		_next_wave_button.text = "Siguiente oleada (%ds)" % seconds
-	_update_next_wave_preview(wm)
+	# Brillo pulsante visible en el CTA cuando espera iniciar o adelantar entre oleadas.
+	if _cta_pulsing:
+		_pulse_time += delta * 3.6
+		var wave_p := 0.5 + 0.5 * sin(_pulse_time)
+		var boost := 1.0 + wave_p * 0.22
+		_next_wave_button.self_modulate = Color(boost, boost, boost, 1.0)
+	else:
+		_next_wave_button.self_modulate = Color.WHITE
 
 
 func _on_state_changed(_from: int, to: int) -> void:
 	visible = to in [GameState.State.PLAYING, GameState.State.PAUSED]
-	_boss_bar.visible = to == GameState.State.PLAYING and _is_boss_alive()
-	if to != GameState.State.PLAYING:
+	if to not in [GameState.State.PLAYING, GameState.State.PAUSED]:
+		# Fix bug: limpiar siempre la barra del boss al terminar/salir/reintentar un nivel.
+		_hide_boss_bar()
+		_last_level = null
 		return
+	if to != GameState.State.PLAYING:
+		_boss_bar.visible = false
+		return
+
+	var level := GameState.get_level()
+	if level != _last_level:
+		_last_level = level
+		_hide_boss_bar()
+	_boss_bar.visible = _is_boss_alive()
 
 	_connect_level_health()
 	_gold_label.text = str(Wallet.get_balance(Wallet.GOLD))
 	_gems_label.text = str(Wallet.get_balance(Wallet.GEMS))
-	var level := GameState.get_level()
 	if level != null:
 		_update_health(level.health.current)
-		_wave_label.text = "Oleada %d / %d" % [
-			maxi(1, level.wave_manager.current_index + 1),
-			level.wave_manager.level_data.waves.size(),
-		]
-		_update_next_wave_preview(level.wave_manager)
+		_refresh_wave_header(level.wave_manager)
 
 
 func _connect_level_health() -> void:
@@ -112,33 +142,42 @@ func _on_balance_changed(currency: StringName, value: int) -> void:
 		_gems_label.text = str(value)
 
 
-func _on_wave_started(index: int) -> void:
+func _on_wave_started(_index: int) -> void:
 	var wm := GameState.get_wave_manager()
+	if wm != null:
+		_refresh_wave_header(wm)
+
+
+func _refresh_wave_header(wm: WaveManager) -> void:
 	if wm == null or wm.level_data == null:
 		return
-	_wave_label.text = "Oleada %d / %d" % [index + 1, wm.level_data.waves.size()]
+	var total := wm.level_data.waves.size()
+	if wm.is_prep_phase():
+		_wave_label.text = "Preparación · 0 / %d" % total
+	else:
+		_wave_label.text = "Oleada %d / %d" % [wm.current_index + 1, total]
 	_update_next_wave_preview(wm)
 
 
 func _update_next_wave_preview(wm: WaveManager) -> void:
 	var next_idx := wm.current_index + 1
 	if wm.level_data == null or next_idx >= wm.level_data.waves.size():
-		_next_wave_preview.visible = false
+		_preview_label.text = "Última oleada en curso"
 		return
 	var next_wave: WaveData = wm.level_data.waves[next_idx]
 	if next_wave == null or next_wave.groups.is_empty():
-		_next_wave_preview.visible = false
+		_preview_label.visible = false
 		return
 	var parts: Array[String] = []
 	for grp in next_wave.groups:
 		if grp != null and grp.enemy_data != null:
 			parts.append("%d× %s" % [grp.count, grp.enemy_data.display_name])
 	if parts.is_empty():
-		_next_wave_preview.visible = false
+		_preview_label.visible = false
 		return
-	var prefix := "Jefe · " if next_wave.is_boss_wave else "Próx: "
+	var prefix := "Oleada 1: " if wm.is_prep_phase() else ("Jefe · " if next_wave.is_boss_wave else "Próx: ")
 	_preview_label.text = prefix + ", ".join(parts)
-	_next_wave_preview.visible = true
+	_preview_label.visible = true
 
 
 func _on_next_wave_pressed() -> void:

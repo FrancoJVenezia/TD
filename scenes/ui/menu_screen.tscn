@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/menu_screen.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/Cinzel.ttf" id="2_cinzel"]
 [ext_resource type="FontFile" path="res://assets/fonts/Outfit.ttf" id="3_outfit"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_gems.png" id="4_gems"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gems.png" id="4_gems"]
 
 [sub_resource type="Gradient" id="Gradient_wash"]
 offsets = PackedFloat32Array(0, 0.48, 1)

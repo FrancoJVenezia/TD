@@ -58,10 +58,13 @@ theme_override_font_sizes/font_size = 13
 text = "Nivel 1 / 3"
 
 [node name="CloseButton" type="Button" parent="Panel/VBox/Header"]
-custom_minimum_size = Vector2(30, 28)
+custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
 size_flags_vertical = 0
-text = "X"
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 15
+tooltip_text = "Cerrar"
+text = "×"
 
 [node name="StatsBox" type="PanelContainer" parent="Panel/VBox"]
 layout_mode = 2

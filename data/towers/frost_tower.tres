@@ -1,29 +1,45 @@
 [gd_resource type="Resource" script_class="TowerData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/tower_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/tower_level_data.gd" id="2_lv"]
 [ext_resource type="PackedScene" path="res://assets/models/tower_frost.glb" id="2_model"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_tower_frost.png" id="4_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_frost.png" id="4_icon"]
 
 [sub_resource type="Resource" id="Effect_slow"]
 script = ExtResource("3_effect")
 stat = 4
 mode = 1
 value = -0.4
-duration = 2.0
+duration = 2.2
 source_tag = &"frost_slow"
+
+[sub_resource type="Resource" id="Lv2"]
+script = ExtResource("2_lv")
+cost = 75
+damage_mult = 1.0
+fire_rate_mult = 1.15
+attack_range_mult = 1.18
+
+[sub_resource type="Resource" id="Lv3"]
+script = ExtResource("2_lv")
+cost = 120
+damage_mult = 1.0
+fire_rate_mult = 1.25
+attack_range_mult = 1.22
 
 [resource]
 script = ExtResource("1_script")
 id = &"frost"
 display_name = "Hielo"
-description = "Emite pulsos de hielo que ralentizan a los enemigos cercanos durante 2 s."
-tags = Array[String](["slow", "magic"])
+description = "Emite pulsos helados que ralentizan un 40% a todos los enemigos cercanos."
+tags = Array[String](["slow", "frost", "magic"])
 damage = 0.0
-fire_rate = 0.8
-attack_range = 5.5
+fire_rate = 0.85
+attack_range = 5.8
 delivery = 2
 cost = 60
+upgrade_levels = Array[ExtResource("2_lv")]([SubResource("Lv2"), SubResource("Lv3")])
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_slow")])
 model_scene = ExtResource("2_model")
 icon = ExtResource("4_icon")

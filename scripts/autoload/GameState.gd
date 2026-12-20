@@ -75,7 +75,7 @@ func start_level(data: LevelData) -> void:
 	_level_node.health.current = float(base_health)
 	Wallet.reset_run_currency(data.starting_gold)
 	_level_node.wave_manager.setup(data, _level_node.enemy_path)
-	_level_node.wave_manager.start_next_wave()
+	# El nivel arranca en fase de preparación: el jugador inicia la oleada 1 cuando esté listo.
 
 	_level_node.health.died.connect(_on_base_died)
 	_level_node.wave_manager.all_waves_cleared.connect(_on_all_waves_cleared, CONNECT_ONE_SHOT)
@@ -152,12 +152,9 @@ func _on_all_waves_cleared() -> void:
 	change_state(State.VICTORY)
 
 
-## Las gems de las boss waves completadas se ganan aunque el run se pierda.
+## Las gemas de hitos y jefes ya se acreditan al vuelo; acá persistimos el guardado.
 func _award_run_gems() -> void:
 	if _gems_awarded or _level_node == null:
 		return
 	_gems_awarded = true
-	var gems := _level_node.wave_manager.get_earned_gems()
-	if gems > 0:
-		Wallet.add(Wallet.GEMS, gems)
 	MetaProgress.save_game()

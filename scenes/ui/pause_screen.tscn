@@ -48,7 +48,6 @@ horizontal_alignment = 1
 [node name="ResumeButton" type="Button" parent="Center/Card/VBox"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
 text = "Reanudar"
 
 [node name="RetryButton" type="Button" parent="Center/Card/VBox"]

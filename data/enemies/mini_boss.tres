@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/enemy_tank.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mini_boss"
+display_name = "Capitán de Asedio"
+tags = Array[String](["boss", "miniboss"])
+max_health = 380.0
+move_speed = 1.45
+armor = 2.0
+gold_reward = 45
+gems_reward = 1
+weak_tags = Array[String](["explosive"])
+model_scene = ExtResource("2_model")
+scale_multiplier = 1.55
+tint_color = Color(1.0, 0.65, 0.25, 1)
+damage_to_base = 3

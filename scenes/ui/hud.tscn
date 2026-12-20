@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_health.png" id="2_health"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_gold.png" id="3_gold"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_gems.png" id="4_gems"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_wave.png" id="5_wave"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_health.png" id="2_health"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gold.png" id="3_gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gems.png" id="4_gems"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_wave.png" id="5_wave"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_pause.svg" id="6_pause"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 5
@@ -16,10 +17,10 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -260.0
-offset_top = 74.0
-offset_right = 260.0
-offset_bottom = 160.0
+offset_left = -250.0
+offset_top = 16.0
+offset_right = 250.0
+offset_bottom = 98.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"CardPanel"
@@ -31,13 +32,13 @@ theme_override_constants/separation = 4
 
 [node name="BossName" type="Label" parent="BossBar/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.807843, 0.454902, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.960784, 0.698039, 0.258824, 1)
+theme_override_font_sizes/font_size = 16
 text = "Boss"
 horizontal_alignment = 1
 
 [node name="BossHealth" type="ProgressBar" parent="BossBar/VBox"]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 max_value = 100.0
 value = 100.0
@@ -45,8 +46,8 @@ show_percentage = false
 
 [node name="BossHpLabel" type="Label" parent="BossBar/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.88, 0.88, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.88, 0.85, 0.80, 1)
+theme_override_font_sizes/font_size = 12
 text = "100 / 100 HP"
 horizontal_alignment = 1
 
@@ -71,68 +72,96 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="HealthPill" type="PanelContainer" parent="Margin/Root/TopBar"]
+[node name="ResourceBar" type="PanelContainer" parent="Margin/Root/TopBar"]
 layout_mode = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="Margin/Root/TopBar/HealthPill"]
+[node name="HBox" type="HBoxContainer" parent="Margin/Root/TopBar/ResourceBar"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/HealthPill/HBox"]
-custom_minimum_size = Vector2(26, 26)
+[node name="HealthGroup" type="HBoxContainer" parent="Margin/Root/TopBar/ResourceBar/HBox"]
 layout_mode = 2
+mouse_filter = 0
+tooltip_text = "Vidas de la fortaleza
+Si un enemigo llega a la base, perdés vidas. Al llegar a 0 perdés la partida."
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/ResourceBar/HBox/HealthGroup"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
 texture = ExtResource("2_health")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HealthLabel" type="Label" parent="Margin/Root/TopBar/HealthPill/HBox"]
+[node name="HealthLabel" type="Label" parent="Margin/Root/TopBar/ResourceBar/HBox/HealthGroup"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
 text = "20"
 vertical_alignment = 1
 
-[node name="GoldPill" type="PanelContainer" parent="Margin/Root/TopBar"]
+[node name="Sep1" type="ColorRect" parent="Margin/Root/TopBar/ResourceBar/HBox"]
+custom_minimum_size = Vector2(1, 16)
 layout_mode = 2
-theme_type_variation = &"HudPill"
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.95, 0.92, 0.86, 0.14)
 
-[node name="HBox" type="HBoxContainer" parent="Margin/Root/TopBar/GoldPill"]
+[node name="GoldGroup" type="HBoxContainer" parent="Margin/Root/TopBar/ResourceBar/HBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+mouse_filter = 0
+tooltip_text = "Oro de partida
+Se gana derrotando enemigos y adelantando oleadas. Sirve para construir y mejorar torres."
+theme_override_constants/separation = 6
 
-[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/GoldPill/HBox"]
-custom_minimum_size = Vector2(26, 26)
+[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/ResourceBar/HBox/GoldGroup"]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
 texture = ExtResource("3_gold")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GoldLabel" type="Label" parent="Margin/Root/TopBar/GoldPill/HBox"]
+[node name="GoldLabel" type="Label" parent="Margin/Root/TopBar/ResourceBar/HBox/GoldGroup"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.807843, 0.454902, 1)
-theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.960784, 0.807843, 0.384314, 1)
+theme_override_font_sizes/font_size = 16
 text = "150"
 vertical_alignment = 1
 
-[node name="GemsPill" type="PanelContainer" parent="Margin/Root/TopBar"]
+[node name="Sep2" type="ColorRect" parent="Margin/Root/TopBar/ResourceBar/HBox"]
+custom_minimum_size = Vector2(1, 16)
 layout_mode = 2
-theme_type_variation = &"HudPill"
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.95, 0.92, 0.86, 0.14)
 
-[node name="HBox" type="HBoxContainer" parent="Margin/Root/TopBar/GemsPill"]
+[node name="GemsGroup" type="HBoxContainer" parent="Margin/Root/TopBar/ResourceBar/HBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+mouse_filter = 0
+tooltip_text = "Gemas
+Moneda permanente que se conserva entre partidas. Sirve para comprar mejoras permanentes y desbloquear torres."
+theme_override_constants/separation = 6
 
-[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/GemsPill/HBox"]
-custom_minimum_size = Vector2(26, 26)
+[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/ResourceBar/HBox/GemsGroup"]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
 texture = ExtResource("4_gems")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GemsLabel" type="Label" parent="Margin/Root/TopBar/GemsPill/HBox"]
+[node name="GemsLabel" type="Label" parent="Margin/Root/TopBar/ResourceBar/HBox/GemsGroup"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.788235, 0.564706, 1, 1)
-theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.752941, 0.568627, 0.968627, 1)
+theme_override_font_sizes/font_size = 16
 text = "0"
 vertical_alignment = 1
 
@@ -141,38 +170,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="WavePill" type="PanelContainer" parent="Margin/Root/TopBar"]
-layout_mode = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="Margin/Root/TopBar/WavePill"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Icon" type="TextureRect" parent="Margin/Root/TopBar/WavePill/HBox"]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-texture = ExtResource("5_wave")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="WaveLabel" type="Label" parent="Margin/Root/TopBar/WavePill/HBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Oleada 1 / 5"
-vertical_alignment = 1
-
-[node name="SpeedButton" type="Button" parent="Margin/Root/TopBar"]
-custom_minimum_size = Vector2(60, 40)
-layout_mode = 2
-tooltip_text = "Cambiar velocidad (Tab)"
-text = "x1"
-
 [node name="PauseButton" type="Button" parent="Margin/Root/TopBar"]
-custom_minimum_size = Vector2(88, 40)
+custom_minimum_size = Vector2(44, 40)
 layout_mode = 2
 tooltip_text = "Pausar partida (Espacio / Esc)"
-text = "Pausa"
+icon = ExtResource("6_pause")
+icon_alignment = 1
+expand_icon = true
 
 [node name="Spacer" type="Control" parent="Margin/Root"]
 layout_mode = 2
@@ -183,28 +187,71 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="WaveBox" type="VBoxContainer" parent="Margin/Root/BottomBar"]
+[node name="PacingCluster" type="VBoxContainer" parent="Margin/Root/BottomBar"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
-[node name="NextWavePreview" type="PanelContainer" parent="Margin/Root/BottomBar/WaveBox"]
-visible = false
+[node name="WaveInfoPill" type="PanelContainer" parent="Margin/Root/BottomBar/PacingCluster"]
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 0
+tooltip_text = "Estado de oleadas
+Muestra la oleada actual y los enemigos que vienen en la siguiente."
 theme_type_variation = &"HudPill"
 
-[node name="PreviewLabel" type="Label" parent="Margin/Root/BottomBar/WaveBox/NextWavePreview"]
+[node name="VBox" type="VBoxContainer" parent="Margin/Root/BottomBar/PacingCluster/WaveInfoPill"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.86, 0.92, 1)
-theme_override_font_sizes/font_size = 13
-text = "Próxima oleada"
+mouse_filter = 2
+theme_override_constants/separation = 2
 
-[node name="NextWaveButton" type="Button" parent="Margin/Root/BottomBar/WaveBox"]
-custom_minimum_size = Vector2(228, 46)
+[node name="WaveHeader" type="HBoxContainer" parent="Margin/Root/BottomBar/PacingCluster/WaveInfoPill/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="WaveIcon" type="TextureRect" parent="Margin/Root/BottomBar/PacingCluster/WaveInfoPill/VBox/WaveHeader"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_wave")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WaveLabel" type="Label" parent="Margin/Root/BottomBar/PacingCluster/WaveInfoPill/VBox/WaveHeader"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+text = "Preparación · 0 / 5"
+vertical_alignment = 1
+
+[node name="PreviewLabel" type="Label" parent="Margin/Root/BottomBar/PacingCluster/WaveInfoPill/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.784314, 0.752941, 0.713726, 1)
+theme_override_font_sizes/font_size = 12
+text = "Oleada 1: 8× Soldado"
+
+[node name="ControlsRow" type="HBoxContainer" parent="Margin/Root/BottomBar/PacingCluster"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="NextWaveButton" type="Button" parent="Margin/Root/BottomBar/PacingCluster/ControlsRow"]
+custom_minimum_size = Vector2(204, 44)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "Siguiente oleada"
+theme_override_constants/icon_max_width = 14
+theme_override_constants/h_separation = 8
+tooltip_text = "Inicia o adelanta la siguiente oleada. Adelantar durante la cuenta regresiva otorga oro extra."
+text = "Iniciar oleada 1"
+
+[node name="SpeedButton" type="Button" parent="Margin/Root/BottomBar/PacingCluster/ControlsRow"]
+custom_minimum_size = Vector2(54, 44)
+layout_mode = 2
+tooltip_text = "Velocidad de simulación (Tab)
+Alterna entre x1, x2 y x3."
+text = "x1"
 
 [node name="BottomSpacer" type="Control" parent="Margin/Root/BottomBar"]
 layout_mode = 2

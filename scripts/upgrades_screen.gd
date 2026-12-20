@@ -5,12 +5,12 @@ class_name UpgradesScreen extends Control
 
 signal back_pressed
 
-const ICON_GEMS: Texture2D = preload("res://assets/ui/icon_gems.png")
-const ICON_UPG_DAMAGE: Texture2D = preload("res://assets/ui/icon_upg_damage.png")
-const ICON_UPG_FIRE_RATE: Texture2D = preload("res://assets/ui/icon_upg_fire_rate.png")
-const ICON_UPG_RANGE: Texture2D = preload("res://assets/ui/icon_upg_range.png")
-const ICON_UPG_GOLD: Texture2D = preload("res://assets/ui/icon_upg_gold.png")
-const ICON_UPG_HEALTH: Texture2D = preload("res://assets/ui/icon_health.png")
+const ICON_GEMS: Texture2D = preload("res://assets/ui/icons/icon_gems.png")
+const ICON_UPG_DAMAGE: Texture2D = preload("res://assets/ui/icons/icon_upg_damage.png")
+const ICON_UPG_FIRE_RATE: Texture2D = preload("res://assets/ui/icons/icon_upg_fire_rate.png")
+const ICON_UPG_RANGE: Texture2D = preload("res://assets/ui/icons/icon_upg_range.png")
+const ICON_UPG_GOLD: Texture2D = preload("res://assets/ui/icons/icon_upg_gold.png")
+const ICON_UPG_HEALTH: Texture2D = preload("res://assets/ui/icons/icon_health.png")
 
 ## Torres que se compran con gemas. Se listan solo si no vienen desbloqueadas.
 const SHOP_TOWERS: Array[TowerData] = [

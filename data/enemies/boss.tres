@@ -6,13 +6,15 @@
 [resource]
 script = ExtResource("1_73sii")
 id = &"boss"
-display_name = "Boss"
+display_name = "Señor del Asedio"
 tags = Array[String](["boss"])
-model_scene = ExtResource("2_model")
-max_health = 1500.0
-move_speed = 1.5
+max_health = 900.0
+move_speed = 1.35
 armor = 3.0
-gold_reward = 25
+gold_reward = 60
 gems_reward = 3
+weak_tags = Array[String](["explosive"])
+model_scene = ExtResource("2_model")
 scale_multiplier = 2.0
+damage_to_base = 5
 metadata/_custom_type_script = "uid://dx3ia0oobvi50"

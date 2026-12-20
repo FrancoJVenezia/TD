@@ -85,7 +85,6 @@ func _make_card(level: LevelData) -> PanelContainer:
 
 	var play := Button.new()
 	play.text = "Jugar mapa"
-	play.theme_type_variation = &"PrimaryButton"
 	play.custom_minimum_size = Vector2(0, 44)
 	play.pressed.connect(_on_level_pressed.bind(level))
 	vbox.add_child(play)

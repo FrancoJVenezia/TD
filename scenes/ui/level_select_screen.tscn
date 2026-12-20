@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/level_select_screen.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_gems.png" id="3_gems"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gems.png" id="3_gems"]
 
 [node name="LevelSelectScreen" type="Control"]
 layout_mode = 3

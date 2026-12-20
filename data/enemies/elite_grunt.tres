@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/enemy_grunt.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"elite_grunt"
+display_name = "Soldado de Élite"
+tags = Array[String](["ground", "elite"])
+max_health = 95.0
+move_speed = 2.6
+armor = 1.0
+gold_reward = 16
+weak_tags = Array[String](["explosive"])
+model_scene = ExtResource("2_model")
+scale_multiplier = 1.15
+tint_color = Color(1.0, 0.45, 0.38, 1)

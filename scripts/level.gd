@@ -40,6 +40,8 @@ func _on_enemy_died(enemy: Enemy, _killer_tags: Array) -> void:
 	Wallet.add(Wallet.GOLD, enemy.get_gold_reward())
 	if enemy.data.gems_reward > 0:
 		Wallet.add(Wallet.GEMS, enemy.data.gems_reward)
+		wave_manager.add_boss_gems(enemy.data.gems_reward)
+		MetaProgress.save_game()
 
 
 # La UI de construcción/torre solo se muestra en partida.

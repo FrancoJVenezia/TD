@@ -13,9 +13,14 @@ class_name EnemyData extends Resource
 @export var gold_reward: int = 10
 @export var gems_reward: int = 0        # solo el boss > 0
 
+@export_group("Afinidades")
+@export var weak_tags: Array[String] = []
+@export var resist_tags: Array[String] = []
+
 @export_group("Presentación")
 @export var model_scene: PackedScene
 @export var scale_multiplier: float = 1.0
+@export var tint_color: Color = Color.WHITE
 
 @export_group("Base")
 @export var damage_to_base: int = 1

@@ -14,12 +14,15 @@
 [ext_resource type="Resource" path="res://data/towers/frost_tower.tres" id="12_frost"]
 [ext_resource type="Resource" path="res://data/towers/support_tower.tres" id="13_support"]
 [ext_resource type="Texture2D" path="res://assets/ui/map_level_02.png" id="14_preview"]
+[ext_resource type="Resource" path="res://data/enemies/elite_grunt.tres" id="15_elite"]
+[ext_resource type="Resource" path="res://data/enemies/shadow_runner.tres" id="16_shadow"]
+[ext_resource type="Resource" path="res://data/enemies/mini_boss.tres" id="17_mini"]
 
 [sub_resource type="Resource" id="SG_1a"]
 script = ExtResource("6_sg")
 enemy_data = ExtResource("7_grunt")
-count = 10
-interval = 0.9
+count = 8
+interval = 1.05
 
 [sub_resource type="Resource" id="W_1"]
 script = ExtResource("5_wd")
@@ -29,13 +32,13 @@ groups = Array[ExtResource("6_sg")]([SubResource("SG_1a")])
 script = ExtResource("6_sg")
 enemy_data = ExtResource("7_grunt")
 count = 8
-interval = 0.85
+interval = 0.9
 
 [sub_resource type="Resource" id="SG_2b"]
 script = ExtResource("6_sg")
 enemy_data = ExtResource("8_runner")
-count = 6
-interval = 0.65
+count = 5
+interval = 0.8
 delay = 2.5
 
 [sub_resource type="Resource" id="W_2"]
@@ -46,7 +49,7 @@ groups = Array[ExtResource("6_sg")]([SubResource("SG_2a"), SubResource("SG_2b")]
 script = ExtResource("6_sg")
 enemy_data = ExtResource("8_runner")
 count = 10
-interval = 0.6
+interval = 0.65
 
 [sub_resource type="Resource" id="SG_3b"]
 script = ExtResource("6_sg")
@@ -61,96 +64,210 @@ groups = Array[ExtResource("6_sg")]([SubResource("SG_3a"), SubResource("SG_3b")]
 
 [sub_resource type="Resource" id="SG_4a"]
 script = ExtResource("6_sg")
-enemy_data = ExtResource("7_grunt")
-count = 12
-interval = 0.75
+enemy_data = ExtResource("15_elite")
+count = 6
+interval = 0.9
 
 [sub_resource type="Resource" id="SG_4b"]
-script = ExtResource("6_sg")
-enemy_data = ExtResource("9_tank")
-count = 4
-interval = 1.8
-delay = 2.0
-
-[sub_resource type="Resource" id="W_4"]
-script = ExtResource("5_wd")
-groups = Array[ExtResource("6_sg")]([SubResource("SG_4a"), SubResource("SG_4b")])
-
-[sub_resource type="Resource" id="SG_5a"]
-script = ExtResource("6_sg")
-enemy_data = ExtResource("8_runner")
-count = 12
-interval = 0.55
-
-[sub_resource type="Resource" id="SG_5b"]
-script = ExtResource("6_sg")
-enemy_data = ExtResource("9_tank")
-count = 5
-interval = 1.6
-delay = 1.5
-
-[sub_resource type="Resource" id="W_5"]
-script = ExtResource("5_wd")
-groups = Array[ExtResource("6_sg")]([SubResource("SG_5a"), SubResource("SG_5b")])
-
-[sub_resource type="Resource" id="SG_6a"]
-script = ExtResource("6_sg")
-enemy_data = ExtResource("7_grunt")
-count = 16
-interval = 0.6
-
-[sub_resource type="Resource" id="SG_6b"]
-script = ExtResource("6_sg")
-enemy_data = ExtResource("8_runner")
-count = 8
-interval = 0.5
-delay = 2.0
-
-[sub_resource type="Resource" id="SG_6c"]
-script = ExtResource("6_sg")
-enemy_data = ExtResource("9_tank")
-count = 4
-interval = 1.8
-delay = 3.5
-
-[sub_resource type="Resource" id="W_6"]
-script = ExtResource("5_wd")
-groups = Array[ExtResource("6_sg")]([SubResource("SG_6a"), SubResource("SG_6b"), SubResource("SG_6c")])
-
-[sub_resource type="Resource" id="SG_7a"]
-script = ExtResource("6_sg")
-enemy_data = ExtResource("8_runner")
-count = 8
-interval = 0.6
-
-[sub_resource type="Resource" id="SG_7b"]
 script = ExtResource("6_sg")
 enemy_data = ExtResource("9_tank")
 count = 3
 interval = 2.0
 delay = 2.0
 
-[sub_resource type="Resource" id="SG_7c"]
+[sub_resource type="Resource" id="W_4"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_4a"), SubResource("SG_4b")])
+gems_reward = 1
+
+[sub_resource type="Resource" id="SG_5a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("15_elite")
+count = 8
+interval = 0.85
+
+[sub_resource type="Resource" id="SG_5b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("17_mini")
+count = 1
+interval = 1.0
+delay = 3.0
+
+[sub_resource type="Resource" id="W_5"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_5a"), SubResource("SG_5b")])
+is_boss_wave = true
+
+[sub_resource type="Resource" id="SG_6a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("16_shadow")
+count = 10
+interval = 0.6
+
+[sub_resource type="Resource" id="W_6"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_6a")])
+
+[sub_resource type="Resource" id="SG_7a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("15_elite")
+count = 10
+interval = 0.75
+
+[sub_resource type="Resource" id="SG_7b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 4
+interval = 1.8
+delay = 2.0
+
+[sub_resource type="Resource" id="W_7"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_7a"), SubResource("SG_7b")])
+
+[sub_resource type="Resource" id="SG_8a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("16_shadow")
+count = 10
+interval = 0.55
+
+[sub_resource type="Resource" id="SG_8b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("15_elite")
+count = 8
+interval = 0.8
+delay = 2.0
+
+[sub_resource type="Resource" id="W_8"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_8a"), SubResource("SG_8b")])
+gems_reward = 2
+
+[sub_resource type="Resource" id="SG_9a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 6
+interval = 1.6
+
+[sub_resource type="Resource" id="W_9"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_9a")])
+
+[sub_resource type="Resource" id="SG_10a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("15_elite")
+count = 10
+interval = 0.75
+
+[sub_resource type="Resource" id="SG_10b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("17_mini")
+count = 2
+interval = 3.0
+delay = 2.5
+
+[sub_resource type="Resource" id="W_10"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_10a"), SubResource("SG_10b")])
+is_boss_wave = true
+
+[sub_resource type="Resource" id="SG_11a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("16_shadow")
+count = 14
+interval = 0.5
+
+[sub_resource type="Resource" id="W_11"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_11a")])
+
+[sub_resource type="Resource" id="SG_12a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("15_elite")
+count = 12
+interval = 0.7
+
+[sub_resource type="Resource" id="SG_12b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 5
+interval = 1.5
+delay = 2.0
+
+[sub_resource type="Resource" id="W_12"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_12a"), SubResource("SG_12b")])
+gems_reward = 2
+
+[sub_resource type="Resource" id="SG_13a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("16_shadow")
+count = 12
+interval = 0.5
+
+[sub_resource type="Resource" id="SG_13b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("17_mini")
+count = 2
+interval = 3.0
+delay = 2.5
+
+[sub_resource type="Resource" id="W_13"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_13a"), SubResource("SG_13b")])
+
+[sub_resource type="Resource" id="SG_14a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("15_elite")
+count = 14
+interval = 0.6
+
+[sub_resource type="Resource" id="SG_14b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 6
+interval = 1.4
+delay = 2.0
+
+[sub_resource type="Resource" id="W_14"]
+script = ExtResource("5_wd")
+groups = Array[ExtResource("6_sg")]([SubResource("SG_14a"), SubResource("SG_14b")])
+
+[sub_resource type="Resource" id="SG_15a"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("16_shadow")
+count = 10
+interval = 0.55
+
+[sub_resource type="Resource" id="SG_15b"]
+script = ExtResource("6_sg")
+enemy_data = ExtResource("9_tank")
+count = 3
+interval = 1.8
+delay = 2.0
+
+[sub_resource type="Resource" id="SG_15c"]
 script = ExtResource("6_sg")
 enemy_data = ExtResource("10_boss")
 count = 1
 interval = 1.0
 delay = 4.5
 
-[sub_resource type="Resource" id="W_7"]
+[sub_resource type="Resource" id="W_15"]
 script = ExtResource("5_wd")
-groups = Array[ExtResource("6_sg")]([SubResource("SG_7a"), SubResource("SG_7b"), SubResource("SG_7c")])
+groups = Array[ExtResource("6_sg")]([SubResource("SG_15a"), SubResource("SG_15b"), SubResource("SG_15c")])
 is_boss_wave = true
+gems_reward = 1
 
 [resource]
 script = ExtResource("4_ld")
 display_name = "Cañón Carmesí"
-description = "Un cañón rojizo con curvas cerradas y 7 oleadas implacables. Aprovechá el fuego cruzado."
+description = "Un cañón rojizo con curvas cerradas y 15 oleadas implacables. Aprovechá el fuego cruzado."
 difficulty = "Difícil"
 preview_texture = ExtResource("14_preview")
 scene = ExtResource("3_scene")
 starting_gold = 180
 base_health = 20
 time_between_waves = 12.0
-waves = Array[ExtResource("5_wd")]([SubResource("W_1"), SubResource("W_2"), SubResource("W_3"), SubResource("W_4"), SubResource("W_5"), SubResource("W_6"), SubResource("W_7")])
+waves = Array[ExtResource("5_wd")]([SubResource("W_1"), SubResource("W_2"), SubResource("W_3"), SubResource("W_4"), SubResource("W_5"), SubResource("W_6"), SubResource("W_7"), SubResource("W_8"), SubResource("W_9"), SubResource("W_10"), SubResource("W_11"), SubResource("W_12"), SubResource("W_13"), SubResource("W_14"), SubResource("W_15")])
 available_towers = Array[ExtResource("1_td")]([ExtResource("2_arrow"), ExtResource("11_cannon"), ExtResource("12_frost"), ExtResource("13_support")])

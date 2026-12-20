@@ -1,5 +1,6 @@
 class_name Enemy extends PathFollow3D
 
+const CombatVfx := preload("res://scripts/core/combat_vfx.gd")
 const ENEMY_GROUP: StringName = &"enemies"
 
 var data: EnemyData
@@ -34,10 +35,25 @@ func setup(enemy_data: EnemyData) -> void:
 	if data.model_scene != null:
 		var m := data.model_scene.instantiate()
 		_model.add_child(m)
+		if data.tint_color != Color.WHITE:
+			_apply_tint(data.tint_color)
 	# La escala va solo al modelo visual: las shapes de Jolt no deben escalarse.
 	_model.scale = Vector3.ONE * data.scale_multiplier
 	if not is_boss():
 		_create_health_bar()
+
+
+func _apply_tint(tint: Color) -> void:
+	for child in _model.find_children("*", "MeshInstance3D", true, false):
+		var mi := child as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for surf in mi.mesh.get_surface_count():
+			var base_mat := mi.get_active_material(surf)
+			if base_mat is StandardMaterial3D:
+				var dup := (base_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				dup.albedo_color = dup.albedo_color * tint
+				mi.set_surface_override_material(surf, dup)
 
 
 ## Un enemigo es boss si su EnemyData está marcado con el tag "boss".
@@ -55,12 +71,40 @@ func _physics_process(delta: float) -> void:
 func get_gold_reward() -> int:
 	return int(stats.get_stat(StatId.GOLD_REWARD))
 
-## Aplica un golpe completo: daño (si hay) y efectos. Daño 0 solo aplica efectos.
+## Aplica un golpe completo: daño (si hay) con efectividad elemental + número flotante + efectos.
 func apply_damage(info: DamageInfo) -> void:
-	if info == null:
+	if info == null or _is_dead:
 		return
+	var eff: int = CombatVfx.Effectiveness.NORMAL
 	if info.amount > 0.0 and is_instance_valid(health):
-		health.take_damage(info)
+		var mult := 1.0
+		if data != null:
+			for tag in info.source_tags:
+				if data.weak_tags.has(tag):
+					mult = 1.5
+					eff = CombatVfx.Effectiveness.STRONG
+					break
+			if eff == CombatVfx.Effectiveness.NORMAL:
+				for tag in info.source_tags:
+					if data.resist_tags.has(tag):
+						mult = 0.65
+						eff = CombatVfx.Effectiveness.RESIST
+						break
+		var scaled_info := info
+		if not is_equal_approx(mult, 1.0):
+			scaled_info = DamageInfo.new()
+			scaled_info.amount = info.amount * mult
+			scaled_info.source_tags = info.source_tags
+			scaled_info.splash_radius = info.splash_radius
+			scaled_info.effects = info.effects
+		var dealt := health.take_damage(scaled_info)
+		if eff == CombatVfx.Effectiveness.NORMAL and health.armor > 0.0 and dealt < scaled_info.amount * 0.85:
+			eff = CombatVfx.Effectiveness.RESIST
+		if dealt > 0.0:
+			CombatVfx.spawn_damage_number(get_tree(), global_position, dealt, eff)
+	elif info.has_effect_on(StatId.MOVE_SPEED) and not _frosted:
+		CombatVfx.spawn_damage_number(get_tree(), global_position, 0.0, CombatVfx.Effectiveness.FROST)
+
 	if not is_instance_valid(health) or not health.is_alive():
 		return
 	for effect in info.effects:

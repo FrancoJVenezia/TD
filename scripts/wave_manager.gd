@@ -7,6 +7,8 @@ signal all_waves_cleared()
 const ENEMY_SCENE: PackedScene = preload("uid://dcrlrjiiupykg")
 ## Oro por segundo ahorrado cuando el jugador adelanta la espera entre oleadas.
 const SKIP_GOLD_PER_SECOND: float = 2.0
+## Bonus fijo de riesgo si el jugador adelanta la siguiente oleada mientras aún hay enemigos vivos.
+const ACTIVE_SKIP_GOLD_BONUS: int = 15
 
 var level_data: LevelData
 var current_index: int = -1
@@ -21,6 +23,7 @@ var _between_waves_timer: float = 0.0
 var _waiting_next_wave: bool = false
 var _all_cleared: bool = false
 var _cleared_waves: Array[int] = []
+var _run_gems_earned: int = 0
 
 
 func setup(data: LevelData, path: Path3D) -> void:
@@ -42,20 +45,32 @@ func reset() -> void:
 	_waiting_next_wave = false
 	_all_cleared = false
 	_cleared_waves.clear()
+	_run_gems_earned = 0
 
 
-## Gems de las boss waves que sí se completaron en este run.
+## Total de gemas ya ganadas durante este run (hitos + jefes) para mostrar en resumen.
 func get_earned_gems() -> int:
-	if level_data == null:
-		return 0
-	var total := 0
-	for index in _cleared_waves:
-		total += level_data.waves[index].gems_reward
-	return total
+	return _run_gems_earned
+
+
+func add_boss_gems(amount: int) -> void:
+	_run_gems_earned += maxi(0, amount)
+
+
+func is_prep_phase() -> bool:
+	return current_index < 0 and not _all_cleared
 
 
 func is_waiting_next_wave() -> bool:
 	return _waiting_next_wave
+
+
+func get_early_skip_gold() -> int:
+	if _waiting_next_wave:
+		return int(_between_waves_timer * SKIP_GOLD_PER_SECOND)
+	if not is_prep_phase() and current_index < level_data.waves.size() - 1:
+		return ACTIVE_SKIP_GOLD_BONUS
+	return 0
 
 
 func get_between_waves_time_left() -> float:
@@ -68,13 +83,15 @@ func start_next_wave() -> void:
 	if current_index >= level_data.waves.size() - 1:
 		return
 
-	# Si el jugador adelanta la espera, gana oro proporcional al tiempo ahorrado.
+	# Adelantar la espera o una oleada activa otorga oro extra (riesgo-recompensa).
 	if _waiting_next_wave:
 		var bonus := int(_between_waves_timer * SKIP_GOLD_PER_SECOND)
 		if bonus > 0:
 			Wallet.add(Wallet.GOLD, bonus)
 		_waiting_next_wave = false
 		_between_waves_timer = 0.0
+	elif current_index >= 0:
+		Wallet.add(Wallet.GOLD, ACTIVE_SKIP_GOLD_BONUS)
 
 	current_index += 1
 	var wave := level_data.waves[current_index]
@@ -149,6 +166,11 @@ func _check_cleared() -> void:
 		return
 
 	_cleared_waves.append(current_index)
+	var cleared_wave := level_data.waves[current_index]
+	if cleared_wave != null and cleared_wave.gems_reward > 0:
+		_run_gems_earned += cleared_wave.gems_reward
+		Wallet.add(Wallet.GEMS, cleared_wave.gems_reward)
+		MetaProgress.save_game()
 	wave_cleared.emit(current_index)
 	EventBus.wave_cleared.emit(current_index)
 
