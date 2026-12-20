@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="TowerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tower_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/tower_level_data.gd" id="2_lv"]
+[ext_resource type="PackedScene" path="res://scenes/towers/models/tower_ballista.tscn" id="3_model"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_ballista.svg" id="4_icon"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/piercing_projectile.tscn" id="5_projectile"]
+
+[sub_resource type="Resource" id="Lv2"]
+script = ExtResource("2_lv")
+cost = 95
+damage_mult = 1.35
+fire_rate_mult = 1.1
+attack_range_mult = 1.05
+pierce_bonus = 1
+
+[sub_resource type="Resource" id="Lv3"]
+script = ExtResource("2_lv")
+cost = 150
+damage_mult = 1.6
+fire_rate_mult = 1.18
+attack_range_mult = 1.1
+pierce_bonus = 2
+
+[resource]
+script = ExtResource("1_script")
+id = &"ballista"
+display_name = "Balista Perforante"
+description = "Dispara un virote veloz que atraviesa enemigos en línea e ignora la mitad de la armadura."
+tags = Array[String](["pierce", "physical", "single_target"])
+damage = 34.0
+fire_rate = 0.7
+attack_range = 6.6
+projectile_speed = 32.0
+delivery = 0
+pierce_count = 3
+armor_pierce = 0.5
+cost = 95
+upgrade_levels = Array[ExtResource("2_lv")]([SubResource("Lv2"), SubResource("Lv3")])
+model_scene = ExtResource("3_model")
+projectile_scene = ExtResource("5_projectile")
+icon = ExtResource("4_icon")
+unlocked_by_default = false
+gems_cost = 5

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="TowerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tower_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/tower_level_data.gd" id="2_lv"]
+[ext_resource type="PackedScene" path="res://scenes/towers/models/tower_tesla.tscn" id="3_model"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_tesla.svg" id="4_icon"]
+
+[sub_resource type="Resource" id="Lv2"]
+script = ExtResource("2_lv")
+cost = 100
+damage_mult = 1.35
+fire_rate_mult = 1.08
+chain_bonus = 1
+
+[sub_resource type="Resource" id="Lv3"]
+script = ExtResource("2_lv")
+cost = 160
+damage_mult = 1.6
+fire_rate_mult = 1.15
+chain_bonus = 2
+
+[resource]
+script = ExtResource("1_script")
+id = &"tesla"
+display_name = "Torre Tesla"
+description = "Cadena eléctrica: el rayo salta entre enemigos cercanos perdiendo 15 % de daño por salto."
+tags = Array[String](["electric", "chain", "magic"])
+damage = 20.0
+fire_rate = 1.15
+attack_range = 5.2
+delivery = 1
+chain_count = 3
+chain_radius = 3.5
+chain_falloff = 0.85
+cost = 105
+upgrade_levels = Array[ExtResource("2_lv")]([SubResource("Lv2"), SubResource("Lv3")])
+model_scene = ExtResource("3_model")
+icon = ExtResource("4_icon")
+unlocked_by_default = false
+gems_cost = 5

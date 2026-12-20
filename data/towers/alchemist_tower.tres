@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="TowerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tower_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/tower_level_data.gd" id="2_lv"]
+[ext_resource type="PackedScene" path="res://scenes/towers/models/tower_alchemist.tscn" id="3_model"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_alchemist.svg" id="4_icon"]
+
+[sub_resource type="Resource" id="Lv2"]
+script = ExtResource("2_lv")
+cost = 90
+damage_mult = 1.3
+fire_rate_mult = 1.05
+attack_range_mult = 1.05
+dot_mult = 1.35
+dot_duration_mult = 1.25
+armor_shred_mult = 1.5
+
+[sub_resource type="Resource" id="Lv3"]
+script = ExtResource("2_lv")
+cost = 150
+damage_mult = 1.5
+fire_rate_mult = 1.12
+attack_range_mult = 1.1
+dot_mult = 1.7
+dot_duration_mult = 1.5
+armor_shred_mult = 2.0
+
+[resource]
+script = ExtResource("1_script")
+id = &"alchemist"
+display_name = "Alquimista"
+description = "Lanza ácido corrosivo: daño en el tiempo y armadura reducida en un área pequeña."
+tags = Array[String](["acid", "dot", "debuff", "magic"])
+damage = 14.0
+fire_rate = 0.9
+attack_range = 5.0
+delivery = 1
+splash_radius = 1.8
+dot_dps = 9.0
+dot_duration = 3.0
+armor_shred = 2.0
+armor_shred_duration = 4.0
+cost = 85
+upgrade_levels = Array[ExtResource("2_lv")]([SubResource("Lv2"), SubResource("Lv3")])
+model_scene = ExtResource("3_model")
+icon = ExtResource("4_icon")
+unlocked_by_default = false
+gems_cost = 4

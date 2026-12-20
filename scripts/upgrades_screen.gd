@@ -27,6 +27,11 @@ const ICON_GEMS: Texture2D = preload("res://assets/ui/icons/icon_gems.png")
 ## Torres que se compran con gemas. Se listan solo si no vienen desbloqueadas.
 const SHOP_TOWERS: Array[TowerData] = [
 	preload("res://data/towers/support_tower.tres"),
+	preload("res://data/towers/alchemist_tower.tres"),
+	preload("res://data/towers/tesla_tower.tres"),
+	preload("res://data/towers/ballista_tower.tres"),
+	preload("res://data/towers/mine_tower.tres"),
+	preload("res://data/towers/vortex_tower.tres"),
 ]
 
 const BRANCH_ORDER: Array[StringName] = [&"economia", &"arsenal", &"elementos", &"fortaleza"]

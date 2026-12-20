@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="TowerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tower_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/tower_level_data.gd" id="2_lv"]
+[ext_resource type="PackedScene" path="res://scenes/towers/models/tower_vortex.tscn" id="3_model"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_vortex.svg" id="4_icon"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="5_effect"]
+
+[sub_resource type="Resource" id="Effect_slow"]
+script = ExtResource("5_effect")
+stat = 4
+mode = 1
+value = -0.45
+duration = 2.2
+source_tag = &"gravity_slow"
+
+[sub_resource type="Resource" id="Lv2"]
+script = ExtResource("2_lv")
+cost = 100
+damage_mult = 1.2
+fire_rate_mult = 1.06
+attack_range_mult = 1.08
+pull_mult = 1.5
+
+[sub_resource type="Resource" id="Lv3"]
+script = ExtResource("2_lv")
+cost = 160
+damage_mult = 1.4
+fire_rate_mult = 1.12
+attack_range_mult = 1.12
+pull_mult = 2.0
+
+[resource]
+script = ExtResource("1_script")
+id = &"vortex"
+display_name = "Vórtice"
+description = "Pulso de gravedad: ralentiza 45 % y arrastra a los enemigos hacia atrás en el camino."
+tags = Array[String](["gravity", "slow", "control", "magic"])
+damage = 5.0
+fire_rate = 0.55
+attack_range = 4.6
+delivery = 2
+pull_distance = 0.4
+cost = 100
+upgrade_levels = Array[ExtResource("2_lv")]([SubResource("Lv2"), SubResource("Lv3")])
+effects = Array[ExtResource("5_effect")]([SubResource("Effect_slow")])
+model_scene = ExtResource("3_model")
+icon = ExtResource("4_icon")
+unlocked_by_default = false
+gems_cost = 6

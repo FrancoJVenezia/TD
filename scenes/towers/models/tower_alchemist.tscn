@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.52, 0.55, 0.62, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_copper"]
+albedo_color = Color(0.72, 0.45, 0.28, 1)
+metallic = 0.5
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+albedo_color = Color(0.45, 0.95, 0.55, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.35, 0.95, 0.45, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="StandardMaterial3D" id="Mat_cork"]
+albedo_color = Color(0.55, 0.4, 0.25, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="Mesh_base"]
+material = SubResource("Mat_stone")
+top_radius = 0.42
+bottom_radius = 0.5
+height = 0.28
+
+[sub_resource type="CylinderMesh" id="Mesh_body"]
+material = SubResource("Mat_copper")
+top_radius = 0.24
+bottom_radius = 0.32
+height = 0.95
+
+[sub_resource type="TorusMesh" id="Mesh_belt"]
+material = SubResource("Mat_copper")
+inner_radius = 0.26
+outer_radius = 0.34
+rings = 24
+ring_segments = 8
+
+[sub_resource type="SphereMesh" id="Mesh_flask"]
+material = SubResource("Mat_glass")
+radius = 0.33
+height = 0.6
+
+[sub_resource type="CylinderMesh" id="Mesh_neck"]
+material = SubResource("Mat_glass")
+top_radius = 0.09
+bottom_radius = 0.12
+height = 0.18
+
+[sub_resource type="CylinderMesh" id="Mesh_cork"]
+material = SubResource("Mat_cork")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.12
+
+[node name="AlchemistModel" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh_base")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("Mesh_body")
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("Mesh_belt")
+
+[node name="Head" type="Node3D" parent="."]
+position = Vector3(0, 1.42, 0)
+
+[node name="Flask" type="MeshInstance3D" parent="Head"]
+mesh = SubResource("Mesh_flask")
+
+[node name="Neck" type="MeshInstance3D" parent="Head"]
+position = Vector3(0, 0.36, 0)
+mesh = SubResource("Mesh_neck")
+
+[node name="Cork" type="MeshInstance3D" parent="Head"]
+position = Vector3(0, 0.47, 0)
+mesh = SubResource("Mesh_cork")
+
+[node name="Vial" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.34, -0.12, 0)
+scale = Vector3(0.45, 0.7, 0.45)
+mesh = SubResource("Mesh_flask")

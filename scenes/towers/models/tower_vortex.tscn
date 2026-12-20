@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.38, 0.37, 0.48, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_violet"]
+albedo_color = Color(0.69, 0.49, 1.0, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.55, 0.35, 1.0, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_core"]
+albedo_color = Color(0.5, 0.95, 1.0, 1)
+roughness = 0.1
+emission_enabled = true
+emission = Color(0.4, 0.9, 1.0, 1)
+emission_energy_multiplier = 2.4
+
+[sub_resource type="CylinderMesh" id="Mesh_base"]
+material = SubResource("Mat_stone")
+top_radius = 0.46
+bottom_radius = 0.54
+height = 0.28
+
+[sub_resource type="CylinderMesh" id="Mesh_pillar"]
+material = SubResource("Mat_stone")
+top_radius = 0.08
+bottom_radius = 0.14
+height = 0.9
+
+[sub_resource type="TorusMesh" id="Mesh_ring"]
+material = SubResource("Mat_violet")
+inner_radius = 0.34
+outer_radius = 0.5
+rings = 32
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="Mesh_ring_small"]
+material = SubResource("Mat_violet")
+inner_radius = 0.2
+outer_radius = 0.3
+rings = 24
+ring_segments = 8
+
+[sub_resource type="SphereMesh" id="Mesh_core"]
+material = SubResource("Mat_core")
+radius = 0.17
+height = 0.34
+
+[sub_resource type="SphereMesh" id="Mesh_orbiter"]
+material = SubResource("Mat_violet")
+radius = 0.07
+height = 0.14
+
+[node name="VortexModel" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh_base")
+
+[node name="Pillar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.7, 0)
+mesh = SubResource("Mesh_pillar")
+
+[node name="Head" type="Node3D" parent="."]
+position = Vector3(0, 1.45, 0)
+
+[node name="Ring" type="MeshInstance3D" parent="Head"]
+rotation = Vector3(0.6, 0, 0.2)
+mesh = SubResource("Mesh_ring")
+
+[node name="RingSmall" type="MeshInstance3D" parent="Head"]
+rotation = Vector3(-0.5, 0.8, 0)
+mesh = SubResource("Mesh_ring_small")
+
+[node name="Core" type="MeshInstance3D" parent="Head"]
+mesh = SubResource("Mesh_core")
+
+[node name="OrbiterLeft" type="MeshInstance3D" parent="Head"]
+position = Vector3(-0.5, 0, 0)
+mesh = SubResource("Mesh_orbiter")
+
+[node name="OrbiterRight" type="MeshInstance3D" parent="Head"]
+position = Vector3(0.5, 0, 0)
+mesh = SubResource("Mesh_orbiter")

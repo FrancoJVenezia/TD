@@ -19,6 +19,19 @@ enum TargetMode { FIRST, LAST, CLOSEST, STRONGEST }
 @export var target_mode: TargetMode = TargetMode.FIRST
 @export var splash_radius: float = 0.0    # 0 = sin área
 
+@export_group("Mecánicas especiales")
+@export var chain_count: int = 0          # enemigos alcanzados por la cadena eléctrica
+@export var chain_radius: float = 3.5      # distancia máxima entre saltos
+@export var chain_falloff: float = 0.85    # daño restante por salto
+@export var pierce_count: int = 0          # enemigos atravesados por el proyectil
+@export var armor_pierce: float = 0.0      # 0..1 de armadura ignorada
+@export var dot_dps: float = 0.0           # daño por segundo (corrosión)
+@export var dot_duration: float = 0.0
+@export var armor_shred: float = 0.0       # armadura quitada temporalmente
+@export var armor_shred_duration: float = 0.0
+@export var pull_distance: float = 0.0     # metros hacia atrás en el camino
+@export var gold_per_wave: int = 0         # oro garantizado al cerrar cada oleada
+
 @export_group("Economía")
 @export var cost: int = 50
 @export var upgrade_levels: Array[TowerLevelData] = []

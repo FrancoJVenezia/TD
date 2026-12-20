@@ -5,6 +5,11 @@
 [ext_resource type="Resource" path="res://data/towers/cannon_tower.tres" id="3_cannon"]
 [ext_resource type="Resource" path="res://data/towers/frost_tower.tres" id="4_frost"]
 [ext_resource type="Resource" path="res://data/towers/support_tower.tres" id="5_support"]
+[ext_resource type="Resource" path="res://data/towers/alchemist_tower.tres" id="6_alchemist"]
+[ext_resource type="Resource" path="res://data/towers/tesla_tower.tres" id="7_tesla"]
+[ext_resource type="Resource" path="res://data/towers/ballista_tower.tres" id="8_ballista"]
+[ext_resource type="Resource" path="res://data/towers/mine_tower.tres" id="9_mine"]
+[ext_resource type="Resource" path="res://data/towers/vortex_tower.tres" id="10_vortex"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gold.png" id="6_gold"]
 
 [node name="BuildMenu" type="Control"]
@@ -17,7 +22,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
-available_towers = Array[ExtResource("2_tower")]([ExtResource("2_tower"), ExtResource("3_cannon"), ExtResource("4_frost"), ExtResource("5_support")])
+available_towers = Array[ExtResource("2_tower")]([ExtResource("2_tower"), ExtResource("3_cannon"), ExtResource("4_frost"), ExtResource("5_support"), ExtResource("6_alchemist"), ExtResource("7_tesla"), ExtResource("8_ballista"), ExtResource("9_mine"), ExtResource("10_vortex")])
 
 [node name="DrawerAnchor" type="Control" parent="."]
 layout_mode = 1
