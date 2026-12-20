@@ -41,7 +41,6 @@ func show_menu() -> void:
 	modulate.a = 0.0
 	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(self, "modulate:a", 1.0, 0.35)
-	_play_button.grab_focus()
 
 
 func _build_frameless_styles() -> void:

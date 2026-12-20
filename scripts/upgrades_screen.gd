@@ -44,12 +44,22 @@ func show_shop() -> void:
 	visible = true
 	_update_gems_label()
 	_build_rows()
-	_back_button.grab_focus()
 
 
 func _update_gems_label() -> void:
 	if _gems_label != null:
 		_gems_label.text = str(Wallet.get_balance(Wallet.GEMS))
+
+
+## El tema global pinta el relleno de rojo (barra de vida del boss): acá va esmeralda.
+func _make_progress_fill() -> StyleBoxFlat:
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#28C76F")
+	fill.corner_radius_top_left = 4
+	fill.corner_radius_top_right = 4
+	fill.corner_radius_bottom_right = 4
+	fill.corner_radius_bottom_left = 4
+	return fill
 
 
 func _build_rows() -> void:
@@ -136,22 +146,25 @@ func _make_upgrade_card(upgrade: UpgradeData) -> PanelContainer:
 	progress.max_value = float(maxi(1, upgrade.max_level))
 	progress.value = float(level)
 	progress.show_percentage = false
+	progress.add_theme_stylebox_override("fill", _make_progress_fill())
 	info.add_child(progress)
 
 	row.add_child(info)
 
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(156, 44)
+	button.custom_minimum_size = Vector2(86, 40)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.add_theme_constant_override("h_separation", 6)
+	button.add_theme_constant_override("icon_max_width", 20)
+	button.theme_type_variation = &"PrimaryFlatButton"
 	if MetaProgress.is_maxed(upgrade):
-		button.text = "Máximo"
+		button.text = "Máx."
 		button.disabled = true
 	else:
 		var cost := MetaProgress.get_upgrade_cost(upgrade.id)
-		button.text = "Mejorar (%d)" % cost
+		button.text = str(cost)
 		button.icon = ICON_GEMS
-		button.expand_icon = true
-		button.theme_type_variation = &"PrimaryButton"
 		button.disabled = not MetaProgress.can_buy(upgrade)
 		button.tooltip_text = upgrade.description
 		button.pressed.connect(_on_buy_pressed.bind(upgrade))
@@ -194,16 +207,19 @@ func _make_tower_card(tower_data: TowerData) -> PanelContainer:
 	row.add_child(info)
 
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(156, 44)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.add_theme_constant_override("h_separation", 6)
+	button.add_theme_constant_override("icon_max_width", 20)
+	button.theme_type_variation = &"PrimaryFlatButton"
 	if MetaProgress.is_tower_unlocked(tower_data):
+		button.custom_minimum_size = Vector2(124, 40)
 		button.text = "Desbloqueada"
 		button.disabled = true
 	else:
-		button.text = "Desbloquear (%d)" % tower_data.gems_cost
+		button.custom_minimum_size = Vector2(86, 40)
+		button.text = str(tower_data.gems_cost)
 		button.icon = ICON_GEMS
-		button.expand_icon = true
-		button.theme_type_variation = &"PrimaryButton"
 		button.disabled = not Wallet.can_afford(Wallet.GEMS, tower_data.gems_cost)
 		button.tooltip_text = tower_data.description
 		button.pressed.connect(_on_unlock_tower_pressed.bind(tower_data))

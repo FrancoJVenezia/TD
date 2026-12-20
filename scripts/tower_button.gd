@@ -36,7 +36,7 @@ func _update_presentation() -> void:
 	_cost_label.text = str(data.cost)
 	var stat_line := ""
 	if data.delivery == TowerData.Delivery.AURA:
-		stat_line = "Aura +25% Daño / +20% Cadencia · Rango %.1f" % data.attack_range
+		stat_line = "Aura +25%% Daño / +20%% Cadencia · Rango %.1f" % data.attack_range
 	else:
 		stat_line = "Daño %.0f · Cadencia %.2f/s · Rango %.1f" % [
 			data.damage, data.fire_rate, data.attack_range

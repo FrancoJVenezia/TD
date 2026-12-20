@@ -4,6 +4,8 @@ class_name BuildMenu extends Control
 ## con arrastre horizontal de mouse para soportar muchas torres futuras.
 
 signal tower_chosen(data: TowerData)
+signal tower_hovered(tower_data: TowerData)
+signal tower_unhovered
 signal close_requested
 
 const TOWER_BUTTON: PackedScene = preload("res://scenes/ui/tower_button.tscn")
@@ -54,6 +56,7 @@ func _get_available_towers() -> Array[TowerData]:
 
 
 func _rebuild_buttons() -> void:
+	tower_unhovered.emit()
 	_clear_buttons()
 	for data: TowerData in _get_available_towers():
 		if data == null or not MetaProgress.is_tower_unlocked(data):
@@ -63,6 +66,8 @@ func _rebuild_buttons() -> void:
 		button.setup(data)
 		button.set_affordable(Wallet.can_afford(Wallet.GOLD, data.cost))
 		button.pressed.connect(_on_tower_button_pressed.bind(data))
+		button.mouse_entered.connect(_on_tower_button_hovered.bind(data))
+		button.mouse_exited.connect(_on_tower_button_unhovered)
 		# Permitir arrastrar con mouse incluso si empezás sobre una tarjeta de torre.
 		button.gui_input.connect(_on_scroll_input)
 
@@ -70,6 +75,7 @@ func _rebuild_buttons() -> void:
 func close() -> void:
 	if not _is_open and not visible:
 		return
+	tower_unhovered.emit()
 	_is_open = false
 	_animate_slide(false)
 
@@ -127,10 +133,19 @@ func _clear_buttons() -> void:
 		child.queue_free()
 
 
+func _on_tower_button_hovered(data: TowerData) -> void:
+	tower_hovered.emit(data)
+
+
+func _on_tower_button_unhovered() -> void:
+	tower_unhovered.emit()
+
+
 func _on_tower_button_pressed(data: TowerData) -> void:
 	if _drag_moved:
 		_drag_moved = false
 		return
+	tower_unhovered.emit()
 	tower_chosen.emit(data)
 
 
@@ -141,6 +156,7 @@ func _on_tower_unlocked(_tower_id: StringName) -> void:
 
 func _on_state_changed(_from: int, to: int) -> void:
 	if to != GameState.State.PLAYING:
+		tower_unhovered.emit()
 		_is_open = false
 		visible = false
 

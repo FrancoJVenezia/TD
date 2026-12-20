@@ -24,13 +24,6 @@ func _ready() -> void:
 func show_select() -> void:
 	visible = true
 	_update_gems()
-	if _cards.get_child_count() > 0:
-		var first_btn := _cards.get_child(0).find_child("*", true, false)
-		for child in _cards.get_child(0).find_children("*", "Button", true, false):
-			if child is Button:
-				(child as Button).grab_focus()
-				return
-	_back_button.grab_focus()
 
 
 ## Main es el dueño de la lista de niveles: se la inyecta al arrancar.
@@ -85,6 +78,7 @@ func _make_card(level: LevelData) -> PanelContainer:
 
 	var play := Button.new()
 	play.text = "Jugar mapa"
+	play.theme_type_variation = &"PrimaryFlatButton"
 	play.custom_minimum_size = Vector2(0, 44)
 	play.pressed.connect(_on_level_pressed.bind(level))
 	vbox.add_child(play)

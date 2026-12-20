@@ -24,4 +24,3 @@ func _ready() -> void:
 
 func show_pause() -> void:
 	visible = true
-	_resume_button.grab_focus()

@@ -26,6 +26,27 @@ var _gems_awarded: bool = false
 var _meta_return_state: State = State.MENU
 
 
+func _ready() -> void:
+	# La navegación por mouse debe limpiar el foco también con el juego pausado.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## Si el mouse se mueve o se hace clic, soltá el foco de teclado/gamepad:
+## así ningún botón queda con el borde de foco mientras se navega con mouse.
+func _input(event: InputEvent) -> void:
+	var mouse_active := false
+	if event is InputEventMouseMotion:
+		mouse_active = (event as InputEventMouseMotion).relative.length_squared() > 4.0
+	elif event is InputEventMouseButton:
+		mouse_active = (event as InputEventMouseButton).pressed
+	if not mouse_active:
+		return
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	if focus_owner == null or focus_owner is LineEdit or focus_owner is TextEdit:
+		return
+	get_viewport().gui_release_focus()
+
+
 func get_wave_manager() -> WaveManager:
 	return _level_node.wave_manager if _level_node != null else null
 
