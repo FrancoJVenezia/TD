@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="TowerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tower_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/tower_level_data.gd" id="2_lv"]
+[ext_resource type="PackedScene" path="res://scenes/towers/models/tower_mine.tscn" id="3_model"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_mine.svg" id="4_icon"]
+
+[sub_resource type="Resource" id="Lv2"]
+script = ExtResource("2_lv")
+cost = 110
+damage_mult = 1.3
+fire_rate_mult = 1.1
+gold_bonus = 14
+
+[sub_resource type="Resource" id="Lv3"]
+script = ExtResource("2_lv")
+cost = 170
+damage_mult = 1.5
+fire_rate_mult = 1.2
+gold_bonus = 19
+
+[resource]
+script = ExtResource("1_script")
+id = &"mine"
+display_name = "Mina Arcana"
+description = "Economía táctica: paga oro al cerrar cada oleada y pulsa energía arcana para rematar enemigos cercanos."
+tags = Array[String](["economy", "arcane", "aoe"])
+damage = 8.0
+fire_rate = 0.8
+attack_range = 3.2
+delivery = 2
+cost = 110
+gold_per_wave = 22
+upgrade_levels = Array[ExtResource("2_lv")]([SubResource("Lv2"), SubResource("Lv3")])
+model_scene = ExtResource("3_model")
+icon = ExtResource("4_icon")
+unlocked_by_default = false
+gems_cost = 6

@@ -2,6 +2,9 @@ class_name Enemy extends PathFollow3D
 
 const CombatVfx := preload("res://scripts/core/combat_vfx.gd")
 const ENEMY_GROUP: StringName = &"enemies"
+const DOT_TICK_INTERVAL: float = 0.5
+## Inmunidad al tirón gravitatorio: evita trancar jefes para siempre.
+const PULL_IMMUNITY: float = 2.5
 
 var data: EnemyData
 var stats := StatBlock.new()
@@ -11,6 +14,12 @@ var stats := StatBlock.new()
 var _frosted: bool = false
 ## Evita recompensar o dañar la base dos veces si muerte y llegada coinciden.
 var _is_dead: bool = false
+## Corrosión activa: cada entrada es {dps, remaining}.
+var _dots: Array[Dictionary] = []
+var _dot_elapsed: float = 0.0
+var _armor_shred_active: float = 0.0
+var _armor_shred_remaining: float = 0.0
+var _pull_immunity: float = 0.0
 var _hp_bar: MeshInstance3D
 var _hp_bar_mat: ShaderMaterial
 ## Material de escarcha compartido: no toca los materiales originales del .glb.
@@ -33,8 +42,9 @@ func setup(enemy_data: EnemyData) -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	if data.model_scene != null:
-		var m := data.model_scene.instantiate()
-		_model.add_child(m)
+		var m := data.model_scene.instantiate() as Node3D
+		if m != null:
+			_model.add_child(m)
 		if data.tint_color != Color.WHITE:
 			_apply_tint(data.tint_color)
 	# La escala va solo al modelo visual: las shapes de Jolt no deben escalarse.
@@ -63,6 +73,9 @@ func is_boss() -> bool:
 func _physics_process(delta: float) -> void:
 	if _is_dead or not is_instance_valid(health) or not health.is_alive():
 		return
+	_tick_dots(delta)
+	_tick_armor_shred(delta)
+	_pull_immunity = maxf(0.0, _pull_immunity - delta)
 	stats.tick(delta)
 	progress += stats.get_stat(StatId.MOVE_SPEED) * delta
 	if progress_ratio >= 1.0:
@@ -75,6 +88,7 @@ func get_gold_reward() -> int:
 func apply_damage(info: DamageInfo) -> void:
 	if info == null or _is_dead:
 		return
+	var applied := info
 	var eff: int = CombatVfx.Effectiveness.NORMAL
 	if info.amount > 0.0 and is_instance_valid(health):
 		var mult := 1.0
@@ -90,15 +104,10 @@ func apply_damage(info: DamageInfo) -> void:
 						mult = 0.65
 						eff = CombatVfx.Effectiveness.RESIST
 						break
-		var scaled_info := info
 		if not is_equal_approx(mult, 1.0):
-			scaled_info = DamageInfo.new()
-			scaled_info.amount = info.amount * mult
-			scaled_info.source_tags = info.source_tags
-			scaled_info.splash_radius = info.splash_radius
-			scaled_info.effects = info.effects
-		var dealt := health.take_damage(scaled_info)
-		if eff == CombatVfx.Effectiveness.NORMAL and health.armor > 0.0 and dealt < scaled_info.amount * 0.85:
+			applied = info.copy_with_multiplier(mult)
+		var dealt := health.take_damage(applied)
+		if eff == CombatVfx.Effectiveness.NORMAL and health.armor > 0.0 and dealt < applied.amount * 0.85:
 			eff = CombatVfx.Effectiveness.RESIST
 		if dealt > 0.0:
 			CombatVfx.spawn_damage_number(get_tree(), global_position, dealt, eff)
@@ -107,13 +116,84 @@ func apply_damage(info: DamageInfo) -> void:
 
 	if not is_instance_valid(health) or not health.is_alive():
 		return
-	for effect in info.effects:
+	for effect in applied.effects:
 		if effect == null:
 			continue
 		# Copia propia por enemigo: la duración no se comparte entre instancias.
 		stats.add_modifier(
 			Modifier.new(effect.stat, effect.mode, effect.value, effect.source, effect.duration)
 		)
+	_apply_special_effects(applied)
+
+
+## Corrosión (DoT + armadura) y tirón gravitatorio que viajan dentro del DamageInfo.
+func _apply_special_effects(info: DamageInfo) -> void:
+	if info.dot_dps > 0.0 and info.dot_duration > 0.0:
+		_dots.append({"dps": info.dot_dps, "remaining": info.dot_duration})
+		CombatVfx.spawn_pulse(
+			get_tree().current_scene as Node3D,
+			global_position + Vector3.UP * 0.6,
+			0.9,
+			CombatVfx.COLOR_ACID,
+			0.25
+		)
+	if info.armor_shred > 0.0 and info.armor_shred_duration > 0.0:
+		_apply_armor_shred(info.armor_shred, info.armor_shred_duration)
+	if info.pull_distance > 0.0:
+		apply_pull(info.pull_distance)
+
+
+## Daño en el tiempo sin spamear números: la barra de vida del enemigo da el feedback.
+func _tick_dots(delta: float) -> void:
+	if _dots.is_empty():
+		return
+	_dot_elapsed += delta
+	while _dot_elapsed >= DOT_TICK_INTERVAL:
+		_dot_elapsed -= DOT_TICK_INTERVAL
+		for i in range(_dots.size() - 1, -1, -1):
+			var dot: Dictionary = _dots[i]
+			var tick_info := DamageInfo.new()
+			tick_info.amount = float(dot["dps"]) * DOT_TICK_INTERVAL
+			tick_info.source_tags = ["acid"]
+			if is_instance_valid(health) and health.is_alive():
+				health.take_damage(tick_info)
+			var remaining := float(dot["remaining"]) - DOT_TICK_INTERVAL
+			if remaining <= 0.0:
+				_dots.remove_at(i)
+			else:
+				dot["remaining"] = remaining
+				_dots[i] = dot
+
+
+## La corrosión más fuerte muerde la armadura; las demás solo refrescan la duración.
+func _apply_armor_shred(amount: float, duration: float) -> void:
+	if not is_instance_valid(health):
+		return
+	if amount > _armor_shred_active:
+		health.armor += _armor_shred_active
+		_armor_shred_active = minf(amount, health.armor)
+		health.armor -= _armor_shred_active
+	_armor_shred_remaining = maxf(_armor_shred_remaining, duration)
+
+
+func _tick_armor_shred(delta: float) -> void:
+	if _armor_shred_active <= 0.0:
+		return
+	_armor_shred_remaining -= delta
+	if _armor_shred_remaining <= 0.0:
+		if is_instance_valid(health):
+			health.armor += _armor_shred_active
+		_armor_shred_active = 0.0
+		_armor_shred_remaining = 0.0
+
+
+## Tirón hacia atrás en el camino. Devuelve false si está en inmunidad.
+func apply_pull(distance: float) -> bool:
+	if distance <= 0.0 or _pull_immunity > 0.0 or _is_dead:
+		return false
+	progress = maxf(0.0, progress - distance)
+	_pull_immunity = PULL_IMMUNITY
+	return true
 
 ## Enemigos vivos dentro de un radio (splash de proyectiles y pulsos).
 static func get_alive_in_radius(tree: SceneTree, center: Vector3, radius: float) -> Array[Enemy]:

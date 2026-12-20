@@ -16,7 +16,9 @@ func _ready() -> void:
 func take_damage(info: DamageInfo) -> float:
 	if info == null or current <= 0.0 or info.amount <= 0.0:
 		return 0.0
-	var amount := maxf(1.0, info.amount - armor)
+	# La perforación ignora un porcentaje de la armadura (Balista Perforante).
+	var effective_armor := armor * (1.0 - clampf(info.armor_pierce, 0.0, 1.0))
+	var amount := maxf(1.0, info.amount - effective_armor)
 	var dealt := minf(amount, current)
 	current -= dealt
 	damaged.emit(dealt, current)

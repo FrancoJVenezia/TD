@@ -21,6 +21,14 @@ var _current_target: Enemy
 var _cooldown: float = 0.0
 var _modifier_tick_elapsed: float = 0.0
 var _aura_tick_elapsed: float = 0.0
+## Multiplicadores acumulados de las mecánicas especiales según el nivel.
+var _chain_bonus: int = 0
+var _pierce_bonus: int = 0
+var _dot_mult: float = 1.0
+var _dot_duration_mult: float = 1.0
+var _shred_mult: float = 1.0
+var _pull_mult: float = 1.0
+var _gold_bonus: int = 0
 var _head: Node3D
 var _crystal: Node3D
 var _range_ring: MeshInstance3D
@@ -76,6 +84,10 @@ func setup(tower_data: TowerData) -> void:
 	stats.set_base(StatId.RANGE, data.attack_range)
 	stats.set_base(StatId.PROJECTILE_SPEED, data.projectile_speed)
 	MetaProgress.apply_to_stats(stats, data.tags, UpgradeData.Target.TOWER)
+
+	# Mina Arcana: paga oro al cerrarse cada oleada mientras siga en pie.
+	if data.gold_per_wave > 0:
+		EventBus.wave_cleared.connect(_on_wave_cleared)
 
 	if data.model_scene != null:
 		_model.add_child(data.model_scene.instantiate())
@@ -163,6 +175,13 @@ func apply_upgrade() -> void:
 	stats.add_modifier(Modifier.new(StatId.DAMAGE, Modifier.Mode.PCT_ADD, lv.damage_mult - 1.0, src))
 	stats.add_modifier(Modifier.new(StatId.FIRE_RATE, Modifier.Mode.PCT_ADD, lv.fire_rate_mult - 1.0, src))
 	stats.add_modifier(Modifier.new(StatId.RANGE, Modifier.Mode.PCT_ADD, lv.attack_range_mult - 1.0, src))
+	_chain_bonus += lv.chain_bonus
+	_pierce_bonus += lv.pierce_bonus
+	_dot_mult *= lv.dot_mult
+	_dot_duration_mult *= lv.dot_duration_mult
+	_shred_mult *= lv.armor_shred_mult
+	_pull_mult *= lv.pull_mult
+	_gold_bonus += lv.gold_bonus
 	level += 1
 	_refresh_range()
 
@@ -222,6 +241,10 @@ func _fire() -> void:
 func _fire_instant(info: DamageInfo) -> void:
 	if _current_target == null:
 		return
+	# Tesla: cadena eléctrica entre enemigos cercanos con daño decreciente.
+	if info.chain_count > 1:
+		_fire_chain(info)
+		return
 	_apply_hit(_current_target, info)
 	if info.splash_radius > 0.0:
 		for enemy in Enemy.get_alive_in_radius(
@@ -229,6 +252,44 @@ func _fire_instant(info: DamageInfo) -> void:
 		):
 			if enemy != _current_target:
 				_apply_hit(enemy, info)
+
+
+## Cadena eléctrica: golpea al objetivo y salta al enemigo más cercano al
+## último impactado, perdiendo un porcentaje de daño en cada salto.
+func _fire_chain(info: DamageInfo) -> void:
+	var hit: Array[Enemy] = []
+	var current: Enemy = _current_target
+	var hop_info := info
+	var from_pos: Vector3 = $Muzzle.global_position
+	var arcs_host := get_tree().current_scene as Node3D
+	for _hop in maxi(1, info.chain_count):
+		if current == null:
+			break
+		if arcs_host != null:
+			CombatVfx.spawn_lightning_arc(
+				arcs_host,
+				from_pos,
+				current.global_position + Vector3.UP * 0.6,
+				CombatVfx.COLOR_ELECTRIC
+			)
+		_apply_hit(current, hop_info)
+		hit.append(current)
+		from_pos = current.global_position + Vector3.UP * 0.6
+		hop_info = hop_info.copy_with_multiplier(info.chain_falloff)
+		current = _nearest_chain_target(current.global_position, hit, info.chain_radius)
+
+
+func _nearest_chain_target(center: Vector3, excluded: Array[Enemy], radius: float) -> Enemy:
+	var best: Enemy
+	var best_dist := INF
+	for enemy in Enemy.get_alive_in_radius(get_tree(), center, radius):
+		if excluded.has(enemy):
+			continue
+		var dist := center.distance_squared_to(enemy.global_position)
+		if dist < best_dist:
+			best = enemy
+			best_dist = dist
+	return best
 
 
 ## Pulso: si tiene splash_radius explota alrededor del objetivo; si no, pulsa todo el rango de la torre.
@@ -255,9 +316,36 @@ func _is_alive_enemy(enemy: Enemy) -> bool:
 
 
 func _spawn_pulse_vfx(info: DamageInfo, center: Vector3, radius: float) -> void:
-	var color: Color = CombatVfx.COLOR_FROST if info.has_effect_on(StatId.MOVE_SPEED) \
-		else CombatVfx.COLOR_EXPLOSION
-	CombatVfx.spawn_pulse(self, center, radius, color)
+	CombatVfx.spawn_pulse(self, center, radius, _vfx_color(info))
+
+
+## Color del pulso según el rol de la torre (ácido, eléctrico, gravedad, arcano).
+func _vfx_color(info: DamageInfo) -> Color:
+	if data != null:
+		if data.tags.has("acid"):
+			return CombatVfx.COLOR_ACID
+		if data.tags.has("electric"):
+			return CombatVfx.COLOR_ELECTRIC
+		if data.tags.has("gravity"):
+			return CombatVfx.COLOR_GRAVITY
+		if data.tags.has("economy"):
+			return CombatVfx.COLOR_ARCANE
+	if info.has_effect_on(StatId.MOVE_SPEED):
+		return CombatVfx.COLOR_FROST
+	return CombatVfx.COLOR_EXPLOSION
+
+
+# --- Economía ---
+
+## Mina Arcana: oro garantizado al cerrarse cada oleada.
+func _on_wave_cleared(_index: int) -> void:
+	if data == null:
+		return
+	var amount := data.gold_per_wave + _gold_bonus
+	if amount <= 0:
+		return
+	Wallet.add(Wallet.GOLD, amount)
+	CombatVfx.spawn_pulse(self, global_position + Vector3.UP * 0.6, 1.4, CombatVfx.COLOR_GOLD, 0.5)
 
 
 # --- Aura de soporte ---
@@ -305,6 +393,16 @@ func _build_damage() -> DamageInfo:
 	info.amount = stats.get_stat(StatId.DAMAGE)
 	info.source_tags = data.tags
 	info.splash_radius = data.splash_radius
+	info.pierce = data.pierce_count + _pierce_bonus
+	info.armor_pierce = data.armor_pierce
+	info.chain_count = data.chain_count + _chain_bonus
+	info.chain_radius = data.chain_radius
+	info.chain_falloff = data.chain_falloff
+	info.dot_dps = data.dot_dps * _dot_mult
+	info.dot_duration = data.dot_duration * _dot_duration_mult
+	info.armor_shred = data.armor_shred * _shred_mult
+	info.armor_shred_duration = data.armor_shred_duration
+	info.pull_distance = data.pull_distance * _pull_mult
 	for effect in data.effects:
 		if effect == null:
 			continue

@@ -17,6 +17,11 @@
 [ext_resource type="Resource" path="res://data/enemies/elite_grunt.tres" id="15_elite"]
 [ext_resource type="Resource" path="res://data/enemies/shadow_runner.tres" id="16_shadow"]
 [ext_resource type="Resource" path="res://data/enemies/mini_boss.tres" id="17_mini"]
+[ext_resource type="Resource" path="res://data/towers/alchemist_tower.tres" id="18_alchemist"]
+[ext_resource type="Resource" path="res://data/towers/tesla_tower.tres" id="19_tesla"]
+[ext_resource type="Resource" path="res://data/towers/ballista_tower.tres" id="20_ballista"]
+[ext_resource type="Resource" path="res://data/towers/mine_tower.tres" id="21_mine"]
+[ext_resource type="Resource" path="res://data/towers/vortex_tower.tres" id="22_vortex"]
 
 [sub_resource type="Resource" id="SG_1a"]
 script = ExtResource("6_sg")
@@ -223,4 +228,4 @@ starting_gold = 150
 base_health = 20
 time_between_waves = 12.0
 waves = Array[ExtResource("5_wd")]([SubResource("W_1"), SubResource("W_2"), SubResource("W_3"), SubResource("W_4"), SubResource("W_5"), SubResource("W_6"), SubResource("W_7"), SubResource("W_8"), SubResource("W_9"), SubResource("W_10"), SubResource("W_11"), SubResource("W_12")])
-available_towers = Array[ExtResource("1_td")]([ExtResource("2_arrow"), ExtResource("11_cannon"), ExtResource("12_frost"), ExtResource("13_support")])
+available_towers = Array[ExtResource("1_td")]([ExtResource("2_arrow"), ExtResource("11_cannon"), ExtResource("12_frost"), ExtResource("13_support"), ExtResource("18_alchemist"), ExtResource("19_tesla"), ExtResource("20_ballista"), ExtResource("21_mine"), ExtResource("22_vortex")])

@@ -8,6 +8,11 @@ enum Effectiveness { NORMAL, STRONG, RESIST, FROST }
 const DEFAULT_DURATION := 0.35
 const COLOR_EXPLOSION := Color(1.0, 0.42, 0.12)
 const COLOR_FROST := Color(0.35, 0.85, 1.0)
+const COLOR_ACID := Color(0.55, 0.95, 0.35)
+const COLOR_ELECTRIC := Color(0.55, 0.85, 1.0)
+const COLOR_GRAVITY := Color(0.72, 0.45, 1.0)
+const COLOR_ARCANE := Color(0.45, 1.0, 0.85)
+const COLOR_GOLD := Color(1.0, 0.8, 0.3)
 const COLOR_DMG_NORMAL := Color(0.97, 0.96, 0.92)
 const COLOR_DMG_STRONG := Color(1.0, 0.72, 0.22)
 const COLOR_DMG_RESIST := Color(0.62, 0.66, 0.74)
@@ -109,3 +114,50 @@ static func spawn_damage_number(
 	tw.tween_property(lbl, "modulate:a", 0.0, 0.32).set_delay(0.32)
 	tw.tween_property(lbl, "outline_modulate:a", 0.0, 0.32).set_delay(0.32)
 	tw.chain().tween_callback(lbl.queue_free)
+
+
+## Rayo 3D estilizado entre dos puntos: varias líneas quebradas con emisión
+## que se desvanecen rápido. Pensado para la cadena eléctrica de la Torre Tesla.
+static func spawn_lightning_arc(
+	parent: Node3D, from: Vector3, to: Vector3, color: Color, duration: float = 0.18
+) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var direction := to - from
+	if direction.length_squared() < 0.0001:
+		return
+	var axis := direction.normalized()
+	var reference := Vector3.UP if absf(axis.dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
+	var perp := axis.cross(reference).normalized()
+	var perp2 := axis.cross(perp).normalized()
+
+	var mesh := ImmediateMesh.new()
+	for strand in 3:
+		mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+		var strand_offset := perp * (float(strand) - 1.0) * 0.05
+		for i in 9:
+			var t := float(i) / 8.0
+			var point := from.lerp(to, t) + strand_offset
+			var jitter := sin(t * PI) * 0.13
+			point += perp * randf_range(-jitter, jitter) + perp2 * randf_range(-jitter, jitter)
+			mesh.surface_add_vertex(point)
+		mesh.surface_end()
+
+	var arc := MeshInstance3D.new()
+	arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	arc.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 3.0
+	arc.material_override = mat
+	parent.add_child(arc)
+
+	var tween := arc.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(mat, "albedo_color:a", 0.0, duration)
+	tween.tween_property(mat, "emission_energy_multiplier", 0.0, duration)
+	tween.chain().tween_callback(arc.queue_free)
