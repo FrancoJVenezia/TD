@@ -1,16 +1,25 @@
 [gd_resource type="Resource" script_class="UpgradeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/upgrade_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_upg_fire_rate.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"basic_fire_rate"
 display_name = "Cadencia de básicas"
-description = "+6% de cadencia por nivel, a las torres con tag basic."
-target = 0
+description = "+8% de cadencia por nivel, a las torres con tag basic."
 target_tags = Array[String](["basic"])
 stat = 1
 mode = 1
-value_per_level = 0.06
-max_level = 5
-base_cost = 3
+value_per_level = 0.08
+max_level = 3
+base_cost = 4
+level_costs = Array[int]([4, 6, 8])
+branch = &"arsenal"
+tier = 2
+node_kind = 1
+prerequisites = Array[StringName]([&"tower_damage"])
+required_branch_points = 2
+grid_row = 1
+grid_col = 0
+icon = ExtResource("2_icon")

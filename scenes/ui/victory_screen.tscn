@@ -62,10 +62,15 @@ custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 
+[node name="ContinueButton" type="Button" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryFlatButton"
+text = "Continuar (Infinito)"
+
 [node name="RetryButton" type="Button" parent="Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
 text = "Jugar de nuevo"
 
 [node name="UpgradesButton" type="Button" parent="Center/Panel/VBox"]

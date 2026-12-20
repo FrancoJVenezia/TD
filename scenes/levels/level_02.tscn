@@ -173,10 +173,10 @@ layer = 6
 [node name="TowerPanel" parent="TestUI" instance=ExtResource("6_tpanel")]
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, 22, 15.5)
+transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, 22, 16.5)
 projection = 1
 current = true
-size = 24.5
+size = 24.0
 
 [node name="Projectiles Root" type="Node3D" parent="."]
 

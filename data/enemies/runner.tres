@@ -7,9 +7,9 @@
 script = ExtResource("1_yyxed")
 id = &"runner"
 display_name = "Corredor"
-max_health = 30.0
+max_health = 38.0
 move_speed = 4.6
-gold_reward = 10
-weak_tags = Array[String](["basic"])
+gold_reward = 7
+weak_tags = Array[String](["explosive"])
 model_scene = ExtResource("2_model")
 metadata/_custom_type_script = "uid://dx3ia0oobvi50"

@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/upgrades_screen.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gems.png" id="3_gems"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gems.png" id="2_gems"]
 
 [node name="UpgradesScreen" type="Control"]
 visible = false
@@ -29,10 +29,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
 
 [node name="Center" type="CenterContainer" parent="Margin"]
 layout_mode = 2
@@ -40,12 +40,13 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="Panel" type="PanelContainer" parent="Margin/Center"]
-custom_minimum_size = Vector2(820, 600)
+custom_minimum_size = Vector2(1232, 680)
 layout_mode = 2
+theme_type_variation = &"CardPanel"
 
 [node name="VBox" type="VBoxContainer" parent="Margin/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
 layout_mode = 2
@@ -54,13 +55,38 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Margin/Center/Panel/VBox/Header"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-theme_override_font_sizes/font_size = 30
-text = "MEJORAS PERMANENTES"
+theme_override_font_sizes/font_size = 26
+text = "ÁRBOL DE HABILIDADES"
+
+[node name="Tabs" type="HBoxContainer" parent="Margin/Center/Panel/VBox/Header"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="SkillsTab" type="Button" parent="Margin/Center/Panel/VBox/Header/Tabs"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_type_variation = &"PrimaryFlatButton"
+text = "Habilidades"
+
+[node name="TowersTab" type="Button" parent="Margin/Center/Panel/VBox/Header/Tabs"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Torres"
 
 [node name="Spacer" type="Control" parent="Margin/Center/Panel/VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
+
+[node name="ResetButton" type="Button" parent="Margin/Center/Panel/VBox/Header"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"GhostButton"
+tooltip_text = "Devuelve todas las gemas gastadas en mejoras y reinicia el árbol (gratis). No borra torres desbloqueadas."
+text = "Reiniciar árbol"
 
 [node name="GemsPill" type="PanelContainer" parent="Margin/Center/Panel/VBox/Header"]
 layout_mode = 2
@@ -72,9 +98,9 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="GemsIcon" type="TextureRect" parent="Margin/Center/Panel/VBox/Header/GemsPill/HBox"]
-custom_minimum_size = Vector2(26, 26)
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-texture = ExtResource("3_gems")
+texture = ExtResource("2_gems")
 expand_mode = 1
 stretch_mode = 5
 
@@ -84,14 +110,43 @@ theme_override_font_sizes/font_size = 18
 text = "0"
 vertical_alignment = 1
 
-[node name="Scroll" type="ScrollContainer" parent="Margin/Center/Panel/VBox"]
+[node name="Content" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="SkillsPage" type="Control" parent="Margin/Center/Panel/VBox/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="TreeArea" type="Control" parent="Margin/Center/Panel/VBox/Content/SkillsPage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TowersPage" type="ScrollContainer" parent="Margin/Center/Panel/VBox/Content"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="List" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Scroll"]
+[node name="TowersList" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/TowersPage"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Inspector" type="PanelContainer" parent="Margin/Center/Panel/VBox/Content"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="InspectorBox" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/Inspector"]
+layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Footer" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
@@ -99,6 +154,7 @@ layout_mode = 2
 alignment = 1
 
 [node name="BackButton" type="Button" parent="Margin/Center/Panel/VBox/Footer"]
-custom_minimum_size = Vector2(220, 44)
+custom_minimum_size = Vector2(180, 40)
 layout_mode = 2
+theme_type_variation = &"GhostButton"
 text = "Volver"

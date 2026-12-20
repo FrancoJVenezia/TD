@@ -26,6 +26,8 @@ var _dragging: bool = false
 var _drag_moved: bool = false
 var _drag_start_x: float = 0.0
 var _scroll_start_h: int = 0
+## Primera torre gratis (keystone): BuildController avisa cuándo está disponible.
+var _free_tower_available: bool = false
 
 
 func _ready() -> void:
@@ -47,6 +49,26 @@ func open_for_slot(_slot: BuildSlot) -> void:
 	_animate_slide(true)
 
 
+## Con la torre gratis disponible, todas las tarjetas se muestran comprables.
+func set_free_tower_available(available: bool) -> void:
+	if _free_tower_available == available:
+		return
+	_free_tower_available = available
+	if is_node_ready() and visible:
+		_refresh_affordability()
+
+
+func _affordable_for(data: TowerData) -> bool:
+	return _free_tower_available or Wallet.can_afford(Wallet.GOLD, data.cost)
+
+
+func _refresh_affordability() -> void:
+	for child: Node in _buttons_container.get_children():
+		var button := child as TowerButton
+		if button != null and button.data != null:
+			button.set_affordable(_affordable_for(button.data))
+
+
 ## Usa las torres del nivel actual si las define; si no, la lista del .tscn.
 func _get_available_towers() -> Array[TowerData]:
 	var level_data := GameState.current_level_data
@@ -64,7 +86,7 @@ func _rebuild_buttons() -> void:
 		var button := TOWER_BUTTON.instantiate() as TowerButton
 		_buttons_container.add_child(button)
 		button.setup(data)
-		button.set_affordable(Wallet.can_afford(Wallet.GOLD, data.cost))
+		button.set_affordable(_affordable_for(data))
 		button.pressed.connect(_on_tower_button_pressed.bind(data))
 		button.mouse_entered.connect(_on_tower_button_hovered.bind(data))
 		button.mouse_exited.connect(_on_tower_button_unhovered)
@@ -167,7 +189,4 @@ func _on_balance_changed(currency: StringName, value: int) -> void:
 	_gold_label.text = str(value)
 	if not visible:
 		return
-	for child: Node in _buttons_container.get_children():
-		var button := child as TowerButton
-		if button != null and button.data != null:
-			button.set_affordable(Wallet.can_afford(Wallet.GOLD, button.data.cost))
+	_refresh_affordability()

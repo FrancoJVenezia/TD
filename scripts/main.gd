@@ -51,6 +51,7 @@ func _ready() -> void:
 	_victory_screen.menu_pressed.connect(GameState.quit_to_menu)
 	_victory_screen.upgrades_pressed.connect(GameState.open_meta_shop)
 	_victory_screen.level_select_pressed.connect(GameState.go_to_level_select)
+	_victory_screen.endless_pressed.connect(GameState.continue_endless)
 
 	_upgrades_screen.back_pressed.connect(GameState.close_meta_shop)
 
@@ -91,13 +92,18 @@ func _on_state_changed(_from: int, to: int) -> void:
 		GameState.State.DEFEAT:
 			_defeat_screen.show_result("DERROTA", _defeat_detail())
 		GameState.State.VICTORY:
-			_victory_screen.show_result("¡VICTORIA!", _victory_detail())
+			_victory_screen.show_result("¡VICTORIA!", _victory_detail(), true)
 
 
 func _defeat_detail() -> String:
 	var wm := GameState.get_wave_manager()
 	if wm == null:
 		return ""
+	if wm.is_endless_mode():
+		return "Caíste en el Infinito · Oleada %d · Gemas ganadas: +%d" % [
+			wm.current_index + 1,
+			wm.get_earned_gems(),
+		]
 	return "Llegaste a la oleada %d de %d · Gemas ganadas: +%d" % [
 		wm.current_index + 1,
 		wm.level_data.waves.size(),

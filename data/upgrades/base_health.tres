@@ -1,15 +1,23 @@
 [gd_resource type="Resource" script_class="UpgradeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/upgrade_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_health.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"base_health"
 display_name = "Vida inicial de la base"
-description = "+2 de vida máxima de la base por nivel."
+description = "+3 de vida máxima de la base por nivel."
 target = 2
 stat = 5
 mode = 0
-value_per_level = 2.0
-max_level = 5
+value_per_level = 3.0
+max_level = 3
 base_cost = 2
+level_costs = Array[int]([2, 4, 6])
+branch = &"fortaleza"
+tier = 1
+node_kind = 0
+grid_row = 0
+grid_col = 0
+icon = ExtResource("2_icon")

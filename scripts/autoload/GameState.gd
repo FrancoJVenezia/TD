@@ -94,7 +94,7 @@ func start_level(data: LevelData) -> void:
 	var base_health := data.base_health + MetaProgress.get_base_health_bonus()
 	_level_node.health.set_max_health(float(base_health), false)
 	_level_node.health.current = float(base_health)
-	Wallet.reset_run_currency(data.starting_gold)
+	Wallet.reset_run_currency(data.starting_gold + MetaProgress.get_starting_gold_bonus())
 	_level_node.wave_manager.setup(data, _level_node.enemy_path)
 	# El nivel arranca en fase de preparación: el jugador inicia la oleada 1 cuando esté listo.
 
@@ -108,6 +108,16 @@ func restart_level() -> void:
 	if current_level_data == null:
 		return
 	start_level(current_level_data)
+
+
+## Continúa la partida en modo infinito sin recargar el nivel ni perder torres.
+func continue_endless() -> void:
+	if current != State.VICTORY or _level_node == null:
+		return
+	var wave_manager := get_wave_manager()
+	if wave_manager != null:
+		wave_manager.enable_endless_mode()
+	change_state(State.PLAYING)
 
 
 func quit_to_menu() -> void:

@@ -2,6 +2,14 @@ class_name Enemy extends PathFollow3D
 
 const CombatVfx := preload("res://scripts/core/combat_vfx.gd")
 const ENEMY_GROUP: StringName = &"enemies"
+## Rasgos de oleada (mismos StringName que WaveManager).
+const TRAIT_BOSS_ASSAULT: StringName = &"boss_assault"
+const TRAIT_SWIFT: StringName = &"swift"
+const TRAIT_IRONCLAD: StringName = &"ironclad"
+const TRAIT_SOURCE: StringName = &"wave_trait"
+## Keystone "explosión al morir": radio y % de vida máxima como daño en área.
+const SHATTER_RADIUS: float = 2.6
+const SHATTER_DAMAGE_RATIO: float = 0.35
 
 var data: EnemyData
 var stats := StatBlock.new()
@@ -11,6 +19,9 @@ var stats := StatBlock.new()
 var _frosted: bool = false
 ## Evita recompensar o dañar la base dos veces si muerte y llegada coinciden.
 var _is_dead: bool = false
+## Tags temporales de oleada (rasgos/infinito): nunca mutan el EnemyData compartido.
+var _temp_weak_tags: Array[String] = []
+var _temp_resist_tags: Array[String] = []
 var _hp_bar: MeshInstance3D
 var _hp_bar_mat: ShaderMaterial
 ## Material de escarcha compartido: no toca los materiales originales del .glb.
@@ -33,10 +44,11 @@ func setup(enemy_data: EnemyData) -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	if data.model_scene != null:
-		var m := data.model_scene.instantiate()
-		_model.add_child(m)
-		if data.tint_color != Color.WHITE:
-			_apply_tint(data.tint_color)
+		var model_root := data.model_scene.instantiate() as Node3D
+		if model_root != null:
+			_model.add_child(model_root)
+			if data.tint_color != Color.WHITE:
+				_apply_tint(data.tint_color)
 	# La escala va solo al modelo visual: las shapes de Jolt no deben escalarse.
 	_model.scale = Vector3.ONE * data.scale_multiplier
 	if not is_boss():
@@ -60,6 +72,55 @@ func _apply_tint(tint: Color) -> void:
 func is_boss() -> bool:
 	return data != null and data.tags.has("boss")
 
+
+## Rasgo de oleada (múltiplos de 5/7/10): stats y tags temporales.
+func apply_wave_trait(trait_id: StringName) -> void:
+	match trait_id:
+		TRAIT_BOSS_ASSAULT:
+			# +15 % HP y resistencia adicional al daño físico.
+			_scale_max_health(1.15)
+			_temp_resist_tags.append("physical")
+		TRAIT_SWIFT:
+			stats.add_modifier(Modifier.new(
+				StatId.MOVE_SPEED, Modifier.Mode.PCT_ADD, 0.20, TRAIT_SOURCE
+			))
+			_temp_resist_tags.append("explosive")
+			_temp_weak_tags.append("basic")
+		TRAIT_IRONCLAD:
+			health.armor += 3.0
+			_temp_resist_tags.append("basic")
+			_temp_weak_tags.append("explosive")
+
+
+## Escala del modo infinito: HP multiplicado y velocidad con techo.
+func apply_endless_scaling(health_mult: float, speed_mult: float) -> void:
+	_scale_max_health(health_mult)
+	if speed_mult > 1.0:
+		stats.add_modifier(Modifier.new(
+			StatId.MOVE_SPEED, Modifier.Mode.PCT_ADD, speed_mult - 1.0, &"endless_speed"
+		))
+
+
+## Debilidad rotativa del infinito, sin tocar los tags del .tres.
+func add_weak_tag(tag: String) -> void:
+	if not _temp_weak_tags.has(tag):
+		_temp_weak_tags.append(tag)
+
+
+func _scale_max_health(mult: float) -> void:
+	if health == null or mult <= 1.0:
+		return
+	# Se llama al spawnear: reinicializa vida máxima y actual.
+	health.init_health(health.max_health * mult)
+
+
+func _has_weakness(tag: String) -> bool:
+	return (data != null and data.weak_tags.has(tag)) or _temp_weak_tags.has(tag)
+
+
+func _has_resistance(tag: String) -> bool:
+	return (data != null and data.resist_tags.has(tag)) or _temp_resist_tags.has(tag)
+
 func _physics_process(delta: float) -> void:
 	if _is_dead or not is_instance_valid(health) or not health.is_alive():
 		return
@@ -78,18 +139,20 @@ func apply_damage(info: DamageInfo) -> void:
 	var eff: int = CombatVfx.Effectiveness.NORMAL
 	if info.amount > 0.0 and is_instance_valid(health):
 		var mult := 1.0
-		if data != null:
+		for tag in info.source_tags:
+			if _has_weakness(tag):
+				mult = 1.5
+				eff = CombatVfx.Effectiveness.STRONG
+				break
+		if eff == CombatVfx.Effectiveness.NORMAL:
 			for tag in info.source_tags:
-				if data.weak_tags.has(tag):
-					mult = 1.5
-					eff = CombatVfx.Effectiveness.STRONG
+				if _has_resistance(tag):
+					mult = 0.65
+					eff = CombatVfx.Effectiveness.RESIST
 					break
-			if eff == CombatVfx.Effectiveness.NORMAL:
-				for tag in info.source_tags:
-					if data.resist_tags.has(tag):
-						mult = 0.65
-						eff = CombatVfx.Effectiveness.RESIST
-						break
+		# Árbol de Habilidades: más daño contra enemigos ralentizados.
+		if is_slowed():
+			mult *= MetaProgress.get_slowed_bonus_damage_mult()
 		var scaled_info := info
 		if not is_equal_approx(mult, 1.0):
 			scaled_info = DamageInfo.new()
@@ -110,9 +173,13 @@ func apply_damage(info: DamageInfo) -> void:
 	for effect in info.effects:
 		if effect == null:
 			continue
+		# Ralentizaciones: el Árbol de Habilidades alarga su duración.
+		var duration := effect.duration
+		if duration > 0.0 and effect.stat == StatId.MOVE_SPEED and effect.value < 0.0:
+			duration *= MetaProgress.get_slow_duration_mult()
 		# Copia propia por enemigo: la duración no se comparte entre instancias.
 		stats.add_modifier(
-			Modifier.new(effect.stat, effect.mode, effect.value, effect.source, effect.duration)
+			Modifier.new(effect.stat, effect.mode, effect.value, effect.source, duration)
 		)
 
 ## Enemigos vivos dentro de un radio (splash de proyectiles y pulsos).
@@ -141,8 +208,27 @@ func _on_died() -> void:
 	if _is_dead:
 		return
 	_is_dead = true
+	_maybe_shatter()
 	EventBus.enemy_died.emit(self, [])
 	queue_free()
+
+
+## Keystone "explosión al morir": si estaba ralentizado, estalla en hielo e
+## inflige 35 % de su vida máxima a los enemigos cercanos.
+func _maybe_shatter() -> void:
+	if not is_instance_valid(health) or not is_slowed():
+		return
+	if not MetaProgress.has_effect(&"shatter_on_death"):
+		return
+	var shatter := DamageInfo.new()
+	shatter.amount = health.max_health * SHATTER_DAMAGE_RATIO
+	shatter.source_tags = ["ice"]
+	for other in get_alive_in_radius(get_tree(), global_position, SHATTER_RADIUS):
+		other.apply_damage(shatter)
+	# VFX sutil de hielo en el lugar de la muerte (el enemigo ya se va a liberar).
+	var host := get_tree().current_scene as Node3D
+	if host != null:
+		CombatVfx.spawn_pulse(host, global_position, SHATTER_RADIUS, CombatVfx.COLOR_FROST, 0.45)
 
 
 func _on_damaged(_amount: float, current: float) -> void:
@@ -207,6 +293,11 @@ void fragment() {
 	_hp_bar.position = Vector3(0.0, 1.55 * data.scale_multiplier, 0.0)
 	_hp_bar.visible = false
 	add_child(_hp_bar)
+
+## Ralentizado si la velocidad actual quedó por debajo de la base.
+func is_slowed() -> bool:
+	return stats.get_stat(StatId.MOVE_SPEED) < stats.get_base(StatId.MOVE_SPEED) - 0.01
+
 
 func _on_stat_changed(stat: int, value: float) -> void:
 	if stat != StatId.MOVE_SPEED:

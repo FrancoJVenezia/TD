@@ -1,8 +1,11 @@
 class_name UpgradeData extends Resource
 
 ## Mejora permanente comprada con gems entre runs.
+## Además de una mejora simple de stat, puede ser un nodo del Árbol de Habilidades
+## (rama, tier, prerrequisitos y un efecto mecánico especial vía effect_key).
 
 enum Target { TOWER, ENEMY, BASE }
+enum NodeKind { CONNECTOR, NOTABLE, KEYSTONE }
 
 @export var id: StringName = &"upgrade"
 @export var display_name: String = "Mejora"
@@ -16,9 +19,29 @@ enum Target { TOWER, ENEMY, BASE }
 @export var max_level: int = 5
 @export var base_cost: int = 3
 @export var cost_growth: float = 1.6
+## Costo exacto de cada nivel (por índice). Si está vacío se usa la fórmula geométrica.
+@export var level_costs: Array[int] = []
+
+## Rama del árbol: economia, arsenal, elementos o fortaleza.
+@export var branch: StringName = &"arsenal"
+## 1 = Conector, 2 = Notable, 3 = Keystone.
+@export var tier: int = 1
+@export var node_kind: NodeKind = NodeKind.CONNECTOR
+## IDs de nodos que deben tener al menos nivel 1 para desbloquear este.
+@export var prerequisites: Array[StringName] = []
+## Puntos invertidos en la rama necesarios para desbloquear este nodo.
+@export var required_branch_points: int = 0
+## Efecto mecánico especial (keystones y efectos que no son un stat simple).
+@export var effect_key: StringName = &""
+## Posición dentro de la rama: fila = tier - 1, columna = sub-carril (0 o 1).
+@export var grid_row: int = 0
+@export var grid_col: int = 0
+@export var icon: Texture2D
 
 
 func get_cost(level: int) -> int:
+	if not level_costs.is_empty():
+		return level_costs[clampi(level, 0, level_costs.size() - 1)]
 	return int(round(base_cost * pow(cost_growth, level)))
 
 
@@ -36,6 +59,8 @@ func matches_tags(entity_tags: Array[String]) -> bool:
 func get_current_bonus_text(level: int) -> String:
 	if level <= 0:
 		return "Sin bonus"
+	if effect_key != &"":
+		return _effect_bonus_text(level)
 	var amount := value_per_level * level
 	var stat_name := _stat_display_name()
 	match mode:
@@ -46,6 +71,35 @@ func get_current_bonus_text(level: int) -> String:
 		Modifier.Mode.PCT_MULT:
 			return "x%.2f %s" % [1.0 + amount, stat_name]
 	return ""
+
+
+func _effect_bonus_text(level: int) -> String:
+	var amount := value_per_level * level
+	var pct := int(round(amount * 100.0))
+	match effect_key:
+		&"starting_gold":
+			return "+%d de oro inicial" % int(round(amount))
+		&"wave_interest":
+			return "+%d%% de interés" % pct
+		&"slow_duration":
+			return "+%d%% de duración de ralentización" % pct
+		&"slowed_bonus_damage":
+			return "+%d%% de daño a ralentizados" % pct
+		&"splash_radius":
+			return "+%d%% de radio de explosión" % pct
+		&"double_shot":
+			return "%d%% de doble disparo" % pct
+		&"sell_refund_bonus":
+			return "+%d%% de reembolso" % pct
+		&"base_regen_waves":
+			return "+%d vida cada 5 oleadas" % int(round(amount))
+		&"first_tower_free":
+			return "Primera torre gratis"
+		&"shatter_on_death":
+			return "Explosión al morir (35% de vida máxima)"
+		&"last_stand":
+			return "Sobrevive una vez con 1 vida"
+	return "Efecto especial"
 
 
 func _stat_display_name() -> String:

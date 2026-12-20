@@ -7,10 +7,10 @@
 script = ExtResource("1_wrwnl")
 id = &"tank"
 display_name = "Tanque"
-max_health = 180.0
+max_health = 310.0
 move_speed = 1.5
-armor = 3.0
-gold_reward = 24
+armor = 4.0
+gold_reward = 16
 resist_tags = Array[String](["basic"])
 weak_tags = Array[String](["explosive"])
 model_scene = ExtResource("2_model")

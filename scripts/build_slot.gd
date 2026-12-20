@@ -113,7 +113,15 @@ func show_ghost_preview(tower_data: TowerData, can_afford: bool) -> void:
 		_apply_ghost_material(model, _make_ghost_material(can_afford))
 		_ghost_root.add_child(model)
 	add_child(_ghost_root)
-	_create_ghost_range(tower_data.attack_range, can_afford)
+	_create_ghost_range(_effective_range(tower_data), can_afford)
+
+
+## Mismo radio que tendrá la torre real: base del .tres + mejoras permanentes.
+func _effective_range(tower_data: TowerData) -> float:
+	var preview := StatBlock.new()
+	preview.set_base(StatId.RANGE, tower_data.attack_range)
+	MetaProgress.apply_to_stats(preview, tower_data.tags, UpgradeData.Target.TOWER)
+	return preview.get_stat(StatId.RANGE)
 
 
 ## Elimina el fantasma y el anillo de alcance.

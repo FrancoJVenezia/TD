@@ -53,8 +53,8 @@ func _process(delta: float) -> void:
 	if wm == null or wm.level_data == null:
 		return
 
-	var total := wm.level_data.waves.size()
-	var has_next := wm.current_index + 1 < total
+	var total := wm.get_wave_count()
+	var has_next := wm.is_endless_mode() or wm.current_index + 1 < total
 	var playing := GameState.current == GameState.State.PLAYING
 	_next_wave_button.visible = has_next
 	_next_wave_button.disabled = not (playing and has_next)
@@ -119,12 +119,17 @@ func _on_state_changed(_from: int, to: int) -> void:
 
 
 func _connect_level_health() -> void:
-	if is_instance_valid(_health) and _health.damaged.is_connected(_on_base_damaged):
-		_health.damaged.disconnect(_on_base_damaged)
+	if is_instance_valid(_health):
+		if _health.damaged.is_connected(_on_base_damaged):
+			_health.damaged.disconnect(_on_base_damaged)
+		if _health.healed.is_connected(_on_base_damaged):
+			_health.healed.disconnect(_on_base_damaged)
 	var level := GameState.get_level()
 	_health = level.health if level != null else null
 	if _health != null:
 		_health.damaged.connect(_on_base_damaged)
+		# Regeneración del Árbol de Habilidades: misma firma (amount, current).
+		_health.healed.connect(_on_base_damaged)
 
 
 func _update_health(value: float) -> void:
@@ -151,8 +156,14 @@ func _on_wave_started(_index: int) -> void:
 func _refresh_wave_header(wm: WaveManager) -> void:
 	if wm == null or wm.level_data == null:
 		return
-	var total := wm.level_data.waves.size()
-	if wm.is_prep_phase():
+	var total := wm.get_wave_count()
+	if wm.is_endless_mode():
+		# Entre oleadas mostramos la próxima (31, 32...), no la última jugada.
+		var shown := wm.current_index + 1
+		if wm.is_waiting_next_wave():
+			shown += 1
+		_wave_label.text = "Infinito · Oleada %d" % shown
+	elif wm.is_prep_phase():
 		_wave_label.text = "Preparación · 0 / %d" % total
 	else:
 		_wave_label.text = "Oleada %d / %d" % [wm.current_index + 1, total]
@@ -161,7 +172,18 @@ func _refresh_wave_header(wm: WaveManager) -> void:
 
 func _update_next_wave_preview(wm: WaveManager) -> void:
 	var next_idx := wm.current_index + 1
-	if wm.level_data == null or next_idx >= wm.level_data.waves.size():
+	if wm.level_data == null:
+		_preview_label.visible = false
+		return
+	var next_number := next_idx + 1
+	var trait_label := wm.get_wave_trait_label(next_number)
+	if wm.is_endless_mode() and next_idx >= wm.level_data.waves.size():
+		_preview_label.text = "Infinito · Oleada %d" % next_number
+		if not trait_label.is_empty():
+			_preview_label.text += " · " + trait_label
+		_preview_label.visible = true
+		return
+	if next_idx >= wm.level_data.waves.size():
 		_preview_label.text = "Última oleada en curso"
 		return
 	var next_wave: WaveData = wm.level_data.waves[next_idx]
@@ -177,6 +199,8 @@ func _update_next_wave_preview(wm: WaveManager) -> void:
 		return
 	var prefix := "Oleada 1: " if wm.is_prep_phase() else ("Jefe · " if next_wave.is_boss_wave else "Próx: ")
 	_preview_label.text = prefix + ", ".join(parts)
+	if not trait_label.is_empty():
+		_preview_label.text += " · " + trait_label
 	_preview_label.visible = true
 
 

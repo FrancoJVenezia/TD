@@ -10,6 +10,9 @@ const AURA_TICK_INTERVAL: float = 0.25
 const AURA_DURATION: float = 0.6
 const AURA_DAMAGE_PER_LEVEL: float = 0.12
 const AURA_FIRE_RATE_PER_LEVEL: float = 0.10
+## Margen extra del Area3D: la hitbox del enemigo infla la detección, así que
+## el área queda como broadphase y el filtro fino (XZ) decide el rango real.
+const RANGE_BROADPHASE_MARGIN: float = 1.0
 
 var data: TowerData
 var level: int = 0
@@ -58,7 +61,7 @@ func _physics_process(delta: float) -> void:
 	if _current_target == null:
 		if data == null:
 			return
-		_current_target = Targeting.pick(_in_range, target_mode, global_position)
+		_current_target = Targeting.pick(_targetable_enemies(), target_mode, global_position)
 	if _current_target == null:
 		return
 
@@ -168,7 +171,9 @@ func apply_upgrade() -> void:
 
 
 func get_sell_value() -> int:
-	return int(invested_gold * SELL_RATIO)
+	# Reembolso base + bonus del Árbol de Habilidades, con techo del 95 %.
+	var ratio := clampf(SELL_RATIO + MetaProgress.get_sell_refund_bonus(), 0.0, 0.95)
+	return int(invested_gold * ratio)
 
 
 func _validate_target() -> void:
@@ -178,8 +183,27 @@ func _validate_target() -> void:
 
 func _is_target_valid(enemy: Enemy) -> bool:
 	return is_instance_valid(enemy) and enemy.is_inside_tree() \
-		and _in_range.has(enemy) and is_instance_valid(enemy.health) \
-		and enemy.health.is_alive()
+		and _in_range.has(enemy) and _is_in_firing_range(enemy) \
+		and is_instance_valid(enemy.health) and enemy.health.is_alive()
+
+
+## Distancia horizontal real (XZ): el círculo de rango es plano, así que la
+## altura del enemigo o el radio de su hitbox no deben sumar alcance.
+func _is_in_firing_range(enemy: Enemy) -> bool:
+	if not is_instance_valid(enemy):
+		return false
+	var flat_self := Vector2(global_position.x, global_position.z)
+	var flat_enemy := Vector2(enemy.global_position.x, enemy.global_position.z)
+	return flat_self.distance_to(flat_enemy) <= stats.get_stat(StatId.RANGE)
+
+
+## Candidatos válidos del Area3D que además están dentro del rango exacto.
+func _targetable_enemies() -> Array[Enemy]:
+	var result: Array[Enemy] = []
+	for enemy in _in_range:
+		if _is_alive_enemy(enemy) and _is_in_firing_range(enemy):
+			result.append(enemy)
+	return result
 
 
 func _aim_at(enemy: Enemy) -> void:
@@ -205,17 +229,49 @@ func _fire() -> void:
 			if data.projectile_scene == null:
 				push_error("TowerData no tiene una escena de proyectil asignada.")
 				return
-			var projectile := data.projectile_scene.instantiate() as Projectile
-			if projectile == null:
-				push_error("La escena de proyectil no tiene un nodo raíz Projectile.")
-				return
-			_projectiles_root.add_child(projectile)
-			projectile.global_position = $Muzzle.global_position
-			projectile.setup(_current_target, stats.get_stat(StatId.PROJECTILE_SPEED), info)
+			_launch_projectile(info, _current_target)
+			_maybe_double_shot(info)
 		TowerData.Delivery.INSTANT:
 			_fire_instant(info)
 		TowerData.Delivery.AREA_PULSE:
 			_fire_area_pulse(info)
+
+
+## Instancia y configura un proyectil hacia `target` desde el cañón.
+func _launch_projectile(info: DamageInfo, target: Enemy) -> void:
+	if data == null or data.projectile_scene == null or target == null:
+		return
+	if not is_instance_valid(target):
+		return
+	var projectile := data.projectile_scene.instantiate() as Projectile
+	if projectile == null:
+		push_error("La escena de proyectil no tiene un nodo raíz Projectile.")
+		return
+	_projectiles_root.add_child(projectile)
+	projectile.global_position = $Muzzle.global_position
+	projectile.setup(target, stats.get_stat(StatId.PROJECTILE_SPEED), info)
+
+
+## Keystone de doble disparo: chance de lanzar un segundo proyectil 0.08 s
+## después, apuntado a otro enemigo en rango si hay.
+func _maybe_double_shot(info: DamageInfo) -> void:
+	if randf() >= MetaProgress.get_double_shot_chance():
+		return
+	var second_target := _pick_second_target()
+	if second_target == null:
+		return
+	# Timer que respeta la pausa del árbol (process_always = false).
+	get_tree().create_timer(0.08, false).timeout.connect(
+		_launch_projectile.bind(info, second_target), CONNECT_ONE_SHOT
+	)
+
+
+## Segundo objetivo: otro enemigo válido en rango o el actual si sigue vivo.
+func _pick_second_target() -> Enemy:
+	for enemy in _targetable_enemies():
+		if enemy != _current_target:
+			return enemy
+	return _current_target if _is_alive_enemy(_current_target) else null
 
 
 ## Golpe directo al objetivo y, si hay splash, a los enemigos alrededor.
@@ -239,9 +295,8 @@ func _fire_area_pulse(info: DamageInfo) -> void:
 			_apply_hit(enemy, info)
 		_spawn_pulse_vfx(info, center, info.splash_radius)
 		return
-	for enemy in _in_range.duplicate():
-		if _is_alive_enemy(enemy):
-			_apply_hit(enemy, info)
+	for enemy in _targetable_enemies():
+		_apply_hit(enemy, info)
 	_spawn_pulse_vfx(info, global_position, stats.get_stat(StatId.RANGE))
 
 
@@ -304,7 +359,8 @@ func _build_damage() -> DamageInfo:
 	var info := DamageInfo.new()
 	info.amount = stats.get_stat(StatId.DAMAGE)
 	info.source_tags = data.tags
-	info.splash_radius = data.splash_radius
+	# Árbol de Habilidades: radio de explosión ampliado.
+	info.splash_radius = data.splash_radius * MetaProgress.get_splash_radius_mult()
 	for effect in data.effects:
 		if effect == null:
 			continue
@@ -322,7 +378,9 @@ func _refresh_range() -> void:
 	if sphere == null:
 		push_error("RangeArea/CollisionShape3D debe usar SphereShape3D.")
 		return
-	sphere.radius = stats.get_stat(StatId.RANGE)
+	# Broadphase con margen: el enemigo se detecta un poco antes de entrar al
+	# círculo, pero el targeting filtra por distancia XZ exacta.
+	sphere.radius = stats.get_stat(StatId.RANGE) + RANGE_BROADPHASE_MARGIN
 	_update_range_ring_radius()
 
 

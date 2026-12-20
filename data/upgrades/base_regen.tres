@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_wave.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"base_regen"
+display_name = "Ingeniería defensiva"
+description = "Recupera +1 vida de la base cada 5 oleadas por nivel."
+target = 2
+value_per_level = 1.0
+max_level = 2
+base_cost = 6
+level_costs = Array[int]([6, 10])
+branch = &"fortaleza"
+tier = 2
+node_kind = 1
+prerequisites = Array[StringName]([&"base_health"])
+required_branch_points = 2
+effect_key = &"base_regen_waves"
+grid_row = 1
+grid_col = 0
+icon = ExtResource("2_icon")

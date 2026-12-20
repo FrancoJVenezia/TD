@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_cannon.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"cannon_blast"
+display_name = "Onda expansiva"
+description = "+15% de radio de explosión del Cañón por nivel."
+value_per_level = 0.15
+max_level = 3
+base_cost = 5
+level_costs = Array[int]([5, 8, 11])
+branch = &"elementos"
+tier = 2
+node_kind = 1
+prerequisites = Array[StringName]([&"frost_duration"])
+required_branch_points = 2
+effect_key = &"splash_radius"
+grid_row = 1
+grid_col = 1
+icon = ExtResource("2_icon")
