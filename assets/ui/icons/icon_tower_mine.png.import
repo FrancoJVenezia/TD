@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://da5lcsebnu54"
-path="res://.godot/imported/icon_tower_mine.svg-b12f442b0d77d6d8b487e8555f03087e.ctex"
+uid="uid://caif5uwptuinq"
+path="res://.godot/imported/icon_tower_mine.png-ad3526d261141b255ea62daee86bccdc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/icons/icon_tower_mine.svg"
-dest_files=["res://.godot/imported/icon_tower_mine.svg-b12f442b0d77d6d8b487e8555f03087e.ctex"]
+source_file="res://assets/ui/icons/icon_tower_mine.png"
+dest_files=["res://.godot/imported/icon_tower_mine.png-ad3526d261141b255ea62daee86bccdc.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

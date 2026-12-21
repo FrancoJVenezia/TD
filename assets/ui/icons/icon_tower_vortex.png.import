@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhx40ltmsd0a0"
-path="res://.godot/imported/icon_tower_ballista.svg-0d948a5e73780e941567698c821f9b65.ctex"
+uid="uid://c1rgv1cawhwu0"
+path="res://.godot/imported/icon_tower_vortex.png-0bb320a79fce1cdded663f679daaddaa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/icons/icon_tower_ballista.svg"
-dest_files=["res://.godot/imported/icon_tower_ballista.svg-0d948a5e73780e941567698c821f9b65.ctex"]
+source_file="res://assets/ui/icons/icon_tower_vortex.png"
+dest_files=["res://.godot/imported/icon_tower_vortex.png-0bb320a79fce1cdded663f679daaddaa.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

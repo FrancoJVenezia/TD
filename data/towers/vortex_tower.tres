@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/data/tower_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/data/tower_level_data.gd" id="2_lv"]
-[ext_resource type="PackedScene" path="res://scenes/towers/models/tower_vortex.tscn" id="3_model"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_vortex.svg" id="4_icon"]
+[ext_resource type="PackedScene" path="res://assets/models/tower_vortex.glb" id="3_model"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_vortex.png" id="4_icon"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="5_effect"]
 
 [sub_resource type="Resource" id="Effect_slow"]

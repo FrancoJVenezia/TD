@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/data/tower_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/data/tower_level_data.gd" id="2_lv"]
-[ext_resource type="PackedScene" path="res://scenes/towers/models/tower_mine.tscn" id="3_model"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_mine.svg" id="4_icon"]
+[ext_resource type="PackedScene" path="res://assets/models/tower_mine.glb" id="3_model"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_tower_mine.png" id="4_icon"]
 
 [sub_resource type="Resource" id="Lv2"]
 script = ExtResource("2_lv")

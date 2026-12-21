@@ -1,35 +1,99 @@
 extends Node
 
-## Gestor liviano de efectos de sonido procedurales (sin depender de .wav externos).
-## Se suscribe a EventBus para reproducir SFX desacoplados del combate y la UI.
+## Gestor de audio de Bastión Arcano.
+## Reproduce SFX generados con IA local (OGG Vorbis) y música ambiental/combate con crossfade.
+## Se suscribe a EventBus para desacoplar completamente el audio del combate y la UI.
 
-const SAMPLE_RATE: int = 22050
-const POOL_SIZE: int = 10
+const POOL_SIZE: int = 12
+const BASE_SFX_DB: float = -7.0
+const BGM_MENU_DB: float = -15.0
+const BGM_BATTLE_DB: float = -16.0
+const BGM_PAUSED_DB: float = -23.0
+
+const SFX_PATHS: Dictionary = {
+	&"arrow": "res://assets/audio/sfx/sfx_arrow.ogg",
+	&"cannon": "res://assets/audio/sfx/sfx_cannon.ogg",
+	&"frost": "res://assets/audio/sfx/sfx_frost.ogg",
+	&"alchemist": "res://assets/audio/sfx/sfx_alchemist.ogg",
+	&"tesla": "res://assets/audio/sfx/sfx_tesla.ogg",
+	&"ballista": "res://assets/audio/sfx/sfx_ballista.ogg",
+	&"mine": "res://assets/audio/sfx/sfx_mine.ogg",
+	&"vortex": "res://assets/audio/sfx/sfx_vortex.ogg",
+	&"build": "res://assets/audio/sfx/sfx_build.ogg",
+	&"upgrade": "res://assets/audio/sfx/sfx_upgrade.ogg",
+	&"coin": "res://assets/audio/sfx/sfx_coin.ogg",
+	&"death": "res://assets/audio/sfx/sfx_death.ogg",
+	&"base_hit": "res://assets/audio/sfx/sfx_base_hit.ogg",
+	&"wave": "res://assets/audio/sfx/sfx_wave.ogg",
+	&"victory": "res://assets/audio/sfx/sfx_victory.ogg",
+	&"defeat": "res://assets/audio/sfx/sfx_defeat.ogg",
+	&"ui_click": "res://assets/audio/sfx/sfx_ui_click.ogg",
+}
+
+const BGM_PATHS: Dictionary = {
+	&"menu": "res://assets/audio/music/bgm_menu.ogg",
+	&"battle": "res://assets/audio/music/bgm_battle.ogg",
+}
 
 var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
 var _sfx: Dictionary = {}
+var _bgm: Dictionary = {}
 var _last_play_ms: Dictionary = {}
+
+var _bgm_player: AudioStreamPlayer
+var _current_bgm: StringName = &""
+var _bgm_tween: Tween
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for i in POOL_SIZE:
+
+	for _i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
-		p.volume_db = -10.0
+		p.volume_db = BASE_SFX_DB
 		add_child(p)
 		_players.append(p)
 
-	_build_streams()
+	_bgm_player = AudioStreamPlayer.new()
+	_bgm_player.volume_db = -40.0
+	add_child(_bgm_player)
+
+	_load_streams()
 
 	EventBus.tower_fired.connect(_on_tower_fired)
-	EventBus.tower_placed.connect(func(_t: Node) -> void: play_sfx(&"build", 0.0, 0.96, 1.06))
-	EventBus.tower_upgraded.connect(func(_t: Node) -> void: play_sfx(&"upgrade", 1.0, 0.98, 1.04))
-	EventBus.tower_sold.connect(func(_t: Node) -> void: play_sfx(&"coin", -1.0, 0.95, 1.05))
-	EventBus.enemy_died.connect(func(_e: Variant, _tags: Array) -> void: play_sfx(&"death", -4.0, 0.9, 1.15, 55))
-	EventBus.enemy_reached_base.connect(func(_e: Enemy) -> void: play_sfx(&"base_hit", 1.0, 0.92, 1.02, 80))
-	EventBus.wave_started.connect(func(_idx: int) -> void: play_sfx(&"wave", -2.0, 0.98, 1.02))
+	EventBus.tower_placed.connect(func(_t: Node) -> void: play_sfx(&"build", 1.5, 0.95, 1.05))
+	EventBus.tower_upgraded.connect(func(_t: Node) -> void: play_sfx(&"upgrade", 1.0, 0.97, 1.04))
+	EventBus.tower_sold.connect(func(_t: Node) -> void: play_sfx(&"coin", 0.0, 0.95, 1.06))
+	EventBus.enemy_died.connect(func(_e: Variant, _tags: Array) -> void: play_sfx(&"death", -3.5, 0.88, 1.14, 65))
+	EventBus.enemy_reached_base.connect(func(_e: Enemy) -> void: play_sfx(&"base_hit", 2.0, 0.92, 1.03, 90))
+	EventBus.wave_started.connect(func(_idx: int) -> void: play_sfx(&"wave", 0.5, 0.97, 1.03))
 	EventBus.game_state_changed.connect(_on_state_changed)
+
+	# Escucha clicks en botones de UI de forma ligera y global.
+	get_tree().node_added.connect(_on_node_added)
+	_hook_existing_buttons(get_tree().root)
+
+	# Inicia el tema de menú si el juego arranca en menú.
+	call_deferred("_sync_music_for_state", GameState.current)
+
+
+func _load_streams() -> void:
+	for id: StringName in SFX_PATHS:
+		var path: String = SFX_PATHS[id]
+		if ResourceLoader.exists(path):
+			var stream := load(path) as AudioStream
+			if stream != null:
+				_sfx[id] = stream
+
+	for id: StringName in BGM_PATHS:
+		var path: String = BGM_PATHS[id]
+		if ResourceLoader.exists(path):
+			var stream := load(path) as AudioStream
+			if stream is AudioStreamOggVorbis:
+				(stream as AudioStreamOggVorbis).loop = true
+			if stream != null:
+				_bgm[id] = stream
 
 
 func play_sfx(
@@ -50,87 +114,111 @@ func play_sfx(
 	var player := _players[_next_player]
 	_next_player = (_next_player + 1) % POOL_SIZE
 	player.stream = _sfx[id]
-	player.volume_db = -10.0 + db_offset
+	player.volume_db = BASE_SFX_DB + db_offset
 	player.pitch_scale = randf_range(pitch_min, pitch_max)
 	player.play()
+
+
+func play_bgm(track_id: StringName, target_db: float) -> void:
+	if not _bgm.has(track_id):
+		return
+	if _current_bgm == track_id and _bgm_player.playing:
+		_fade_bgm_to(target_db, 0.35)
+		return
+
+	_current_bgm = track_id
+	var stream: AudioStream = _bgm[track_id]
+	if _bgm_tween != null and _bgm_tween.is_running():
+		_bgm_tween.kill()
+
+	if _bgm_player.playing:
+		_bgm_tween = create_tween()
+		_bgm_tween.tween_property(_bgm_player, "volume_db", -38.0, 0.35)
+		_bgm_tween.tween_callback(func() -> void:
+			_bgm_player.stream = stream
+			_bgm_player.play()
+		)
+		_bgm_tween.tween_property(_bgm_player, "volume_db", target_db, 0.55)
+	else:
+		_bgm_player.stream = stream
+		_bgm_player.volume_db = -36.0
+		_bgm_player.play()
+		_fade_bgm_to(target_db, 0.65)
+
+
+func _fade_bgm_to(target_db: float, duration: float) -> void:
+	if _bgm_tween != null and _bgm_tween.is_running():
+		_bgm_tween.kill()
+	_bgm_tween = create_tween()
+	_bgm_tween.tween_property(_bgm_player, "volume_db", target_db, duration)
 
 
 func _on_tower_fired(tower: Node) -> void:
 	var t := tower as Tower
 	if t == null or t.data == null:
 		return
-	if t.data.delivery == TowerData.Delivery.PROJECTILE:
-		play_sfx(&"arrow", -5.0, 0.94, 1.12, 45)
-	elif t.data.delivery == TowerData.Delivery.AREA_PULSE:
-		if t.data.damage <= 0.0:
-			play_sfx(&"frost", -3.0, 0.95, 1.08, 70)
-		else:
-			play_sfx(&"cannon", 1.5, 0.88, 1.02, 70)
-	else:
-		play_sfx(&"arrow", -4.0, 0.95, 1.08, 45)
+	match t.data.id:
+		&"arrow":
+			play_sfx(&"arrow", -3.0, 0.94, 1.10, 50)
+		&"cannon":
+			play_sfx(&"cannon", 1.5, 0.90, 1.04, 80)
+		&"frost":
+			play_sfx(&"frost", -1.5, 0.94, 1.08, 85)
+		&"alchemist":
+			play_sfx(&"alchemist", -1.0, 0.93, 1.07, 75)
+		&"tesla":
+			play_sfx(&"tesla", -1.5, 0.94, 1.12, 65)
+		&"ballista":
+			play_sfx(&"ballista", 0.5, 0.94, 1.05, 75)
+		&"mine":
+			play_sfx(&"mine", -2.0, 0.95, 1.07, 90)
+		&"vortex":
+			play_sfx(&"vortex", 0.0, 0.92, 1.05, 110)
+		_:
+			if t.data.delivery == TowerData.Delivery.AREA_PULSE:
+				play_sfx(&"cannon", 0.0, 0.92, 1.04, 80)
+			else:
+				play_sfx(&"arrow", -3.0, 0.95, 1.08, 55)
 
 
 func _on_state_changed(_from: int, to: int) -> void:
 	if to == GameState.State.VICTORY:
-		play_sfx(&"victory", 2.0)
+		_fade_bgm_to(-32.0, 0.3)
+		play_sfx(&"victory", 2.5, 1.0, 1.0, 100)
 	elif to == GameState.State.DEFEAT:
-		play_sfx(&"defeat", 2.0)
+		_fade_bgm_to(-32.0, 0.3)
+		play_sfx(&"defeat", 2.5, 1.0, 1.0, 100)
+	_sync_music_for_state(to)
 
 
-func _build_streams() -> void:
-	_sfx[&"arrow"] = _synth_sweep(0.09, 680.0, 260.0, 0.35, 0.25)
-	_sfx[&"cannon"] = _synth_sweep(0.24, 150.0, 42.0, 0.65, 0.65)
-	_sfx[&"frost"] = _synth_chord(0.22, [880.0, 1318.5, 1760.0], 0.32)
-	_sfx[&"build"] = _synth_chord(0.18, [330.0, 440.0, 659.2], 0.42)
-	_sfx[&"upgrade"] = _synth_chord(0.28, [440.0, 554.4, 659.2, 880.0], 0.42)
-	_sfx[&"coin"] = _synth_chord(0.15, [1046.5, 1568.0], 0.38)
-	_sfx[&"death"] = _synth_sweep(0.11, 340.0, 110.0, 0.32, 0.3)
-	_sfx[&"base_hit"] = _synth_sweep(0.26, 190.0, 65.0, 0.65, 0.2)
-	_sfx[&"wave"] = _synth_chord(0.32, [261.6, 329.6, 392.0], 0.4)
-	_sfx[&"victory"] = _synth_chord(0.55, [523.2, 659.2, 784.0, 1046.5], 0.48)
-	_sfx[&"defeat"] = _synth_chord(0.55, [220.0, 207.6, 174.6], 0.48)
+func _sync_music_for_state(state: int) -> void:
+	match state:
+		GameState.State.MENU, GameState.State.LEVEL_SELECT, GameState.State.META_SHOP:
+			play_bgm(&"menu", BGM_MENU_DB)
+		GameState.State.PLAYING:
+			play_bgm(&"battle", BGM_BATTLE_DB)
+		GameState.State.PAUSED:
+			if _bgm_player.playing:
+				_fade_bgm_to(BGM_PAUSED_DB, 0.25)
 
 
-func _synth_sweep(dur: float, f0: float, f1: float, amp: float, noise_mix: float) -> AudioStreamWAV:
-	var n := int(SAMPLE_RATE * dur)
-	var data := PackedByteArray()
-	data.resize(n * 2)
-	var phase := 0.0
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(f0 * 17.0)
-	for i in n:
-		var t := float(i) / float(n)
-		var env := (1.0 - t) * (1.0 - t)
-		var freq := lerpf(f0, f1, t)
-		phase += TAU * freq / float(SAMPLE_RATE)
-		var sig := sin(phase) * (1.0 - noise_mix) + rng.randf_range(-1.0, 1.0) * noise_mix
-		var sample := clampi(int(sig * env * amp * 32767.0), -32768, 32767)
-		data.encode_s16(i * 2, sample)
-	return _make_wav(data)
+func _hook_existing_buttons(root: Node) -> void:
+	if root is BaseButton:
+		_connect_button(root as BaseButton)
+	for child in root.get_children():
+		_hook_existing_buttons(child)
 
 
-func _synth_chord(dur: float, freqs: Array, amp: float) -> AudioStreamWAV:
-	var n := int(SAMPLE_RATE * dur)
-	var data := PackedByteArray()
-	data.resize(n * 2)
-	var inv := 1.0 / maxf(1.0, float(freqs.size()))
-	for i in n:
-		var t := float(i) / float(n)
-		var attack := minf(1.0, t * 18.0)
-		var env := attack * (1.0 - t) * (1.0 - t)
-		var sec := float(i) / float(SAMPLE_RATE)
-		var sig := 0.0
-		for f in freqs:
-			sig += sin(TAU * float(f) * sec)
-		var sample := clampi(int(sig * inv * env * amp * 32767.0), -32768, 32767)
-		data.encode_s16(i * 2, sample)
-	return _make_wav(data)
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton:
+		_connect_button(node as BaseButton)
 
 
-func _make_wav(pcm16: PackedByteArray) -> AudioStreamWAV:
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = SAMPLE_RATE
-	wav.stereo = false
-	wav.data = pcm16
-	return wav
+func _connect_button(btn: BaseButton) -> void:
+	var cb := Callable(self, "_on_ui_button_pressed")
+	if not btn.pressed.is_connected(cb):
+		btn.pressed.connect(cb)
+
+
+func _on_ui_button_pressed() -> void:
+	play_sfx(&"ui_click", -4.5, 0.96, 1.06, 40)
