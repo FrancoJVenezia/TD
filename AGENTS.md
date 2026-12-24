@@ -1,9 +1,9 @@
 # TD — guía para agentes
 
-Tower defense 3D en **Godot 4.7** (Forward Plus, Jolt Physics, D3D12 en Windows), escrito en **GDScript**. Usar siempre sintaxis y APIs de Godot 4.7; nunca patrones de Godot 3.
+Tower defense 3D en **Godot 4.8** (Forward Plus, Jolt Physics, D3D12 en Windows), escrito en **GDScript**. Usar siempre sintaxis y APIs de Godot 4.8; nunca patrones de Godot 3.
 
 - Editor: `F:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`
-- Escena principal: `res://scenes/levels/level_01.tscn` (flujo completo en `res://scenes/main.tscn`).
+- Escena principal: `res://scenes/main.tscn` (flujo completo). Nivel suelto: `res://scenes/levels/level_01.tscn`.
 
 ## Ahorro de tokens (obligatorio)
 - Respondé corto y en español. Nada de resúmenes, planes largos ni repetir código que no cambió.
@@ -15,7 +15,7 @@ Tower defense 3D en **Godot 4.7** (Forward Plus, Jolt Physics, D3D12 en Windows)
 - No uses subagentes.
 
 ## Arquitectura
-- **Autoloads** (`scripts/autoload/`): `EventBus` (señales globales de combate, economía, oleadas y estado), `GameState`, `MetaProgress`, `Wallet`, `time_control`, `audio_manager`. Los sistemas se comunican por señales/EventBus, no con referencias directas.
+- **Autoloads** (`scripts/autoload/`): `EventBus` (señales globales de combate, economía, oleadas y estado), `GameState`, `MetaProgress`, `Wallet`, `TimeControl`, `AudioManager`. Los sistemas se comunican por señales/EventBus, no con referencias directas.
 - **Núcleo** (`scripts/core/`): `StatBlock` + `Modifier` (FLAT / PCT_ADD / PCT_MULT, duración opcional; piso 10 % en `MOVE_SPEED` y `FIRE_RATE`), `StatId`, `Health` (vida, armadura, muerte), `DamageInfo`, `targeting`, `combat_vfx`, `level_scenery`.
 - **Datos como Resources** (`scripts/data/` define las clases, `data/` tiene las instancias `.tres`): `EnemyData`, `TowerData`, `TowerLevelData`, `LevelData`, `WaveData`, `SpawnGroup`, `EffectData`, `UpgradeData`. El balance se edita en los `.tres`, no en el código.
 - **Enemigos**: `Enemy extends PathFollow3D`. Se instancian como hijos del `Path3D` del nivel, no del `Level`.
@@ -27,7 +27,7 @@ Tower defense 3D en **Godot 4.7** (Forward Plus, Jolt Physics, D3D12 en Windows)
 - Antes de crear un commit o hacer push, pedir aprobación explícita al usuario y esperar su respuesta en otro mensaje. La aprobación automática de la aplicación no reemplaza esta confirmación.
 - Tareas en Trello (desactivado en `.codex/config.toml` para ahorrar tokens): https://trello.com/b/T7cqMdTz/td. Los commits usan los códigos de las tarjetas (`[F0.1]`, `f1.2`…).
 
-## Verificar (en vez de razonar largo)
+## Verificar
 Después de cada cambio corré:
 ```
 python tools/ai/verificar.py                      # lint + corre la escena principal

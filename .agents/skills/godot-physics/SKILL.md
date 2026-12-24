@@ -23,10 +23,6 @@ uses Godot's own 2D engine.
   things collide, detecting overlaps (triggers, hurtboxes) with `Area`, applying
   forces/impulses to a `RigidBody`, or casting rays for line-of-sight/ground checks.
 
-**When *not* to use:** kinematic character controllers (`move_and_slide`) →
-`godot-2d-movement`; tile collision setup → `godot-tilemap`; tuning the *feel* of physics
-(timestep, mass, jitter) → `physics-tuning`.
-
 ## Core workflow
 
 1. **For 3D, check which engine runs** before debugging behavior: Project Settings >
@@ -37,7 +33,7 @@ uses Godot's own 2D engine.
    - `StaticBody` — never moves (floors, walls). Collides, no simulation.
    - `RigidBody` — fully simulated (gravity, forces, bouncing). Don't set its
      `position` directly; apply forces/impulses or set `linear_velocity`.
-   - `CharacterBody` — script-driven kinematic (see `godot-2d-movement`).
+   - `CharacterBody` — script-driven kinematic.
    - `Area` — detects overlaps and can apply gravity/damping; no solid collision.
    Every body needs a `CollisionShape` (or `CollisionPolygon`) child.
 3. **Configure layers and masks.** A body is *on* its **layers** and *scans for* its
@@ -162,7 +158,4 @@ func ground_under(global_from: Vector2) -> Dictionary:
 
 ## Related skills
 
-- `godot-2d-movement` — kinematic `CharacterBody2D` controllers.
-- `godot-tilemap` — tile collision shapes and their layers.
-- `physics-tuning` — engine-agnostic feel: timestep, mass, drag, CCD.
 - `godot-3d-essentials` — 3D scene setup these bodies live in.

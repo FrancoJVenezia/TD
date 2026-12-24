@@ -120,4 +120,3 @@ func go_to_level_2() -> void:
 - `godot-gdscript` — language, lifecycle, and `@onready`.
 - `godot-signals-groups` — decouple instanced scenes from their spawner.
 - `godot-resources` — share data between instances without duplicating it.
-- `save-systems` — persist scene/game state across runs.

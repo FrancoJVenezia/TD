@@ -19,8 +19,7 @@ balance levers (DPS vs. HP vs. income) that decide whether a TD is tense or triv
   if too many enemies leak through.
 - Use when designing wave composition/pacing, tower targeting priorities, or the gold economy.
 
-**When _not_ to use:** the player directly controls a shooter → `fps-shooter`. Free-form base
-building with needs → `survival-crafting`. For the pathfinding algorithm itself, use `game-ai`.
+**When _not_ to use:** for the pathfinding algorithm itself, use `game-ai`.
 
 ## Core loop
 
@@ -109,11 +108,8 @@ damage_dealt  = tower_dps * time_in_range
 ## Composition (build it from these skills)
 
 - **Pathing:** `game-ai` for A\*/flow-field/steering; for fixed lanes, simple waypoint following.
-- **Enemy movement:** `godot-2d-movement` (or engine equivalent) to move along the path; `unity-navmesh` for nav-based pathing.
-- **Map:** `godot-tilemap` / `unity-tilemap-2d` for the grid/lanes; `level-design` for map layouts.
-- **Data:** `godot-resources` / `unity-scriptableobjects` to define towers, enemies, and waves as assets.
-- **UI:** `game-ui-ux` for HUD layout, scaling, and the build menu; `godot-ui-control` for the concrete widgets (lives, gold, wave preview).
-- **Polish:** `audio-design` for fire/hit/leak sound cues.
+- **Data:** `godot-resources` to define towers, enemies, and waves as assets.
+- **UI:** `godot-ui-control` for the concrete widgets (lives, gold, wave preview).
 
 ## References
 

@@ -15,7 +15,7 @@ Build believable NPC behavior from three separable layers: **decide** (what to
 do), **steer** (how to move there), and **path** (how to route around the map).
 Keep them decoupled — a behavior tree picks a target, the pathfinder produces
 waypoints, steering follows them. This skill teaches the engine-neutral
-algorithms; bind them to your engine via the related skills below.
+algorithms; bind them to Godot's navigation nodes.
 
 ## When to use
 
@@ -26,9 +26,8 @@ algorithms; bind them to your engine via the related skills below.
 - Use when integrating pathfinding: A* on a grid/graph, or driving an engine
   navmesh agent.
 
-**When *not* to use:** for the engine's concrete navmesh/agent API and baking,
-use `unity-navmesh`, `unreal-behavior-trees`, or Godot's `NavigationAgent2D/3D`
-(see that engine skill). For movement/collision feel, use `physics-tuning`. For
+**When *not* to use:** for the navmesh/agent API and baking, use Godot's
+`NavigationAgent2D/3D` directly. For
 spawning waves along lanes, see the `tower-defense` genre skill.
 
 ## Core workflow
@@ -167,7 +166,4 @@ graphs) is in `references/pathfinding.md`.
 
 ## Related skills
 
-- `unity-navmesh`, `unreal-behavior-trees` — concrete engine AI/navigation APIs.
-- `physics-tuning` — movement, collision response, and agent radius.
-- `procedural-gen` — generating the graph/level the AI navigates.
-- `tower-defense`, `fps-shooter` — genres that compose this skill.
+- `tower-defense` — the genre skill that composes this skill.

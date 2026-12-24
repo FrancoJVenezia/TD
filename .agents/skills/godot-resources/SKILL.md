@@ -18,9 +18,7 @@ values, and load/save them as `.tres`/`.res`. Targets **Godot 4.7**.
 - Use when representing items, stats, enemy configs, dialogue lines, or level metadata as
   data; authoring `.tres` files in the Inspector; or loading/saving custom resources.
 
-**When *not* to use:** nodes/scene structure → `godot-nodes-scenes`; saving the player's
-*runtime progress* (engine-agnostic save format/slots) → `save-systems`; the C# variant of
-this pattern → `godot-csharp`.
+**When *not* to use:** nodes/scene structure → `godot-nodes-scenes`.
 
 ## Core workflow
 
@@ -116,5 +114,3 @@ func load_config() -> Resource:
 
 - `godot-gdscript` — `@export` annotations used to define resource fields.
 - `godot-nodes-scenes` — instancing scenes vs. sharing resource data.
-- `save-systems` — persisting runtime progress (separate from static data).
-- `unity-scriptableobjects` — the equivalent data-asset pattern in Unity.

@@ -25,12 +25,8 @@ feedback — and tells you how to apply them without burying the underlying simu
   flashes, or to layer multiple feedback channels onto one event.
 - Use to decide *how much* juice is enough and where it crosses into noise.
 
-**When *not* to use:** for the raw controller math (jump height, coyote time) use the
-`platformer` genre and the engine movement skill. For camera *follow/deadzone/orbit* framing
-use `camera-systems` (this skill only triggers the shake). For mixing, ducking, and adaptive
-music use `audio-design`. For shader-based dissolves/flashes use `shader-programming` and the
-engine shader skill. For the concrete tween/particle node APIs, use the engine animation skill
-(`godot-animation`, `unity-animation`).
+**When *not* to use:** for the concrete tween/particle node APIs use `godot-animation`; for
+shader-based dissolves and flashes use `godot-shaders`.
 
 ## Core principle: feedback is layered and exaggerated
 
@@ -83,8 +79,6 @@ func _process(dt: float) -> void:
     offset = Vector2(max_offset.x * shake * sin(_t * 1.7),
                      max_offset.y * shake * sin(_t * 2.3))
     rotation = max_roll * shake * sin(_t * 1.1)
-# Unity 6.3 LTS: identical model on a CinemachineCamera via CinemachineBasicMultiChannelPerlin
-# (set AmplitudeGain/FrequencyGain from trauma^2) — see camera-systems.
 ```
 
 ### 2. Hit-stop / freeze frame (sell impact by briefly stopping time)
@@ -96,15 +90,6 @@ func hit_stop(duration := 0.08, scale := 0.05) -> void:
     # 4th arg ignore_time_scale=true → the timer still fires while the game is frozen.
     await get_tree().create_timer(duration, true, false, true).timeout
     Engine.time_scale = 1.0
-```
-
-```csharp
-// Unity 6.3 LTS (C#). WaitForSecondsRealtime ignores Time.timeScale, so the timer still elapses.
-IEnumerator HitStop(float duration = 0.08f, float scale = 0.05f) {
-    Time.timeScale = scale;
-    yield return new WaitForSecondsRealtime(duration);
-    Time.timeScale = 1f;            // RIGHT: real-time wait. WRONG: WaitForSeconds (never resumes at scale 0)
-}
 ```
 
 ### 3. Squash & stretch + overshoot via an eased tween (the "pop")
@@ -136,9 +121,9 @@ func feedback(event_pos: Vector2, tier: String) -> void:
   the camera (or a visual pivot), never the simulated transform.
 - **Random offset every frame** buzzes like static. Drive shake from sampled noise/sin and a
   decaying trauma value so it's smooth and self-ending.
-- **Hit-stop with `WaitForSeconds` / a scaled timer** never resumes (at time scale 0 the timer
-  never advances). Use a real-time wait (`WaitForSecondsRealtime`, or Godot's
-  `ignore_time_scale` timer).
+- **Hit-stop with a scaled timer** never resumes (at time scale 0 the timer
+  never advances). Use the
+  `ignore_time_scale` timer.
 - **Hit-stop on every frame of a held attack** locks the game. Trigger it once per impact.
 - **Linear tweens everywhere** feel robotic. Ease almost everything; reserve overshoot
   (BACK/ELASTIC) for "pop" and ease-out for "settle".
@@ -158,8 +143,4 @@ func feedback(event_pos: Vector2, tier: String) -> void:
 
 ## Related skills
 
-- `camera-systems` — owns camera follow/deadzone/orbit; this skill only feeds it shake trauma.
-- `godot-animation`, `unity-animation` — concrete tween/AnimationPlayer/particle APIs juice rides on.
-- `audio-design` — the sound layer of every feedback bundle; ducking and SFX variation.
-- `physics-tuning` — knockback forces and the timestep juice must not destabilize.
-- `platformer`, `fps-shooter`, `roguelike` — genres whose moment-to-moment feel this elevates.
+- `godot-animation` — concrete tween/AnimationPlayer/particle APIs juice rides on.

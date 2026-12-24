@@ -19,8 +19,7 @@ with `TIME`/`UV`, expose `uniform`s, and read the screen. Targets **Godot 4.7**.
   flash, water), 3D surface shaders (rim light, toon, scrolling UV), or screen-space
   post effects.
 
-**When *not* to use:** the cross-engine *concepts* of shading (UVs, vertex/fragment
-theory) → `shader-programming`; particles/VFX nodes → general 3D; non-shader visuals.
+**When *not* to use:** particles/VFX nodes; non-shader visuals.
 
 ## Core workflow
 
@@ -140,6 +139,5 @@ $Sprite2D.material.set_shader_parameter("amount", 0.7)
 
 ## Related skills
 
-- `shader-programming` — engine-agnostic shader concepts (GLSL/HLSL).
 - `godot-3d-essentials` — materials, environment, and where spatial shaders live.
 - `godot-ui-control` — applying shaders to UI for effects.

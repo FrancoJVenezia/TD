@@ -20,8 +20,7 @@ Lay out responsive UI with `Control` anchors and `Container` nodes, style it wit
   focus navigation for controller/keyboard.
 
 **When *not* to use:** in-world 2D nodes (`Node2D`/sprites) → `godot-nodes-scenes`;
-animating UI transitions → `godot-animation` (Tween); genre UIs like card hands →
-`card-game`/`visual-novel`. For full input rebinding → `input-systems`.
+animating UI transitions → `godot-animation` (Tween).
 
 ## Core workflow
 
@@ -119,8 +118,5 @@ func _ready() -> void:
 
 ## Related skills
 
-- `game-ui-ux` — cross-engine UI/UX: responsive scaling, safe areas, focus navigation, screen flow.
 - `godot-animation` — Tween-based UI transitions and juicing.
 - `godot-signals-groups` — connecting UI events to game logic.
-- `input-systems` — rebindable input and multi-device focus.
-- `card-game` / `visual-novel` — UI-heavy genre templates.

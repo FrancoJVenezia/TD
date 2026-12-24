@@ -18,8 +18,7 @@ Choose and drive the right animation tool: `AnimationPlayer` (clips), `Animation
 - Use when playing keyframed animations, blending walk/run/idle states, animating a
   sprite sheet, or tweening UI/objects in code.
 
-**When *not* to use:** the movement *logic* that decides which state to play →
-`godot-2d-movement`; UI layout (vs. UI tweening) → `godot-ui-control`; shader-driven
+**When *not* to use:** UI layout (vs. UI tweening) → `godot-ui-control`; shader-driven
 effects → `godot-shaders`.
 
 ## Core workflow
@@ -117,7 +116,6 @@ func pop_in(node: Control) -> void:
 
 ## Related skills
 
-- `godot-2d-movement` — supplies the velocity/state that selects animations.
 - `godot-ui-control` — UI that Tweens animate.
 - `godot-3d-essentials` — 3D character scenes driven by AnimationTree.
 - `game-ai` — state machines that mirror animation states.

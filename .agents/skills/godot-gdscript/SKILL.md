@@ -21,7 +21,7 @@ system the way the engine intends. Targets **Godot 4.7** (GDScript 2.0).
 
 **When *not* to use:** scene/node structure and instancing questions →
 `godot-nodes-scenes`; signal *architecture*/decoupling patterns →
-`godot-signals-groups`; using C# instead of GDScript → `godot-csharp`.
+`godot-signals-groups`.
 
 ## Core workflow
 
@@ -37,70 +37,6 @@ system the way the engine intends. Targets **Godot 4.7** (GDScript 2.0).
 5. **React to events with signals + `await`**, not polling, where it reads cleanly.
 6. **Run and read errors.** The Debugger panel prints typed errors with line numbers;
    fix the first error first (later ones are often cascades).
-
-## Patterns
-
-### 1. A typed script with lifecycle, @export, and @onready
-
-```gdscript
-extends Node2D
-class_name Spinner            # registers a global type usable in other scripts
-
-@export var speed: float = 90.0          # editable in the Inspector (degrees/sec)
-@export_range(0, 10, 0.5) var wobble := 2.0
-@onready var sprite: Sprite2D = $Sprite2D # resolved when the node enters the tree
-
-func _ready() -> void:
-    # Runs once, after children are ready. Safe to touch $Sprite2D here.
-    sprite.modulate = Color.AQUA
-
-func _process(delta: float) -> void:
-    # delta is seconds since last frame; multiply rates by it for FPS independence.
-    rotation_degrees += speed * delta
-```
-
-### 2. Signals: declare, emit, connect (4.x Callable syntax)
-
-```gdscript
-extends Node
-
-signal health_changed(current: int, maximum: int)   # typed signal params
-
-var health := 100
-
-func take_damage(amount: int) -> void:
-    health = max(health - amount, 0)
-    health_changed.emit(health, 100)     # 4.x: emit as a method on the signal
-
-func _ready() -> void:
-    # 4.x: connect with a Callable, not a string method name.
-    health_changed.connect(_on_health_changed)
-
-func _on_health_changed(current: int, maximum: int) -> void:
-    print("HP: %d/%d" % [current, maximum])
-```
-
-### 3. await — pause until a timer or signal fires (replaces 3.x yield)
-
-```gdscript
-func flash_then_continue() -> void:
-    modulate = Color.RED
-    await get_tree().create_timer(0.2).timeout   # resume after 0.2s
-    modulate = Color.WHITE
-    # await any signal: var result = await some_node.some_signal
-```
-
-### 4. Lambdas, typed arrays, and safe access
-
-```gdscript
-var enemies: Array[Node] = []                    # typed array
-
-func cull_dead() -> void:
-    enemies = enemies.filter(func(e): return e.is_inside_tree())
-
-func get_first_name(d: Dictionary) -> String:
-    return d.get("name", "unknown")              # default avoids missing-key errors
-```
 
 ## Pitfalls
 
@@ -127,4 +63,3 @@ func get_first_name(d: Dictionary) -> String:
 - `godot-nodes-scenes` — the scene tree, instancing, and autoloads.
 - `godot-signals-groups` — event-driven architecture with signals and groups.
 - `godot-resources` — data-driven design with custom `Resource` types.
-- `godot-csharp` — the same engine concepts using C#/.NET.
