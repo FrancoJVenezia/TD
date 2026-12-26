@@ -1,0 +1,19 @@
+# Brazier - brasero de bastion 1.2m - Z-up
+# GLB: assets/models/env/level_01/brazier.glb
+brazier_pedestal = [cyl(0.34, 0.12, segs=8, z0=0)] + [cone(0.28, 0.18, 0.55, segs=8, z0=0.12)] + [cyl(0.26, 0.08, segs=8, z0=0.67)]
+  | mat("stone", color=(0.502, 0.478, 0.439), roughness=0.88)
+
+brazier_bowl = revolve([(0.12, 0.70), (0.36, 0.70), (0.46, 0.86), (0.42, 0.92), (0.32, 0.80), (0.12, 0.78), (0.12, 0.70)], segs=16)
+  | mat("iron", color=(0.15, 0.16, 0.19), metallic=0.55, roughness=0.5)
+
+brazier_rim = torus(0.44, 0.035, segs=16, rings=6)
+  | align_z0(0.875)
+  | mat("gold", color=(0.784, 0.643, 0.365), metallic=0.7, roughness=0.3)
+
+brazier_coals = sphere(0.30, segs=10, rings=5)
+  | scale(1, 1, 0.45)
+  | move(0, 0, 0.84)
+  | mat("coals", color=(1.0, 0.60, 0.20), emissive=(1.0, 0.45, 0.12), emissive_strength=1.8, roughness=0.6)
+
+brazier_flame = [cone(0.17, 0.02, 0.34, segs=6, at=(0, 0, 1.07))] + [cone(0.10, 0.01, 0.22, segs=5, at=(0.08, 0.05, 1.12))]
+  | mat("flame", color=(1.0, 0.82, 0.46), emissive=(1.0, 0.72, 0.25), emissive_strength=2.4, roughness=0.4)

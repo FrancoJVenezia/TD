@@ -1,0 +1,19 @@
+# Banner Stand - estandarte de bastion 2.6m - Z-up (paño mira a +-Y)
+# GLB: assets/models/env/level_01/banner_stand.glb
+banner_base = [cyl(0.24, 0.16, segs=8, z0=0)] + [cone(0.20, 0.09, 0.22, segs=8, z0=0.16)]
+  | mat("stone", color=(0.502, 0.478, 0.439), roughness=0.88)
+
+banner_pole = cyl(0.045, 2.30, segs=8, z0=0.15)
+  | mat("iron", color=(0.15, 0.16, 0.19), metallic=0.5, roughness=0.55)
+
+banner_crossbar = box(1.0, 0.07, 0.07, at=(0, 0, 2.22))
+  | mat("gold", color=(0.784, 0.643, 0.365), metallic=0.7, roughness=0.3)
+
+banner_finial = [cone(0.06, 0.0, 0.24, segs=6, at=(0, 0, 2.57))] + [icosphere(0.06, subdiv=0, at=(0, 0, 2.44))]
+  | mat("gold", color=(0.784, 0.643, 0.365), metallic=0.7, roughness=0.3)
+
+banner_cloth = [box(0.165, 0.035, h, at=(-0.32 + i * 0.16, 0.04 * sin(i * 1.4), 2.12 - h * 0.5), rot=(0, 0, 7 * sin(i * 1.1))) for (i, h) in [(0, 0.85), (1, 1.0), (2, 1.12), (3, 1.0), (4, 0.85)]]
+  | mat("crimson", color=(0.659, 0.157, 0.196), roughness=0.85)
+
+banner_emblem = icosphere(0.10, subdiv=0) | scale(1.0, 0.3, 1.3) | move(0, 0.06, 1.75)
+  | mat("gold", color=(0.784, 0.643, 0.365), metallic=0.7, roughness=0.3)

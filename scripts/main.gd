@@ -5,6 +5,7 @@ extends Node
 const LEVEL_PATHS: Array[String] = [
 	"res://data/levels/level_01.tres",
 	"res://data/levels/level_02.tres",
+	"res://data/levels/level_03.tres",
 ]
 
 @export var levels: Array[LevelData] = []
