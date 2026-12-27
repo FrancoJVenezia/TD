@@ -1,0 +1,39 @@
+# Desert Palm - palmera datilera curvada ~4.6m con datiles y 10 frondas - Z-up
+# GLB: assets/models/env/level_02/desert_palm.glb
+
+# Tronco curvado de 9 segmentos cónicos apilados inclinándose hacia +X
+def seg_pos(i) = (0.045 * i * i * 0.52, 0.0, i * 0.48)
+
+palm_trunk = [
+  cone(0.30 - i * 0.015, 0.24 - i * 0.014, 0.54, segs=8, z0=0)
+  | rot(0, i * 2.6, 0)
+  | move(0.024 * i * i, 0.0, i * 0.46)
+  for i in range(9)
+]
+  | mat("palm_bark", color=(0.44, 0.31, 0.20), roughness=0.90)
+  | flat()
+
+_cx = 0.024 * 8 * 8 + 0.10
+_cz = 8 * 0.46 + 0.42
+
+palm_dates = [
+  sphere(0.16, segs=7, rings=4) | scale(0.9, 0.9, 1.35) | move(_cx + cos(a * pi / 180.0) * 0.28, sin(a * pi / 180.0) * 0.28, _cz - 0.16)
+  for a in [20, 140, 260]
+]
+  | mat("dates_gold", color=(0.86, 0.56, 0.16), roughness=0.72)
+  | flat()
+
+# Frondas arqueadas (5 bajas mas oscuras + 5 altas mas claras)
+def frond(ang, len_s, lift_z, droop) = [
+  box(len_s * 0.52, 0.34, 0.07) | rot(0, -lift_z, 0) | move(len_s * 0.26, 0, 0.14),
+  box(len_s * 0.50, 0.28, 0.06) | rot(0, -lift_z + droop, 0) | move(len_s * 0.72, 0, 0.22 - (lift_z * 0.002)),
+  cone(0.16, 0.02, len_s * 0.48, segs=4) | scale(1.0, 0.35, 1.0) | rot(0, 90 - lift_z + droop * 1.45, 0) | move(len_s * 1.12, 0, 0.06)
+] | rot(0, 0, ang) | move(_cx, 0.0, _cz)
+
+palm_fronds_dark = [frond(a, 1.45, 22, 34) for a in range(0, 360, 72)]
+  | mat("palm_dark", color=(0.18, 0.46, 0.20), roughness=0.78)
+  | flat()
+
+palm_fronds_light = [frond(a + 36, 1.25, 36, 30) for a in range(0, 360, 72)]
+  | mat("palm_light", color=(0.26, 0.56, 0.24), roughness=0.76)
+  | flat()

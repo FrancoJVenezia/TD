@@ -1,0 +1,48 @@
+# Desert Arch Ruin - ruina antigua de templo del desierto ~3.5m - Z-up
+# GLB: assets/models/env/level_02/desert_arch_ruin.glb
+
+ruin_plinth = [
+  box(3.8, 1.35, 0.48, z0=-0.16),
+  box(1.15, 1.15, 0.28, at=(-1.25, 0, 0.42)),
+  box(1.15, 1.15, 0.28, at=(1.25, 0, 0.42))
+]
+  | mat("ruin_red", color=(0.56, 0.28, 0.19), roughness=0.92)
+  | flat()
+
+# Pilares escalonados con capiteles de arenisca
+ruin_pillars = [
+  box(0.84, 0.84, 2.25, at=(-1.25, 0, 1.65)),
+  box(0.76, 0.76, 1.95, at=(1.25, 0, 1.50))
+]
+  | mat("ruin_sand", color=(0.78, 0.58, 0.38), roughness=0.88)
+  | flat()
+
+ruin_caps = [
+  box(1.06, 1.06, 0.26, at=(-1.25, 0, 2.86)),
+  box(1.02, 1.02, 0.24, at=(1.25, 0, 2.58))
+]
+  | mat("ruin_red", color=(0.56, 0.28, 0.19), roughness=0.92)
+  | flat()
+
+# Dintel parcialmente partido e inclinado
+ruin_lintel = [
+  box(2.05, 0.92, 0.42) | rot(0, 6, 0) | move(-0.62, 0, 3.16),
+  box(1.25, 0.88, 0.38) | rot(0, -8, 2) | move(1.02, 0.04, 2.88)
+]
+  | mat("ruin_sand", color=(0.78, 0.58, 0.38), roughness=0.88)
+  | flat()
+
+# Bloques caidos a un costado
+ruin_rubble = [
+  box(0.72, 0.58, 0.44) | rot(6, 14, 22) | move(1.92, -0.58, 0.16),
+  box(0.54, 0.46, 0.34) | rot(-8, 10, -35) | move(0.65, 0.72, 0.12)
+]
+  | mat("ruin_sand", color=(0.78, 0.58, 0.38), roughness=0.88)
+  | flat()
+
+# Bandas de runa solar ambar talladas en los pilares
+ruin_runes = [
+  box(0.88, 0.88, 0.14, at=(-1.25, 0, 1.85)),
+  box(0.80, 0.80, 0.14, at=(1.25, 0, 1.72))
+]
+  | mat("sun_amber", color=(1.0, 0.68, 0.24), emissive=(1.0, 0.52, 0.12), emissive_strength=2.2, roughness=0.35)

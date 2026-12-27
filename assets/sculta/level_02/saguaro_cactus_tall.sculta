@@ -1,0 +1,36 @@
+# Saguaro Cactus Tall - variante alta y esbelta ~4.2m con brote al pie - Z-up
+# GLB: assets/models/env/level_02/saguaro_cactus_tall.glb
+
+_tall_body = [
+  cone(0.28, 0.22, 3.92, segs=9, z0=0),
+  sphere(0.22, segs=9, rings=5, at=(0, 0, 3.92)),
+  # Brazo principal largo en +Y (girado 25 deg)
+  arc_tube(center=(0.18, 0.0, 2.05), rx=0.50, rz=0.48, start=-90, end=0, r=0.165, segs=9),
+  cyl(0.165, 1.32, segs=8, z0=2.02) | move(0.68, 0, 0),
+  sphere(0.165, segs=8, rings=4, at=(0.68, 0, 3.34)),
+  # Brazo corto opuesto
+  arc_tube(center=(-0.18, 0.0, 2.75), rx=0.38, rz=0.38, start=-180, end=-90, r=0.14, segs=9),
+  cyl(0.14, 0.62, segs=8, z0=2.72) | move(-0.56, 0, 0),
+  sphere(0.14, segs=8, rings=4, at=(-0.56, 0, 3.34)),
+  # Brote pequeño al pie
+  cyl(0.12, 0.68, segs=8, z0=0) | rot(8, -6, 0) | move(0.32, -0.22, 0),
+  sphere(0.12, segs=8, rings=4, at=(0.35, -0.15, 0.68))
+]
+
+tall_cactus_body = _tall_body
+  | mat("olive_green", color=(0.19, 0.39, 0.20), roughness=0.86)
+  | flat()
+
+tall_cactus_flower = [
+  sphere(0.09, segs=6, rings=3) | scale(1.0, 1.0, 0.72) | move(0, 0, 4.14),
+  sphere(0.08, segs=6, rings=3) | scale(1.0, 1.0, 0.72) | move(0.68, 0, 3.51)
+]
+  | mat("flower_gold", color=(0.98, 0.80, 0.24), roughness=0.62)
+  | flat()
+
+tall_cactus_rocks = [
+  cone(0.28, 0.14, 0.22, segs=6, z0=-0.10) | rot(0, 0, 15) | move(-0.30, 0.22, 0),
+  cone(0.22, 0.12, 0.16, segs=5, z0=-0.10) | rot(0, 0, -40) | move(0.28, 0.28, 0)
+]
+  | mat("sand_rock", color=(0.70, 0.42, 0.26), roughness=0.92)
+  | flat()

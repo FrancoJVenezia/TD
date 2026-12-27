@@ -1,0 +1,78 @@
+# Canyon Gate - portal monumental de arenisca roja con disco solar y faroles calidos ~7.3m - Z-up
+# GLB: assets/models/env/level_02/canyon_gate.glb
+# Fachada XZ, paso por Y (mismo esquema que ice_gate y arcane_gate)
+
+W = 7.2
+D = 1.7
+H = 5.0
+OW = 3.5
+SPRING = 2.5
+AR = OW / 2
+YF = D / 2
+
+gate_core = box(W, D, H, z0=0)
+  | cut(box(OW, D + 2.0, SPRING + 1.0, at=(0, 0, SPRING * 0.5 - 0.5)))
+  | cut(cyl(AR, D + 2.0, segs=28, axis=y, at=(0, 0, SPRING)))
+  | mat("canyon_stone", color=(0.62, 0.30, 0.20), roughness=0.90)
+
+gate_bands = [
+  box(W + 0.16, D + 0.14, 0.28, at=(0, 0, 1.15)) | cut(box(OW + 0.02, D + 2.0, 0.4, at=(0, 0, 1.15))),
+  box(W + 0.16, D + 0.14, 0.26, at=(0, 0, 2.25)) | cut(box(OW + 0.02, D + 2.0, 0.4, at=(0, 0, 2.25))),
+  box(W + 0.22, D + 0.22, 0.24, at=(0, 0, 4.45))
+]
+  | mat("sand_trim", color=(0.82, 0.64, 0.44), roughness=0.86)
+
+gate_cornice = [
+  box(W + 0.52, D + 0.50, 0.24, at=(0, 0, H + 0.12)),
+  box(W + 0.24, D + 0.32, 0.20, at=(0, 0, H + 0.34))
+]
+  | mat("sand_trim", color=(0.82, 0.64, 0.44), roughness=0.86)
+
+gate_merlons = [box(0.58, D + 0.24, 0.34, at=(x, 0, H + 0.60)) for x in [-2.70, -1.65, -0.58, 0.58, 1.65, 2.70]]
+  | mat("canyon_stone", color=(0.62, 0.30, 0.20), roughness=0.90)
+
+gate_merlon_caps = [box(0.64, D + 0.30, 0.10, at=(x, 0, H + 0.80)) for x in [-2.70, -1.65, -0.58, 0.58, 1.65, 2.70]]
+  | mat("sand_trim", color=(0.82, 0.64, 0.44), roughness=0.86)
+
+gate_turrets = ([box(1.10, D + 0.36, 1.05, at=(s * 3.30, 0, H + 0.52)) for s in [-1, 1]] + [box(0.88, D + 0.22, 0.55, at=(s * 3.30, 0, H + 1.30)) for s in [-1, 1]] + [box(1.20, D + 0.44, 0.16, at=(s * 3.30, 0, H + 1.06)) for s in [-1, 1]])
+  | mat("sand_trim", color=(0.82, 0.64, 0.44), roughness=0.86)
+
+gate_turret_pyramids = [cone(0.72, 0.08, 0.82, segs=4, z0=H + 1.56) | rot(0, 0, 45) | move(s * 3.30, 0, 0) for s in [-1, 1]]
+  | mat("canyon_dark", color=(0.45, 0.20, 0.14), roughness=0.88)
+
+def obelisk(sx, sy) = [
+  cone(0.24, 0.12, 1.15, segs=4, z0=H + 0.44) | rot(0, 0, 45) | move(sx * 2.15, sy * (YF + 0.06), 0),
+  cone(0.14, 0.01, 0.30, segs=4, z0=H + 1.58) | rot(0, 0, 45) | move(sx * 2.15, sy * (YF + 0.06), 0)
+]
+gate_obelisks = (obelisk(-1, -1) + obelisk(-1, 1) + obelisk(1, -1) + obelisk(1, 1))
+  | mat("brass", color=(0.86, 0.68, 0.32), metallic=0.72, roughness=0.30)
+
+gate_buttress = ([box(0.85, D + 0.52, 1.35, at=(s * (W * 0.5 + 0.26), 0, 0.67)) for s in [-1, 1]] + [box(0.62, D + 0.34, 2.85, at=(s * (W * 0.5 + 0.16), 0, 1.42)) for s in [-1, 1]] + [box(0.45, D + 0.22, 4.20, at=(s * (W * 0.5 + 0.06), 0, 2.10)) for s in [-1, 1]])
+  | mat("canyon_stone", color=(0.62, 0.30, 0.20), roughness=0.90)
+
+gate_arch = [box(0.50, D + 0.34, 0.52, at=(1.97 * cos(a * pi / 180.0), 0, SPRING + 1.97 * sin(a * pi / 180.0)), rot=(0, 90 - a, 0)) for a in range(15, 166, 15)]
+  | mat("sand_trim", color=(0.82, 0.64, 0.44), roughness=0.86)
+
+gate_keystone = box(0.60, D + 0.46, 0.84, at=(0, 0, SPRING + AR + 0.38))
+  | mat("sand_trim", color=(0.82, 0.64, 0.44), roughness=0.86)
+
+gate_arch_glow = [arc_tube(center=(0, sy * (YF + 0.08), SPRING), rx=AR + 0.03, rz=AR + 0.03, start=0, end=180, r=0.055) for sy in [-1, 1]]
+  | mat("sun_amber", color=(1.0, 0.68, 0.24), emissive=(1.0, 0.50, 0.12), emissive_strength=3.0, roughness=0.25)
+
+gate_sun_ring = [torus(0.42, 0.055, segs=18, rings=6) | rot(90, 0, 0) | move(0, sy * (YF + 0.34), SPRING + AR + 0.42) for sy in [-1, 1]]
+  | mat("brass", color=(0.86, 0.68, 0.32), metallic=0.75, roughness=0.28)
+
+gate_sun_crystal = [sphere(0.32, segs=12, rings=6) | scale(1.0, 0.45, 1.0) | move(0, sy * (YF + 0.35), SPRING + AR + 0.42) for sy in [-1, 1]]
+  | mat("sun_amber", color=(1.0, 0.68, 0.24), emissive=(1.0, 0.50, 0.12), emissive_strength=3.2, roughness=0.22)
+
+def lamp_iron(sx, sy) = [
+  box(0.06, 0.42, 0.06, at=(sx * 2.42, sy * (YF + 0.23), 3.55)),
+  cone(0.17, 0.03, 0.15, segs=6, z0=3.35) | move(sx * 2.42, sy * (YF + 0.46), 0),
+  cone(0.03, 0.15, 0.10, segs=6, z0=2.95) | move(sx * 2.42, sy * (YF + 0.46), 0),
+  box(0.04, 0.04, 0.20, at=(sx * 2.42, sy * (YF + 0.46), 3.45))
+]
+gate_lamp_iron = (lamp_iron(-1, -1) + lamp_iron(-1, 1) + lamp_iron(1, -1) + lamp_iron(1, 1))
+  | mat("dark_bronze", color=(0.18, 0.13, 0.10), metallic=0.6, roughness=0.50)
+
+gate_lamp_glow = [cyl(0.12, 0.32, segs=6, at=(sx * 2.42, sy * (YF + 0.46), 3.20)) for (sx, sy) in [(-1, -1), (-1, 1), (1, -1), (1, 1)]]
+  | mat("gate_lamp", color=(1.0, 0.84, 0.48), emissive=(1.0, 0.66, 0.24), emissive_strength=3.4, roughness=0.3)

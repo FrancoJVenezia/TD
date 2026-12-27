@@ -1,0 +1,65 @@
+# Caravan Tent - carpa nomada del desierto con franjas crema/carmesi, anforas y farol ~3.0m - Z-up
+# GLB: assets/models/env/level_02/caravan_tent.glb
+# Frente hacia -Y (en Godot +Z, hacia la camara)
+
+# Plataforma de alfombra tejida
+tent_rug_base = box(3.2, 2.6, 0.10, z0=-0.02)
+  | mat("rug_terracotta", color=(0.66, 0.26, 0.18), roughness=0.92)
+
+tent_rug_inner = box(2.5, 1.9, 0.11, z0=-0.02)
+  | mat("rug_ochre", color=(0.86, 0.64, 0.32), roughness=0.90)
+
+# Postes de madera oscura y mastil central
+_posts = [cyl(0.08, 1.95, segs=7, z0=0.0) | move(sx * 1.38, sy * 1.08, 0) for (sx, sy) in [(-1, -1), (-1, 1), (1, -1), (1, 1)]]
+tent_posts = (_posts + [cyl(0.10, 2.95, segs=8, z0=0.0)])
+  | mat("tent_wood", color=(0.30, 0.18, 0.11), roughness=0.88)
+
+tent_finial = [
+  sphere(0.14, segs=8, rings=4, at=(0, 0, 2.98)),
+  cone(0.08, 0.01, 0.26, segs=6, z0=3.08)
+]
+  | mat("brass", color=(0.86, 0.68, 0.32), metallic=0.75, roughness=0.28)
+
+# Toldo a cuatro aguas con franjas alternas crema y carmesi
+tent_canopy_cream = [
+  cone(2.25, 0.18, 1.15, segs=4, z0=1.82) | rot(0, 0, 45) | scale(1.04, 0.86, 1.0),
+  box(3.26, 0.14, 0.28, at=(0, -1.16, 1.72)),
+  box(3.26, 0.14, 0.28, at=(0, 1.16, 1.72))
+]
+  | mat("cloth_cream", color=(0.90, 0.80, 0.64), roughness=0.88)
+  | flat()
+
+tent_canopy_crimson = [
+  cone(2.30, 0.72, 0.52, segs=4, z0=1.78) | rot(0, 0, 45) | scale(1.05, 0.87, 1.0),
+  cone(0.90, 0.16, 0.38, segs=4, z0=2.54) | rot(0, 0, 45) | scale(1.04, 0.86, 1.0),
+  box(0.14, 2.52, 0.28, at=(-1.56, 0, 1.72)),
+  box(0.14, 2.52, 0.28, at=(1.56, 0, 1.72))
+]
+  | mat("cloth_crimson", color=(0.68, 0.24, 0.16), roughness=0.88)
+  | flat()
+
+# Cortina trasera y cajas/anforas
+tent_back_drape = box(2.68, 0.10, 1.65, at=(0, 1.05, 0.86))
+  | mat("cloth_crimson", color=(0.68, 0.24, 0.16), roughness=0.90)
+
+tent_crates = [
+  box(0.62, 0.54, 0.48, at=(-0.82, 0.35, 0.28)) | rot(0, 0, 12),
+  box(0.46, 0.42, 0.38, at=(-0.78, 0.32, 0.70)) | rot(0, 0, -18)
+]
+  | mat("crate_wood", color=(0.48, 0.30, 0.18), roughness=0.88)
+
+tent_amphoras = [
+  revolve([(0.0, 0.0), (0.14, 0.0), (0.24, 0.22), (0.22, 0.44), (0.11, 0.60), (0.15, 0.68), (0.09, 0.68), (0.0, 0.64)], segs=10) | move(0.95, 0.42, 0.04),
+  revolve([(0.0, 0.0), (0.12, 0.0), (0.20, 0.18), (0.17, 0.36), (0.09, 0.48), (0.12, 0.54), (0.07, 0.54), (0.0, 0.50)], segs=10) | move(0.62, 0.66, 0.04)
+]
+  | mat("terracotta_pot", color=(0.76, 0.42, 0.26), roughness=0.78)
+
+# Farol calido colgado en el frente (-Y en Sculta = +Z en Godot)
+tent_lantern_cap = [
+  box(0.05, 0.05, 0.22, at=(0.55, -1.16, 1.56)),
+  cone(0.18, 0.04, 0.14, segs=6, z0=1.34) | move(0.55, -1.16, 0)
+]
+  | mat("dark_bronze", color=(0.18, 0.13, 0.10), metallic=0.6, roughness=0.50)
+
+tent_lantern_glow = cyl(0.12, 0.30, segs=6, at=(0.55, -1.16, 1.22))
+  | mat("tent_lamp", color=(1.0, 0.80, 0.42), emissive=(1.0, 0.62, 0.20), emissive_strength=3.2, roughness=0.30)

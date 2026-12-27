@@ -1,0 +1,35 @@
+# Desert Bastion Pad - pedestal octogonal de arenisca para BuildSlots - Z-up, plataforma central a z=0.0
+# GLB: assets/models/env/level_02/desert_bastion_pad.glb
+BA = 1.55
+BI = 1.02
+
+pad_deck = cyl(BI, 1.20, segs=8, z0=-1.20)
+  | mat("sandstone", color=(0.76, 0.56, 0.38), roughness=0.88)
+
+pad_drum = pipe(BA, BI, 0.62, segs=8, z0=-0.62)
+  | mat("sandstone", color=(0.76, 0.56, 0.38), roughness=0.88)
+
+pad_plinth = cone(1.90, 1.62, 0.58, segs=8, z0=-1.20)
+  | mat("red_stone", color=(0.58, 0.30, 0.20), roughness=0.92)
+
+pad_cornice = pipe(1.66, 1.02, 0.10, segs=8, z0=0.0)
+  | mat("ochre_trim", color=(0.66, 0.42, 0.25), roughness=0.85)
+
+pad_sand_top = cyl(1.00, 0.07, segs=8, z0=-0.02)
+  | mat("warm_sand", color=(0.86, 0.70, 0.49), roughness=0.90)
+
+pad_sand_rim = pipe(1.67, 1.32, 0.06, segs=8, z0=0.06)
+  | mat("warm_sand", color=(0.86, 0.70, 0.49), roughness=0.90)
+
+pad_buttress = [box(0.36, 0.50, 1.32) | rot(0, 0, a) | move(cos(a * pi / 180.0) * 1.52, sin(a * pi / 180.0) * 1.52, -0.56) for a in [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]]
+  | mat("red_stone", color=(0.58, 0.30, 0.20), roughness=0.92)
+
+pad_merlons = [box(0.52, 0.34, 0.13) | rot(0, 0, a) | move(cos(a * pi / 180.0) * 1.50, sin(a * pi / 180.0) * 1.50, 0.125) for a in range(0, 360, 45)]
+  | mat("sandstone", color=(0.76, 0.56, 0.38), roughness=0.88)
+
+pad_brass_ring = torus(0.80, 0.028, segs=32, rings=6)
+  | align_z0(0.045)
+  | mat("brass", color=(0.86, 0.68, 0.32), metallic=0.75, roughness=0.28)
+
+pad_sun_runes = [box(0.09, 0.09, 0.03) | rot(0, 0, a) | move(cos(a * pi / 180.0) * 0.70, sin(a * pi / 180.0) * 0.70, 0.060) for a in range(0, 360, 45)]
+  | mat("sun_glow", color=(1.0, 0.72, 0.28), emissive=(1.0, 0.58, 0.16), emissive_strength=2.2, roughness=0.3)

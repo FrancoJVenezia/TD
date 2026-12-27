@@ -1,0 +1,35 @@
+# Mesa Rock Spire - aguja/hoodoo estratificado de cañon rojo ~4.5m - Z-up
+# GLB: assets/models/env/level_02/mesa_rock_spire.glb
+
+def poly(n, r, seed=0, rot0=0) = [(cos(2 * pi * i / n + rot0) * r * (0.76 + 0.36 * rand(i, seed)), sin(2 * pi * i / n + rot0) * r * (0.76 + 0.36 * rand(i, seed + 1))) for i in range(n)]
+
+spire_layer_1 = extrude2d(poly(7, 1.55, 11, 0.2), -0.25, 1.15)
+  | mat("strata_crimson", color=(0.58, 0.24, 0.17), roughness=0.92)
+  | flat()
+
+spire_layer_2 = extrude2d(poly(7, 1.18, 23, 0.55), 1.08, 2.35) | move(0.14, -0.08, 0)
+  | mat("strata_terracotta", color=(0.72, 0.36, 0.22), roughness=0.90)
+  | flat()
+
+spire_layer_3 = extrude2d(poly(6, 0.88, 37, 0.15), 2.28, 3.38) | move(-0.08, 0.10, 0)
+  | mat("strata_crimson", color=(0.58, 0.24, 0.17), roughness=0.92)
+  | flat()
+
+spire_layer_4_cap = extrude2d(poly(7, 1.02, 51, 0.72), 3.32, 4.35) | move(-0.04, 0.06, 0)
+  | mat("strata_sand", color=(0.80, 0.56, 0.36), roughness=0.88)
+  | flat()
+
+# Bloques satelite en la base
+spire_satellites = [
+  cone(0.76, 0.56, 0.95, segs=6, z0=-0.20) | rot(0, 0, 18) | move(1.28, 0.62, 0),
+  cone(0.62, 0.44, 0.72, segs=5, z0=-0.20) | rot(0, 0, -24) | move(-1.12, -0.78, 0)
+]
+  | mat("strata_terracotta", color=(0.72, 0.36, 0.22), roughness=0.90)
+  | flat()
+
+spire_sat_caps = [
+  cone(0.55, 0.50, 0.14, segs=6, z0=0.72) | rot(0, 0, 18) | move(1.28, 0.62, 0),
+  cone(0.43, 0.38, 0.12, segs=5, z0=0.49) | rot(0, 0, -24) | move(-1.12, -0.78, 0)
+]
+  | mat("strata_sand", color=(0.80, 0.56, 0.36), roughness=0.88)
+  | flat()

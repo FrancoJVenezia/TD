@@ -1,0 +1,41 @@
+# Saguaro Cactus Hero - cactus saguaro iconico ~3.6m con 2 brazos y flores - Z-up
+# GLB: assets/models/env/level_02/saguaro_cactus_hero.glb
+
+_trunk = [
+  cone(0.30, 0.26, 3.15, segs=10, z0=0),
+  sphere(0.26, segs=10, rings=5, at=(0, 0, 3.15)),
+  arc_tube(center=(0.24, 0, 1.85), rx=0.52, rz=0.50, start=-90, end=0, r=0.19, segs=10),
+  cyl(0.19, 1.05, segs=9, z0=1.82) | move(0.76, 0, 0),
+  sphere(0.19, segs=9, rings=5, at=(0.76, 0, 2.87)),
+  arc_tube(center=(-0.22, 0, 2.25), rx=0.46, rz=0.46, start=-180, end=-90, r=0.175, segs=10),
+  cyl(0.175, 0.92, segs=9, z0=2.22) | move(-0.68, 0, 0),
+  sphere(0.175, segs=9, rings=5, at=(-0.68, 0, 3.14))
+]
+
+cactus_body = _trunk
+  | mat("saguaro_green", color=(0.22, 0.44, 0.23), roughness=0.84)
+  | flat()
+
+cactus_flowers = [
+  sphere(0.11, segs=7, rings=4) | scale(1.1, 1.1, 0.72) | move(0.04, 0.05, 3.41),
+  sphere(0.09, segs=7, rings=4) | scale(1.0, 1.0, 0.72) | move(0.76, 0.0, 3.06),
+  sphere(0.085, segs=7, rings=4) | scale(1.0, 1.0, 0.72) | move(-0.68, 0.0, 3.31)
+]
+  | mat("cactus_coral", color=(0.96, 0.48, 0.24), emissive=(0.6, 0.22, 0.08), emissive_strength=0.25, roughness=0.68)
+  | flat()
+
+cactus_flower_center = [
+  sphere(0.05, segs=6, rings=3, at=(0.04, 0.05, 3.48)),
+  sphere(0.04, segs=6, rings=3, at=(0.76, 0.0, 3.12)),
+  sphere(0.04, segs=6, rings=3, at=(-0.68, 0.0, 3.37))
+]
+  | mat("flower_gold", color=(0.98, 0.80, 0.24), roughness=0.6)
+  | flat()
+
+cactus_base_rocks = [
+  cone(0.32, 0.16, 0.24, segs=6, z0=-0.10) | rot(0, 0, 20) | move(0.36, 0.18, 0),
+  cone(0.26, 0.14, 0.20, segs=5, z0=-0.10) | rot(0, 0, -35) | move(-0.32, -0.22, 0),
+  cone(0.20, 0.10, 0.16, segs=5, z0=-0.10) | rot(0, 0, 65) | move(0.14, -0.34, 0)
+]
+  | mat("sand_rock", color=(0.72, 0.44, 0.28), roughness=0.92)
+  | flat()
