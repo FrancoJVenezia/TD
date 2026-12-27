@@ -45,6 +45,9 @@ const SFX_PATHS: Dictionary = {
 const BGM_PATHS: Dictionary = {
 	&"menu": "res://assets/audio/music/bgm_menu.ogg",
 	&"battle": "res://assets/audio/music/bgm_battle.ogg",
+	&"level_01": "res://assets/audio/music/bgm_level_01.ogg",
+	&"level_02": "res://assets/audio/music/bgm_level_02.ogg",
+	&"level_03": "res://assets/audio/music/bgm_level_03.ogg",
 }
 
 var _players: Array[AudioStreamPlayer] = []
@@ -238,7 +241,10 @@ func _sync_music_for_state(state: int) -> void:
 		GameState.State.MENU, GameState.State.LEVEL_SELECT, GameState.State.META_SHOP:
 			play_bgm(&"menu", BGM_MENU_DB)
 		GameState.State.PLAYING:
-			play_bgm(&"battle", BGM_BATTLE_DB)
+			var track_id: StringName = &"battle"
+			if GameState.current_level_data != null and _bgm.has(GameState.current_level_data.music_id):
+				track_id = GameState.current_level_data.music_id
+			play_bgm(track_id, BGM_BATTLE_DB)
 		GameState.State.PAUSED:
 			if _bgm_player.playing:
 				_fade_bgm_to(BGM_PAUSED_DB, 0.25)

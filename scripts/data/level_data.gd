@@ -10,3 +10,4 @@ class_name LevelData extends Resource
 @export var base_health: int = 20
 @export var time_between_waves: float = 12.0
 @export var available_towers: Array[TowerData] = []
+@export var music_id: StringName = &"battle"
