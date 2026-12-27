@@ -3,7 +3,7 @@ class_name LevelScenery extends Node3D
 ## Decora automáticamente un nivel con árboles, rocas y portal de entrada
 ## respetando el camino y los BuildSlots para dar vida al mapa 3D.
 
-enum Biome { MEADOW, CANYON }
+enum Biome { MEADOW, CANYON, SNOW }
 
 @export var biome: Biome = Biome.MEADOW
 @export var prop_seed: int = 42
@@ -36,18 +36,26 @@ func _build_scenery() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = prop_seed
 
-	var trunk_mat := _make_mat(
-		Color(0.32, 0.21, 0.13) if biome == Biome.MEADOW else Color(0.36, 0.23, 0.14), 0.9
-	)
-	var foliage_a := _make_mat(
-		Color(0.14, 0.34, 0.16) if biome == Biome.MEADOW else Color(0.76, 0.36, 0.14), 0.82
-	)
-	var foliage_b := _make_mat(
-		Color(0.18, 0.42, 0.19) if biome == Biome.MEADOW else Color(0.86, 0.56, 0.16), 0.8
-	)
-	var rock_mat := _make_mat(
-		Color(0.42, 0.44, 0.43) if biome == Biome.MEADOW else Color(0.62, 0.31, 0.22), 0.92
-	)
+	var trunk_mat: StandardMaterial3D
+	var foliage_a: StandardMaterial3D
+	var foliage_b: StandardMaterial3D
+	var rock_mat: StandardMaterial3D
+	match biome:
+		Biome.MEADOW:
+			trunk_mat = _make_mat(Color(0.32, 0.21, 0.13), 0.9)
+			foliage_a = _make_mat(Color(0.14, 0.34, 0.16), 0.82)
+			foliage_b = _make_mat(Color(0.18, 0.42, 0.19), 0.8)
+			rock_mat = _make_mat(Color(0.42, 0.44, 0.43), 0.92)
+		Biome.CANYON:
+			trunk_mat = _make_mat(Color(0.36, 0.23, 0.14), 0.9)
+			foliage_a = _make_mat(Color(0.76, 0.36, 0.14), 0.82)
+			foliage_b = _make_mat(Color(0.86, 0.56, 0.16), 0.8)
+			rock_mat = _make_mat(Color(0.62, 0.31, 0.22), 0.92)
+		Biome.SNOW:
+			trunk_mat = _make_mat(Color(0.30, 0.27, 0.25), 0.9)
+			foliage_a = _make_mat(Color(0.88, 0.93, 0.97), 0.82)
+			foliage_b = _make_mat(Color(0.78, 0.86, 0.94), 0.8)
+			rock_mat = _make_mat(Color(0.72, 0.75, 0.78), 0.92)
 
 	var placed: Array[Vector3] = []
 	var attempts := 0
@@ -132,7 +140,7 @@ func _spawn_tree(pos: Vector3, s: float, trunk_mat: StandardMaterial3D, leaf_mat
 	trunk.position.y = 0.45
 	root.add_child(trunk)
 
-	if biome == Biome.MEADOW:
+	if biome != Biome.CANYON:
 		# Pino estilizado de 2 copas cónicas.
 		for i in 2:
 			var cone := MeshInstance3D.new()
@@ -163,14 +171,14 @@ func _spawn_rock(pos: Vector3, s: float, rot_y: float, mat: StandardMaterial3D) 
 	var rock := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.55
-	mesh.height = 0.75 if biome == Biome.MEADOW else 1.25
+	mesh.height = 0.75 if biome != Biome.CANYON else 1.25
 	mesh.radial_segments = 6
 	mesh.rings = 2
 	rock.mesh = mesh
 	rock.material_override = mat
 	rock.position = Vector3(pos.x, 0.22 * s, pos.z)
 	rock.rotation.y = rot_y
-	rock.scale = Vector3(s, s * (0.75 if biome == Biome.MEADOW else 1.15), s * 0.85)
+	rock.scale = Vector3(s, s * (0.75 if biome != Biome.CANYON else 1.15), s * 0.85)
 	add_child(rock)
 
 
@@ -184,10 +192,12 @@ func _spawn_entry_portal(start_pos: Vector3, next_pos: Vector3) -> void:
 		portal.look_at(look_target, Vector3.UP)
 
 	var pillar_mat := _make_mat(Color(0.32, 0.31, 0.35), 0.85)
+	# Runas del portal: rojas en pradera/cañón, heladas en nieve.
+	var rune_color := Color(0.45, 0.75, 0.95) if biome == Biome.SNOW else Color(0.95, 0.32, 0.28)
 	var rune_mat := StandardMaterial3D.new()
-	rune_mat.albedo_color = Color(0.95, 0.32, 0.28)
+	rune_mat.albedo_color = rune_color
 	rune_mat.emission_enabled = true
-	rune_mat.emission = Color(0.95, 0.26, 0.22)
+	rune_mat.emission = rune_color * 0.9
 	rune_mat.emission_energy_multiplier = 1.8
 
 	for side in [-1.15, 1.15]:

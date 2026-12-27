@@ -1,0 +1,35 @@
+# Snow Bastion Pad - pedestal octogonal nevado para BuildSlots - Z-up, plataforma central a z=0.0
+# GLB: assets/models/env/level_03/snow_bastion_pad.glb
+BA = 1.55
+BI = 1.02
+
+pad_deck = cyl(BI, 1.20, segs=8, z0=-1.20)
+  | mat("frost_stone", color=(0.55, 0.60, 0.66), roughness=0.88)
+
+pad_drum = pipe(BA, BI, 0.62, segs=8, z0=-0.62)
+  | mat("frost_stone", color=(0.55, 0.60, 0.66), roughness=0.88)
+
+pad_plinth = cone(1.90, 1.62, 0.58, segs=8, z0=-1.20)
+  | mat("rock", color=(0.44, 0.48, 0.55), roughness=0.92)
+
+pad_cornice = pipe(1.66, 1.02, 0.10, segs=8, z0=0.0)
+  | mat("frost_trim", color=(0.40, 0.47, 0.56), roughness=0.85)
+
+pad_snow = cyl(1.00, 0.07, segs=8, z0=-0.02)
+  | mat("snow", color=(0.92, 0.95, 1.0), roughness=0.85)
+
+pad_snow_drip = pipe(1.68, 1.30, 0.07, segs=8, z0=0.06)
+  | mat("snow", color=(0.92, 0.95, 1.0), roughness=0.85)
+
+pad_buttress = [box(0.36, 0.50, 1.32) | rot(0, 0, a) | move(cos(a * pi / 180.0) * 1.52, sin(a * pi / 180.0) * 1.52, -0.56) for a in [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]]
+  | mat("rock", color=(0.44, 0.48, 0.55), roughness=0.92)
+
+pad_merlons = [box(0.52, 0.34, 0.13) | rot(0, 0, a) | move(cos(a * pi / 180.0) * 1.50, sin(a * pi / 180.0) * 1.50, 0.125) for a in range(0, 360, 45)]
+  | mat("frost_stone", color=(0.55, 0.60, 0.66), roughness=0.88)
+
+pad_steel_ring = torus(0.80, 0.028, segs=32, rings=6)
+  | align_z0(0.045)
+  | mat("steel", color=(0.70, 0.74, 0.80), metallic=0.7, roughness=0.3)
+
+pad_frost_ring = [box(0.09, 0.09, 0.03) | rot(0, 0, a) | move(cos(a * pi / 180.0) * 0.70, sin(a * pi / 180.0) * 0.70, 0.060) for a in range(0, 360, 45)]
+  | mat("frost_glow", color=(0.62, 0.87, 1.0), emissive=(0.40, 0.78, 1.0), emissive_strength=2.2, roughness=0.3)

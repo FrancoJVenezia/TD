@@ -1,0 +1,20 @@
+# Snow Boulder - roca angular poligonal con tapa de nieve al ras - Z-up
+# GLB: assets/models/env/level_03/snow_boulder.glb
+def poly(n, r, seed=0, rot0=0) = [(cos(2 * pi * i / n + rot0) * r * (0.72 + 0.40 * rand(i, seed)), sin(2 * pi * i / n + rot0) * r * (0.72 + 0.40 * rand(i, seed + 1))) for i in range(n)]
+
+snow_boulder_rock = [
+  cone(1.00, 0.74, 0.90, segs=6, z0=0) | rot(0, 0, 10),
+  cone(0.78, 0.52, 0.55, segs=5, z0=0.72) | rot(0, 0, 28) | move(0.10, -0.06, 0),
+  extrude2d(poly(5, 0.62, 3, 0.3), -0.10, 0.55) | rot(0, 0, 42) | move(-0.72, 0.38, 0),
+  cone(0.55, 0.40, 0.42, segs=5, z0=0.25) | rot(0, 0, -20) | move(0.62, 0.42, 0)
+]
+  | mat("rock", color=(0.44, 0.48, 0.55), roughness=0.92)
+  | flat()
+
+snow_boulder_cap = [
+  cone(0.71, 0.66, 0.09, segs=6, z0=0.86) | rot(0, 0, 10),
+  cone(0.50, 0.46, 0.09, segs=5, z0=1.23) | rot(0, 0, 28) | move(0.10, -0.06, 0),
+  cone(0.38, 0.35, 0.08, segs=5, z0=0.63) | rot(0, 0, -20) | move(0.62, 0.42, 0)
+]
+  | mat("snow", color=(0.92, 0.95, 1.0), roughness=0.85)
+  | flat()

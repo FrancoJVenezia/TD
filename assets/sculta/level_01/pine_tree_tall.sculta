@@ -1,0 +1,14 @@
+# Pine Tree Tall - pino estilizado 5.2m - Z-up
+# GLB: assets/models/env/level_01/pine_tree_tall.glb
+_trunk = [cone(0.26, 0.14, 0.8, segs=7, z0=0)] + [cone(0.16, 0.05, 0.28, at=(cos(a * pi / 180.0) * 0.22, sin(a * pi / 180.0) * 0.22, 0.14)) for a in range(0, 360, 90)]
+
+_foliage = revolve([(0, 0.45), (1.15, 0.75), (0.55, 1.00), (0.95, 1.25), (0.45, 1.55), (0.72, 1.80), (0.34, 2.10), (0.52, 2.35), (0.24, 2.65), (0.34, 2.85), (0.14, 3.15), (0.16, 3.30), (0, 3.80)], segs=8)
+
+pine_tall_trunk = _trunk | scale(1.15, 1.15, 1.50)
+  | mat("trunk", color=(0.20, 0.14, 0.10), roughness=0.9)
+
+pine_tall_foliage = _foliage | scale(1.12, 1.12, 1.37)
+  | mat("pine_dark", color=(0.08, 0.16, 0.12), roughness=0.85)
+
+pine_tall_upper = revolve([(0, 2.30), (0.62, 2.55), (0.30, 2.80), (0.42, 3.00), (0.16, 3.25), (0.10, 3.40), (0, 3.90)], segs=8) | scale(1.12, 1.12, 1.33)
+  | mat("pine_mid", color=(0.12, 0.23, 0.15), roughness=0.85)

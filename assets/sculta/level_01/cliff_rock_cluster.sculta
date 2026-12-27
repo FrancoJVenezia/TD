@@ -1,0 +1,31 @@
+# Cliff Rock Cluster - pizarra facetada angular (sin esferas) - Z-up
+# GLB: assets/models/env/level_01/cliff_rock_cluster.glb
+def poly(n, r, seed=0, rot0=0) = [(cos(2 * pi * i / n + rot0) * r * (0.70 + 0.45 * rand(i, seed)), sin(2 * pi * i / n + rot0) * r * (0.70 + 0.45 * rand(i, seed + 1))) for i in range(n)]
+
+def rock(n, r, h, seed=0) = [
+  cone(r, r * 0.80, h * 0.44, segs=n, z0=0) | rot(0, 0, 9 * rand(seed, 1)),
+  cone(r * 0.82, r * 0.62, h * 0.36, segs=n, z0=h * 0.38) | rot(0, 0, 17 * rand(seed, 2)) | move(0.06, -0.05, 0),
+  cone(r * 0.64, r * 0.50, h * 0.32, segs=n, z0=h * 0.68) | rot(0, 0, 26 * rand(seed, 3)) | move(-0.05, 0.05, 0)
+]
+
+def cap(n, r, h, seed=0) = cone(r * 0.48, r * 0.45, 0.10, segs=n, z0=h - 0.04) | rot(0, 0, 26 * rand(seed, 3)) | move(-0.05, 0.05, 0)
+
+_base = [
+  extrude2d(poly(7, 1.55, 5, 0.2), -0.30, 0.34) | move(0.10, 0.05, 0),
+  extrude2d(poly(6, 1.05, 9, 0.9), -0.30, 0.58) | rot(0, 0, 18) | move(-0.70, -0.45, 0)
+]
+
+cliff_rock_cluster = _base + rock(6, 1.05, 1.75, 3) + [union(rock(5, 0.66, 1.20, 11)) | move(1.15, 0.30, 0)] + [union(rock(5, 0.48, 0.82, 19)) | move(-1.05, -0.28, 0)]
+  | mat("cliff", color=(0.188, 0.220, 0.278), roughness=0.92)
+  | flat()
+
+cliff_rock_light = [
+  extrude2d(poly(5, 0.95, 13, 0.5), 0.50, 0.72) | rot(0, 0, 35) | move(0.60, -0.40, 0),
+  extrude2d(poly(6, 0.70, 21, 0.1), 0.95, 1.15) | rot(0, 0, 12) | move(-0.55, 0.35, 0)
+]
+  | mat("cliff_light", color=(0.259, 0.290, 0.349), roughness=0.90)
+  | flat()
+
+cliff_moss_caps = [cap(6, 1.05, 1.75, 3), cap(5, 0.66, 1.20, 11) | move(1.15, 0.30, 0), cap(5, 0.48, 0.82, 19) | move(-1.05, -0.28, 0)]
+  | mat("moss", color=(0.180, 0.310, 0.196), roughness=0.95)
+  | flat()

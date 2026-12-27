@@ -25,7 +25,7 @@ roughness = 0.9
 albedo_color = Color(0.38, 0.85, 1, 1)
 emission_enabled = true
 emission = Color(0.28, 0.78, 1, 1)
-emission_energy_multiplier = 2.2
+emission_energy_multiplier = 1.2
 roughness = 0.15
 
 [sub_resource type="BoxMesh" id="Mesh_Plinth"]
@@ -127,5 +127,5 @@ material_override = SubResource("Mat_Gold")
 [node name="CrystalLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -0.2)
 light_color = Color(0.45, 0.85, 1, 1)
-light_energy = 1.6
+light_energy = 0.9
 omni_range = 6.5

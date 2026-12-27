@@ -46,34 +46,26 @@ theme_type_variation = &"CardPanel"
 
 [node name="VBox" type="VBoxContainer" parent="Margin/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 
 [node name="Header" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
+[node name="HeaderBackButton" type="Button" parent="Margin/Center/Panel/VBox/Header"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 24
+tooltip_text = "Volver"
+text = "‹"
+
 [node name="Title" type="Label" parent="Margin/Center/Panel/VBox/Header"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "ÁRBOL DE HABILIDADES"
-
-[node name="Tabs" type="HBoxContainer" parent="Margin/Center/Panel/VBox/Header"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 4
-
-[node name="SkillsTab" type="Button" parent="Margin/Center/Panel/VBox/Header/Tabs"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-theme_type_variation = &"PrimaryFlatButton"
-text = "Habilidades"
-
-[node name="TowersTab" type="Button" parent="Margin/Center/Panel/VBox/Header/Tabs"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-theme_type_variation = &"GhostButton"
-text = "Torres"
 
 [node name="Spacer" type="Control" parent="Margin/Center/Panel/VBox/Header"]
 layout_mode = 2
@@ -110,32 +102,65 @@ theme_override_font_sizes/font_size = 18
 text = "0"
 vertical_alignment = 1
 
+[node name="Tabs" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SkillsTab" type="Button" parent="Margin/Center/Panel/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+theme_type_variation = &"PrimaryFlatButton"
+theme_override_font_sizes/font_size = 18
+text = "Habilidades"
+
+[node name="TowersTab" type="Button" parent="Margin/Center/Panel/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 18
+text = "Torres"
+
 [node name="Content" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="SkillsPage" type="Control" parent="Margin/Center/Panel/VBox/Content"]
+[node name="MainColumn" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="SkillsPage" type="Control" parent="Margin/Center/Panel/VBox/Content/MainColumn"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="TreeArea" type="Control" parent="Margin/Center/Panel/VBox/Content/SkillsPage"]
+[node name="TreeArea" type="Control" parent="Margin/Center/Panel/VBox/Content/MainColumn/SkillsPage"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TowersPage" type="ScrollContainer" parent="Margin/Center/Panel/VBox/Content"]
+[node name="TowersPage" type="ScrollContainer" parent="Margin/Center/Panel/VBox/Content/MainColumn"]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="TowersList" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/TowersPage"]
+[node name="TowersList" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/MainColumn/TowersPage"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
@@ -144,10 +169,28 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 theme_type_variation = &"CardPanel"
+clip_contents = true
 
-[node name="InspectorBox" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/Inspector"]
+[node name="InspectorLayout" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/Inspector"]
 layout_mode = 2
-theme_override_constants/separation = 10
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="InspectorScroll" type="ScrollContainer" parent="Margin/Center/Panel/VBox/Content/Inspector/InspectorLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="InspectorBox" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/Inspector/InspectorLayout/InspectorScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="InspectorFooter" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/Inspector/InspectorLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="Footer" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
 layout_mode = 2

@@ -1,162 +1,155 @@
-[gd_scene format=3 uid="uid://d4loi6g52pa58"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://cw0udg76a0wmr" path="res://scripts/level.gd" id="1_qdh5e"]
-[ext_resource type="Script" uid="uid://uvegd81h83w7" path="res://scripts/core/health.gd" id="2_50wog"]
-[ext_resource type="PackedScene" path="res://scenes/levels/build_slot.tscn" id="4_build_slot"]
-[ext_resource type="Script" path="res://scripts/build_controller.gd" id="5_build_controller"]
-[ext_resource type="PackedScene" path="res://scenes/ui/build_menu.tscn" id="6_build_menu"]
-[ext_resource type="PackedScene" path="res://scenes/ui/tower_panel.tscn" id="7_tower_panel"]
-[ext_resource type="Script" path="res://scripts/wave_manager.gd" id="8_wave_manager"]
-[ext_resource type="PackedScene" path="res://scenes/levels/citadel_base.tscn" id="9_citadel"]
-[ext_resource type="Script" path="res://scripts/core/level_scenery.gd" id="10_scenery"]
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/core/health.gd" id="2_health"]
+[ext_resource type="PackedScene" path="res://scenes/levels/build_slot.tscn" id="3_build_slot"]
+[ext_resource type="Script" path="res://scripts/build_controller.gd" id="4_build_controller"]
+[ext_resource type="PackedScene" path="res://scenes/ui/build_menu.tscn" id="5_build_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tower_panel.tscn" id="6_tower_panel"]
+[ext_resource type="Script" path="res://scripts/wave_manager.gd" id="7_wave_manager"]
+[ext_resource type="PackedScene" path="res://scenes/levels/citadel_base.tscn" id="8_citadel"]
+[ext_resource type="Script" path="res://scripts/levels/level_01_diorama.gd" id="9_diorama"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_445s5"]
-albedo_color = Color(0.22, 0.36, 0.16, 1)
-roughness = 0.92
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="10_camera"]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_50wog"]
-material = SubResource("StandardMaterial3D_445s5")
-size = Vector2(46, 46)
-
-[sub_resource type="Curve3D" id="Curve3D_1ey3t"]
+[sub_resource type="Curve3D" id="Curve3D_level01"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -0.129, 0, -11.929, 0, 0, 0, 0, 0, 0, 0.003, 0, -6.835, 0, 0, 0, 0, 0, 0, 1.402, 0, -5.343, 0, 0, 0, 0, 0, 0, 3.61, 0, -3.823, 0, 0, 0, 0, 0, 0, 4.249, 0, -1.901, 0, 0, 0, 0, 0, 0, 2.378, 0, -0.511, 0, 0, 0, 0, 0, 0, -1.803, 0, -0.176, 0, 0, 0, 0, 0, 0, -4.523, 0, -1.428, 0, 0, 0, 0, 0, 0, -6.549, 0, 0.028, 0, 0, 0, 0, 0, 0, -8.98, 0, 3.27, 0, 0, 0, 0, 0, 0, -8.589, 0, 4.306, 0, 0, 0, 0, 0, 0, -6.619, 0, 5.519, 0, 0, 0, 0, 0, 0, -4.139, 0, 4.755, 0, 0, 0, 0, 0, 0, 0.618, 0, 3.444, 0, 0, 0, 0, 0, 0, 0.199, 0, 4.989, 0, 0, 0, 0, 0, 0, -0.135, 0, 8.281, 0, 0, 0, 0, 0, 0, -0.25, 0, 10.729),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(-0.266667, 0, -0.216667, 0.266667, 0, 0.216667, 0, 0, -12.5, -0.6, 0, -0.516667, 0.6, 0, 0.516667, 1.6, 0, -11.2, -0.466667, 0, -0.666667, 0.466667, 0, 0.666667, 3.6, 0, -9.4, 0.0666667, 0, -0.583333, -0.0666667, 0, 0.583333, 4.4, 0, -7.2, 0.633333, 0, -0.333333, -0.633333, 0, 0.333333, 3.2, 0, -5.9, 0.533333, 0, -0.45, -0.533333, 0, 0.45, 0.6, 0, -5.2, 0.1, 0, -0.616667, -0.1, 0, 0.616667, 0, 0, -3.2, -0, 0, -0.6, 0, 0, 0.6, 0, 0, -1.5, 0.0833333, 0, -0.616667, -0.0833333, 0, 0.616667, 0, 0, 0.4, 0.433333, 0, -0.533333, -0.433333, 0, 0.533333, -0.5, 0, 2.2, 0.683333, 0, -0.5, -0.683333, 0, 0.5, -2.6, 0, 3.6, 0.283333, 0, -0.616667, -0.283333, 0, 0.616667, -4.6, 0, 5.2, -0.383333, 0, -0.6, 0.383333, 0, 0.6, -4.3, 0, 7.3, -0.783333, 0, -0.416667, 0.783333, 0, 0.416667, -2.3, 0, 8.8, -0.4, 0, -0.333333, 0.4, 0, 0.333333, 0.4, 0, 9.8, 0.05, 0, -0.166667, -0.05, 0, 0.166667, 0.1, 0, 10.8),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 17
+point_count = 16
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_path"]
-albedo_color = Color(0.62, 0.52, 0.36, 1)
-roughness = 0.94
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sunset"]
+sky_top_color = Color(0.059, 0.102, 0.212, 1)
+sky_horizon_color = Color(0.639, 0.4, 0.298, 1)
+sky_curve = 0.16
+ground_bottom_color = Color(0.04, 0.045, 0.07, 1)
+ground_horizon_color = Color(0.24, 0.2, 0.22, 1)
+sun_angle_max = 16.0
+sun_curve = 0.15
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
-sky_top_color = Color(0.24, 0.45, 0.78, 1)
-sky_horizon_color = Color(0.76, 0.78, 0.76, 1)
-ground_bottom_color = Color(0.14, 0.19, 0.12, 1)
-ground_horizon_color = Color(0.58, 0.58, 0.48, 1)
+[sub_resource type="Sky" id="Sky_sunset"]
+sky_material = SubResource("ProceduralSkyMaterial_sunset")
 
-[sub_resource type="Sky" id="Sky_main"]
-sky_material = SubResource("ProceduralSkyMaterial_sky")
-
-[sub_resource type="Environment" id="Environment_main"]
+[sub_resource type="Environment" id="Environment_sunset"]
 background_mode = 2
-sky = SubResource("Sky_main")
+sky = SubResource("Sky_sunset")
 ambient_light_source = 3
-ambient_light_energy = 0.55
+ambient_light_color = Color(0.3, 0.36, 0.46, 1)
+ambient_light_sky_contribution = 0.72
+ambient_light_energy = 0.95
 reflected_light_source = 2
 tonemap_mode = 3
 tonemap_exposure = 1.05
 ssao_enabled = true
-ssao_radius = 1.1
-ssao_intensity = 1.3
+ssao_radius = 1.15
+ssao_intensity = 1.5
 glow_enabled = true
-glow_intensity = 0.35
-glow_bloom = 0.12
+glow_intensity = 0.13
+glow_bloom = 0.02
+glow_hdr_threshold = 1.6
 fog_enabled = true
-fog_light_color = Color(0.74, 0.79, 0.82, 1)
-fog_density = 0.004
+fog_light_color = Color(0.3, 0.27, 0.34, 1)
+fog_light_energy = 0.9
+fog_sun_scatter = 0.25
+fog_density = 0.0048
+fog_sky_affect = 0.35
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0035
+volumetric_fog_albedo = Color(0.68, 0.62, 0.66, 1)
+volumetric_fog_emission = Color(0.05, 0.05, 0.08, 1)
+volumetric_fog_emission_energy = 0.12
+volumetric_fog_anisotropy = 0.25
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.08
 
-[node name="Level_01" type="Node3D" unique_id=683390276]
-script = ExtResource("1_qdh5e")
-metadata/_custom_type_script = "uid://cw0udg76a0wmr"
+[node name="Level_01" type="Node3D"]
+script = ExtResource("1_level")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=379091844]
-transform = Transform3D(0.7660444, -0.4545195, 0.4545195, 0, 0.7071068, 0.7071068, -0.6427876, -0.5416752, 0.5416752, 0, 12, 0)
-light_color = Color(1, 0.94, 0.82, 1)
-light_energy = 1.35
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.507985, 0.362427, -0.781408, 0, 0.907173, 0.420758, 0.861366, -0.213739, 0.46083, 0, 12, 0)
+light_color = Color(1, 0.78, 0.54, 1)
+light_energy = 2.0
 shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
 directional_shadow_blend_splits = true
 
+[node name="CoolRim" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.307003, 0.366683, -0.878233, 0, 0.922796, 0.385289, 0.951709, -0.118285, 0.283301, -14, 9, 4)
+light_color = Color(0.48, 0.7, 1, 1)
+light_energy = 0.72
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_main")
+environment = SubResource("Environment_sunset")
 
-[node name="Ground" type="MeshInstance3D" parent="." unique_id=51724355]
-mesh = SubResource("PlaneMesh_50wog")
+[node name="EnemyPath" type="Path3D" parent="."]
+curve = SubResource("Curve3D_level01")
 
-[node name="EnemyPath" type="Path3D" parent="." unique_id=160853750]
-curve = SubResource("Curve3D_1ey3t")
+[node name="BuildSlots" type="Node3D" parent="."]
 
-[node name="CSGPolygon3D" type="CSGPolygon3D" parent="EnemyPath" unique_id=48904318]
-polygon = PackedVector2Array(-0.92, 0.01, 0.92, 0.01, 0.82, 0.07, -0.82, 0.07)
-mode = 2
-path_node = NodePath("..")
-path_interval_type = 0
-path_interval = 0.75
-path_simplify_angle = 0.0
-path_rotation = 2
-path_rotation_accurate = false
-path_local = false
-path_continuous_u = true
-path_u_distance = 1.0
-path_joined = false
-material = SubResource("StandardMaterial3D_path")
+[node name="BuildSlot1" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.42, -11.4)
 
-[node name="BuildSlots" type="Node3D" parent="." unique_id=1887118405]
+[node name="BuildSlot2" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.42, -10)
 
-[node name="BuildSlot1" parent="BuildSlots" unique_id=1843373488 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7543416, 0, -10.111646)
+[node name="BuildSlot3" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.42, -8.8)
 
-[node name="BuildSlot2" parent="BuildSlots" unique_id=608380669 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -7)
+[node name="BuildSlot4" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.42, -6.6)
 
-[node name="BuildSlot3" parent="BuildSlots" unique_id=559473116 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.633541, 0, -7.153263)
+[node name="BuildSlot5" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.42, -7.2)
 
-[node name="BuildSlot4" parent="BuildSlots" unique_id=254802345 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5431776, 0, -2.7156935)
+[node name="BuildSlot6" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0.42, 4.1)
 
-[node name="BuildSlot5" parent="BuildSlots" unique_id=413689673 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -1.6084776)
+[node name="BuildSlot7" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.42, 2.8)
 
-[node name="BuildSlot6" parent="BuildSlots" unique_id=467366087 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6656933, 0, 2.3235908)
+[node name="BuildSlot8" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.42, 8)
 
-[node name="BuildSlot7" parent="BuildSlots" unique_id=1189898145 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.003197, 0, 3)
+[node name="BuildSlot9" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0.42, 7.9)
 
-[node name="BuildSlot8" parent="BuildSlots" unique_id=1890383063 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 7.0146904)
+[node name="BuildSlot10" parent="BuildSlots" instance=ExtResource("3_build_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0.42, 11.2)
 
-[node name="BuildSlot9" parent="BuildSlots" unique_id=885532009 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 8)
+[node name="Base" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, 11.9)
 
-[node name="BuildSlot10" parent="BuildSlots" unique_id=3437763 instance=ExtResource("4_build_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4496226, 0, 9.469931)
+[node name="CitadelModel" parent="Base" instance=ExtResource("8_citadel")]
 
-[node name="Base" type="Node3D" parent="." unique_id=1659158335]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, 11.45)
-
-[node name="CitadelModel" parent="Base" instance=ExtResource("9_citadel")]
-
-[node name="Health" type="Node" parent="Base" unique_id=765161206]
-script = ExtResource("2_50wog")
-metadata/_custom_type_script = "uid://uvegd81h83w7"
+[node name="Health" type="Node" parent="Base"]
+script = ExtResource("2_health")
 
 [node name="Scenery" type="Node3D" parent="."]
-script = ExtResource("10_scenery")
-biome = 0
-prop_seed = 101
+script = ExtResource("9_diorama")
 
 [node name="BuildController" type="Node" parent="."]
-script = ExtResource("5_build_controller")
+script = ExtResource("4_build_controller")
 
 [node name="WaveManager" type="Node" parent="."]
-script = ExtResource("8_wave_manager")
+script = ExtResource("7_wave_manager")
 
 [node name="TestUI" type="CanvasLayer" parent="."]
 layer = 6
 
-[node name="BuildMenu" parent="TestUI" instance=ExtResource("6_build_menu")]
+[node name="BuildMenu" parent="TestUI" instance=ExtResource("5_build_menu")]
 
-[node name="TowerPanel" parent="TestUI" instance=ExtResource("7_tower_panel")]
+[node name="TowerPanel" parent="TestUI" instance=ExtResource("6_tower_panel")]
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=486455848]
-transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, 20, 15)
-projection = 1
+[node name="Camera3D" type="Camera3D" parent="."]
+script = ExtResource("10_camera")
+transform = Transform3D(1, 0, 0, 0, 0.7254, 0.6884, 0, -0.6884, 0.7254, 0, 31, 35)
+fov = 45.0
 current = true
-size = 23.0
 
-[node name="Projectiles Root" type="Node3D" parent="." unique_id=2095388487]
+[node name="Projectiles Root" type="Node3D" parent="."]
 
 [connection signal="slot_selected" from="BuildController" to="BuildController" method="_on_slot_selected"]
 [connection signal="tower_chosen" from="TestUI/BuildMenu" to="BuildController" method="_on_tower_chosen"]

@@ -1,0 +1,24 @@
+# Snow Pine Tall - pino nevado estilizado 5.2m - Z-up
+# GLB: assets/models/env/level_03/snow_pine_tall.glb
+_trunk = [cone(0.26, 0.14, 0.8, segs=7, z0=0)] + [cone(0.16, 0.05, 0.28, at=(cos(a * pi / 180.0) * 0.22, sin(a * pi / 180.0) * 0.22, 0.14)) for a in range(0, 360, 90)]
+
+_foliage = revolve([(0, 0.45), (1.15, 0.75), (0.55, 1.00), (0.95, 1.25), (0.45, 1.55), (0.72, 1.80), (0.34, 2.10), (0.52, 2.35), (0.24, 2.65), (0.34, 2.85), (0.14, 3.15), (0.16, 3.30), (0, 3.80)], segs=8)
+
+_tiers = [(1.15, 0.75), (0.95, 1.25), (0.72, 1.80), (0.52, 2.35), (0.34, 2.85), (0.16, 3.30)]
+
+snow_tall_trunk = _trunk | scale(1.15, 1.15, 1.50)
+  | mat("bark", color=(0.22, 0.18, 0.16), roughness=0.9)
+
+snow_tall_foliage = _foliage | scale(1.12, 1.12, 1.37)
+  | mat("pine_dark", color=(0.09, 0.17, 0.14), roughness=0.85)
+
+snow_tall_snow = [cone(r * 1.12 * 0.94, r * 1.12 * 0.10, 0.16, segs=8, at=(0, 0, z * 1.37 + 0.08)) for (r, z) in _tiers]
+  | mat("snow", color=(0.92, 0.95, 1.0), roughness=0.85)
+  | flat()
+
+snow_tall_upper = revolve([(0, 2.30), (0.62, 2.55), (0.30, 2.80), (0.42, 3.00), (0.16, 3.25), (0.10, 3.40), (0, 3.90)], segs=8) | scale(1.12, 1.12, 1.33)
+  | mat("pine_mid", color=(0.13, 0.24, 0.17), roughness=0.85)
+
+snow_tall_tip_snow = cone(0.16, 0.02, 0.24, segs=6, at=(0, 0, 5.08))
+  | mat("snow", color=(0.92, 0.95, 1.0), roughness=0.85)
+  | flat()

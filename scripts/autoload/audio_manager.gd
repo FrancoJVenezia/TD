@@ -4,11 +4,23 @@ extends Node
 ## Reproduce SFX generados con IA local (OGG Vorbis) y música ambiental/combate con crossfade.
 ## Se suscribe a EventBus para desacoplar completamente el audio del combate y la UI.
 
-const POOL_SIZE: int = 12
+const POOL_SIZE: int = 32
 const BASE_SFX_DB: float = -7.0
 const BGM_MENU_DB: float = -15.0
 const BGM_BATTLE_DB: float = -16.0
 const BGM_PAUSED_DB: float = -23.0
+
+## Tomas extra de cada audio: "sfx_x.ogg" + "sfx_x_b.ogg" + "sfx_x_c.ogg" (las que existan).
+const VARIANT_SUFFIXES: Array[String] = ["", "_b", "_c"]
+
+## Compensación de volumen: las tomas conservan su dinámica y promedian más bajo.
+const SFX_TRIM_DB: Dictionary = {
+	&"arrow": 6.0, &"cannon": 4.5, &"frost": 6.0, &"alchemist": 3.4,
+	&"tesla": 2.1, &"ballista": 6.0, &"mine": 6.0, &"vortex": 2.9,
+	&"build": 6.0, &"upgrade": 5.1, &"coin": 4.2, &"death": 6.0,
+	&"base_hit": 6.0, &"wave": 3.2, &"victory": 5.9, &"defeat": 5.3,
+	&"ui_click": 4.2,
+}
 
 const SFX_PATHS: Dictionary = {
 	&"arrow": "res://assets/audio/sfx/sfx_arrow.ogg",
@@ -58,6 +70,12 @@ func _ready() -> void:
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.volume_db = -40.0
 	add_child(_bgm_player)
+	_bgm_player.finished.connect(_on_bgm_finished)
+
+	# Evita que muchos disparos juntos saturen la salida.
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = -0.5
+	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Master"), limiter)
 
 	_load_streams()
 
@@ -80,20 +98,35 @@ func _ready() -> void:
 
 func _load_streams() -> void:
 	for id: StringName in SFX_PATHS:
-		var path: String = SFX_PATHS[id]
-		if ResourceLoader.exists(path):
-			var stream := load(path) as AudioStream
-			if stream != null:
-				_sfx[id] = stream
+		var takes := _load_variants(SFX_PATHS[id])
+		if takes.is_empty():
+			continue
+		var randomizer := AudioStreamRandomizer.new()
+		randomizer.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+		for take: AudioStream in takes:
+			randomizer.add_stream(-1, take)
+		_sfx[id] = randomizer
 
 	for id: StringName in BGM_PATHS:
-		var path: String = BGM_PATHS[id]
+		var tracks := _load_variants(BGM_PATHS[id])
+		if tracks.is_empty():
+			continue
+		for track: AudioStream in tracks:
+			if track is AudioStreamOggVorbis:
+				# Con varias versiones no se loopea: al terminar una sigue la otra.
+				(track as AudioStreamOggVorbis).loop = tracks.size() == 1
+		_bgm[id] = tracks
+
+
+func _load_variants(base_path: String) -> Array[AudioStream]:
+	var result: Array[AudioStream] = []
+	for suffix: String in VARIANT_SUFFIXES:
+		var path := base_path.get_basename() + suffix + "." + base_path.get_extension()
 		if ResourceLoader.exists(path):
 			var stream := load(path) as AudioStream
-			if stream is AudioStreamOggVorbis:
-				(stream as AudioStreamOggVorbis).loop = true
 			if stream != null:
-				_bgm[id] = stream
+				result.append(stream)
+	return result
 
 
 func play_sfx(
@@ -114,7 +147,7 @@ func play_sfx(
 	var player := _players[_next_player]
 	_next_player = (_next_player + 1) % POOL_SIZE
 	player.stream = _sfx[id]
-	player.volume_db = BASE_SFX_DB + db_offset
+	player.volume_db = BASE_SFX_DB + db_offset + float(SFX_TRIM_DB.get(id, 0.0))
 	player.pitch_scale = randf_range(pitch_min, pitch_max)
 	player.play()
 
@@ -127,7 +160,8 @@ func play_bgm(track_id: StringName, target_db: float) -> void:
 		return
 
 	_current_bgm = track_id
-	var stream: AudioStream = _bgm[track_id]
+	var tracks: Array[AudioStream] = _bgm[track_id]
+	var stream: AudioStream = tracks.pick_random()
 	if _bgm_tween != null and _bgm_tween.is_running():
 		_bgm_tween.kill()
 
@@ -144,6 +178,14 @@ func play_bgm(track_id: StringName, target_db: float) -> void:
 		_bgm_player.volume_db = -36.0
 		_bgm_player.play()
 		_fade_bgm_to(target_db, 0.65)
+
+
+func _on_bgm_finished() -> void:
+	if not _bgm.has(_current_bgm):
+		return
+	var tracks: Array[AudioStream] = _bgm[_current_bgm]
+	_bgm_player.stream = tracks[(tracks.find(_bgm_player.stream) + 1) % tracks.size()]
+	_bgm_player.play()
 
 
 func _fade_bgm_to(target_db: float, duration: float) -> void:

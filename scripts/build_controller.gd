@@ -49,14 +49,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton:
 		return
 	var mouse_event := event as InputEventMouseButton
-	if not mouse_event.pressed:
-		return
 
 	if mouse_event.button_index == MOUSE_BUTTON_RIGHT:
-		clear_selection()
+		if mouse_event.pressed:
+			clear_selection()
 		return
 
 	if mouse_event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	# Selecciona al soltar: si fue un arrastre de camara (o sigue siendolo
+	# segun el orden de llamadas) no se seleccionan slots.
+	if mouse_event.pressed:
+		return
+	var rig := get_viewport().get_camera_3d() as LevelCamera
+	if rig != null and rig.is_panning():
 		return
 	if _hovered == null:
 		clear_selection()
@@ -233,13 +239,29 @@ func _maybe_lift_camera(slot: BuildSlot) -> void:
 	if screen_y <= viewport_size.y * OCCLUSION_RATIO:
 		_restore_camera()
 		return
-	_tween_camera_z(clampf(_camera_base_z + CAMERA_LIFT, _camera_base_z, CAMERA_MAX_Z))
+	# Tope relativo a la cámara del nivel: los niveles con cámara más atrás que
+	# CAMERA_MAX_Z igual pueden subir, y los antiguos conservan su techo.
+	var max_z := maxf(CAMERA_MAX_Z, _camera_base_z + CAMERA_LIFT)
+	var target_z := clampf(_camera_base_z + CAMERA_LIFT, _camera_base_z, max_z)
+	_apply_camera_lift(target_z - _camera_base_z)
 
 
 func _restore_camera() -> void:
 	if _camera == null:
 		return
-	_tween_camera_z(_camera_base_z)
+	_apply_camera_lift(0.0)
+
+
+## Con LevelCamera el desplazamiento se suma al zoom/paneo; si no, se mueve
+## directamente la posicion Z como antes.
+func _apply_camera_lift(lift: float) -> void:
+	if _camera == null:
+		return
+	var rig := _camera as LevelCamera
+	if rig != null:
+		rig.set_lift(lift)
+		return
+	_tween_camera_z(_camera_base_z + lift)
 
 
 ## La cámara del nivel puede entrar al árbol después que este nodo.

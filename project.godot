@@ -23,6 +23,7 @@ MetaProgress="*uid://djt7vj4ywvohh"
 GameState="*uid://covteyfhkbruj"
 TimeControl="*res://scripts/autoload/time_control.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
+AudioEventManager="*res://addons/audio_event_system/scripts/AudioEventManager.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
@@ -34,7 +35,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg", "res://addons/audio_event_system/plugin.cfg")
 
 [gui]
 
@@ -45,23 +46,6 @@ theme/custom="res://scenes/ui/theme/td_theme.tres"
 toggle_pause={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 32,
-"key_label": 0,
-"unicode": 32,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventKey,
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,

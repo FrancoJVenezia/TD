@@ -6,6 +6,16 @@
       "env": {
         "GODOT_PATH": "F:\\Steam\\steamapps\\common\\Godot Engine\\godot.windows.opt.tools.64.exe"
       }
+    },
+    "sculta": {
+      "command": "F:\\Game-dev\\tools\\sculta\\target\\release\\sculta-mcp.exe",
+      "args": ["--root", "f:\\Game-dev\\td"]
+    },
+    "audio-studio": {
+      "command": "F:\\Game-dev\\tools\\audio-studio-mcp\\.venv\\Scripts\\audio-studio-mcp.exe",
+      "env": {
+        "HF_HOME": "F:\\Game-dev\\tools\\.cache\\huggingface"
+      }
     }
   }
 }

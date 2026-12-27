@@ -53,6 +53,7 @@ Si agregaste un `class_name` nuevo, corré antes: `& "F:\Steam\steamapps\common\
 | Feedback de golpes, shake, hit-stop | game-feel |
 | IA de enemigos | game-ai |
 | Diseño de tower defense (oleadas, economía) | tower-defense |
+| Modelos 3D generados (`assets/sculta/`) | sculta |
 
 ## MCP y licencias
 - `godot` (Coding-Solo/godot-mcp): configurado en `.codex/config.toml` y `.mcp.json`.
