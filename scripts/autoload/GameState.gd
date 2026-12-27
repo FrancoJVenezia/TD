@@ -34,6 +34,17 @@ func _ready() -> void:
 ## Si el mouse se mueve o se hace clic, soltá el foco de teclado/gamepad:
 ## así ningún botón queda con el borde de foco mientras se navega con mouse.
 func _input(event: InputEvent) -> void:
+	# En partida Espacio es el modificador de paneo: suelta el foco de
+	# cualquier boton para que no se vuelva a activar con Espacio.
+	var key := event as InputEventKey
+	if (
+		current == State.PLAYING
+		and key != null
+		and key.pressed
+		and (key.keycode == KEY_SPACE or key.physical_keycode == KEY_SPACE)
+	):
+		get_viewport().gui_release_focus()
+		return
 	var mouse_active := false
 	if event is InputEventMouseMotion:
 		mouse_active = (event as InputEventMouseMotion).relative.length_squared() > 4.0

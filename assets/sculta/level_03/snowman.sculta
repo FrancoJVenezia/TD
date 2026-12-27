@@ -1,0 +1,51 @@
+# Snowman - muneco de nieve con galera, bufanda roja y nariz de zanahoria ~1.8m - Z-up
+# GLB: assets/models/env/level_03/snowman.glb
+
+snowman_body = [
+  sphere(0.42, segs=14, rings=8, at=(0, 0, 0.38)),
+  sphere(0.31, segs=14, rings=8, at=(0, 0, 0.88)),
+  sphere(0.22, segs=14, rings=8, at=(0, 0, 1.30))
+]
+  | mat("snowman_snow", color=(0.84, 0.90, 0.97), roughness=0.82)
+
+# Galera negra con cinta roja
+snowman_hat = [
+  cyl(0.27, 0.05, segs=14, z0=1.46),
+  cyl(0.175, 0.30, segs=14, z0=1.48)
+]
+  | mat("hat_felt", color=(0.07, 0.08, 0.12), roughness=0.75)
+
+snowman_hat_band = cyl(0.183, 0.07, segs=14, z0=1.51)
+  | mat("scarf_red", color=(0.78, 0.11, 0.14), roughness=0.8)
+
+# Ojos, botones y carbon
+snowman_coal = [
+  sphere(0.038, segs=8, rings=4, at=(-0.075, -0.195, 1.35)),
+  sphere(0.038, segs=8, rings=4, at=(0.075, -0.195, 1.35)),
+  sphere(0.048, segs=8, rings=4, at=(0, -0.275, 0.74)),
+  sphere(0.048, segs=8, rings=4, at=(0, -0.31, 0.88)),
+  sphere(0.048, segs=8, rings=4, at=(0, -0.285, 1.02))
+]
+  | mat("coal", color=(0.05, 0.05, 0.07), roughness=0.6)
+
+# Nariz de zanahoria apuntando hacia -Y
+snowman_nose = cone(0.05, 0.008, 0.26, segs=7, z0=0)
+  | rot(90, 0, 0)
+  | move(0, -0.18, 1.28)
+  | mat("carrot", color=(0.90, 0.42, 0.10), roughness=0.7)
+
+# Bufanda
+snowman_scarf = [
+  torus(0.235, 0.058, segs=14, rings=6) | move(0, 0, 1.11),
+  box(0.13, 0.06, 0.42) | rot(-12, 0, 8) | move(0.12, -0.26, 0.94)
+]
+  | mat("scarf_red", color=(0.78, 0.11, 0.14), roughness=0.8)
+
+# Brazos de rama
+snowman_arms = [
+  tube([(0.26, 0, 0.98), (0.64, 0.02, 1.14)], r=0.028),
+  tube([(0.46, 0.015, 1.07), (0.56, 0.02, 0.97)], r=0.018),
+  tube([(-0.26, 0, 0.98), (-0.64, -0.02, 1.14)], r=0.028),
+  tube([(-0.46, -0.015, 1.07), (-0.56, -0.02, 0.97)], r=0.018)
+]
+  | mat("twig", color=(0.24, 0.16, 0.10), roughness=0.9)

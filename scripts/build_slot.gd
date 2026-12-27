@@ -16,7 +16,6 @@ var _pulse_time: float = 0.0
 var _ghost_root: Node3D
 var _ghost_range: Node3D
 
-@onready var _visual: MeshInstance3D = $Visual
 @onready var _ring: MeshInstance3D = $Ring
 
 

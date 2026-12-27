@@ -1,0 +1,61 @@
+# Gift Pile - pila de regalos navidenos con cintas ~1.5m - Z-up
+# GLB: assets/models/env/level_03/gift_pile.glb
+
+base_snow = [sphere(0.85, segs=10, rings=4) | scale(1.15, 0.9, 0.18) | move(0, 0, 0.05)]
+  | mat("snow", color=(0.82, 0.88, 0.95), roughness=0.86)
+
+# Regalo grande rojo con cinta dorada
+g_red_box = box(0.62, 0.62, 0.50, z0=0) | rot(0, 0, 12) | move(-0.32, 0.04, 0.06)
+  | mat("gift_red", color=(0.78, 0.10, 0.14), roughness=0.55)
+
+g_red_ribbon = [
+  box(0.65, 0.10, 0.53, z0=-0.015),
+  box(0.10, 0.65, 0.53, z0=-0.015),
+  box(0.20, 0.20, 0.10, z0=0.50) | rot(0, 0, 45) | move(0, 0, 0.04)
+]
+  | rot(0, 0, 12) | move(-0.32, 0.04, 0.06)
+  | mat("ribbon_gold", color=(0.96, 0.76, 0.28), metallic=0.35, roughness=0.35)
+
+# Regalo mediano verde azulado con cinta clara
+g_teal_box = box(0.52, 0.52, 0.42, z0=0) | rot(0, 0, -9) | move(0.42, 0.05, 0.06)
+  | mat("gift_teal", color=(0.08, 0.48, 0.52), roughness=0.5)
+
+g_teal_ribbon = [
+  box(0.55, 0.09, 0.45, z0=-0.015),
+  box(0.09, 0.55, 0.45, z0=-0.015)
+]
+  | rot(0, 0, -9) | move(0.42, 0.05, 0.06)
+  | mat("ribbon_cream", color=(0.95, 0.88, 0.70), roughness=0.45)
+
+# Regalo pequeno dorado arriba del rojo
+g_gold_box = box(0.36, 0.36, 0.30, z0=0) | rot(0, 0, 24) | move(-0.38, 0.06, 0.58)
+  | mat("gift_gold", color=(0.90, 0.66, 0.20), metallic=0.25, roughness=0.42)
+
+g_gold_ribbon = [
+  box(0.39, 0.08, 0.33, z0=-0.015),
+  box(0.08, 0.39, 0.33, z0=-0.015)
+]
+  | rot(0, 0, 24) | move(-0.38, 0.06, 0.58)
+  | mat("gift_red", color=(0.78, 0.10, 0.14), roughness=0.55)
+
+# Regalo pequeno violeta sobre el verde azulado
+g_violet_box = box(0.32, 0.32, 0.26, z0=0) | rot(0, 0, -22) | move(0.40, -0.02, 0.48)
+  | mat("gift_violet", color=(0.42, 0.26, 0.68), roughness=0.5)
+
+g_violet_ribbon = [
+  box(0.35, 0.07, 0.29, z0=-0.015),
+  box(0.07, 0.35, 0.29, z0=-0.015)
+]
+  | rot(0, 0, -22) | move(0.40, -0.02, 0.48)
+  | mat("ribbon_gold", color=(0.96, 0.76, 0.28), metallic=0.35, roughness=0.35)
+
+# Caja chica al frente
+g_front_box = box(0.28, 0.28, 0.24, z0=0) | rot(0, 0, 18) | move(0.05, -0.42, 0.06)
+  | mat("gift_red", color=(0.78, 0.10, 0.14), roughness=0.55)
+
+g_front_ribbon = [
+  box(0.31, 0.06, 0.27, z0=-0.015),
+  box(0.06, 0.31, 0.27, z0=-0.015)
+]
+  | rot(0, 0, 18) | move(0.05, -0.42, 0.06)
+  | mat("ribbon_cream", color=(0.95, 0.88, 0.70), roughness=0.45)

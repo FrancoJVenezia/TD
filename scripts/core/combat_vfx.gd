@@ -13,10 +13,10 @@ const COLOR_ELECTRIC := Color(0.55, 0.85, 1.0)
 const COLOR_GRAVITY := Color(0.72, 0.45, 1.0)
 const COLOR_ARCANE := Color(0.45, 1.0, 0.85)
 const COLOR_GOLD := Color(1.0, 0.8, 0.3)
-const COLOR_DMG_NORMAL := Color(0.97, 0.96, 0.92)
-const COLOR_DMG_STRONG := Color(1.0, 0.72, 0.22)
-const COLOR_DMG_RESIST := Color(0.62, 0.66, 0.74)
-const COLOR_DMG_FROST := Color(0.42, 0.88, 1.0)
+const COLOR_DMG_NORMAL := Color(1.0, 1.0, 1.0)
+const COLOR_DMG_STRONG := Color(1.0, 0.82, 0.28)
+const COLOR_DMG_RESIST := Color(0.78, 0.82, 0.9)
+const COLOR_DMG_FROST := Color(0.55, 0.92, 1.0)
 
 
 ## Crea un anillo horizontal translúcido en `center` que escala a `radius`.
@@ -78,32 +78,32 @@ static func spawn_damage_number(
 	lbl.no_depth_test = true
 	lbl.shaded = false
 	lbl.render_priority = 12
-	lbl.pixel_size = 0.0085
-	lbl.outline_size = 8
-	lbl.outline_modulate = Color(0.06, 0.06, 0.08, 0.92)
+	lbl.pixel_size = 0.0145
+	lbl.outline_size = 14
+	lbl.outline_modulate = Color(0.02, 0.02, 0.03, 1.0)
 
 	match effectiveness:
 		Effectiveness.STRONG:
 			lbl.text = "%d!" % int(round(amount))
 			lbl.modulate = COLOR_DMG_STRONG
-			lbl.font_size = 46
+			lbl.font_size = 58
 		Effectiveness.RESIST:
 			lbl.text = str(int(round(amount)))
 			lbl.modulate = COLOR_DMG_RESIST
-			lbl.font_size = 28
+			lbl.font_size = 38
 		Effectiveness.FROST:
 			lbl.text = "LENTO"
 			lbl.modulate = COLOR_DMG_FROST
-			lbl.font_size = 26
+			lbl.font_size = 36
 		_:
 			lbl.text = str(int(round(amount)))
 			lbl.modulate = COLOR_DMG_NORMAL
-			lbl.font_size = 36
+			lbl.font_size = 48
 
 	host.add_child(lbl)
 	var jitter := Vector3(randf_range(-0.35, 0.35), 0.15, randf_range(-0.25, 0.25))
 	lbl.global_position = world_pos + Vector3(0.0, 1.35, 0.0) + jitter
-	lbl.scale = Vector3.ONE * 0.6
+	lbl.scale = Vector3.ONE * 0.7
 
 	var tw := lbl.create_tween()
 	tw.set_parallel(true)
@@ -127,8 +127,8 @@ static func spawn_lightning_arc(
 	if direction.length_squared() < 0.0001:
 		return
 	var axis := direction.normalized()
-	var reference := Vector3.UP if absf(axis.dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
-	var perp := axis.cross(reference).normalized()
+	var helper_axis := Vector3.UP if absf(axis.dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
+	var perp := axis.cross(helper_axis).normalized()
 	var perp2 := axis.cross(perp).normalized()
 
 	var mesh := ImmediateMesh.new()
