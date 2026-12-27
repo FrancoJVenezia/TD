@@ -11,8 +11,8 @@ const CAMERA_LIFT: float = 2.5
 const CAMERA_LIFT_DURATION: float = 0.25
 ## Techo absoluto: más z corta el portal superior en L1/L2.
 const CAMERA_MAX_Z: float = 20.0
-## Si el slot proyecta por debajo de esta fracción del viewport, el dock lo tapa.
-const OCCLUSION_RATIO: float = 0.64
+## Margen extra alrededor del dock centrado para decidir si tapa al slot.
+const DOCK_MARGIN: float = 28.0
 
 var _hovered: BuildSlot
 var _selected: BuildSlot
@@ -28,7 +28,6 @@ var _camera_tween: Tween
 
 func _ready() -> void:
 	_free_tower_used = false
-	_build_menu.close_requested.connect(clear_selection)
 	_tower_panel.close_requested.connect(clear_selection)
 	_build_menu.tower_hovered.connect(_on_tower_hovered)
 	_build_menu.tower_unhovered.connect(_on_tower_unhovered)
@@ -234,9 +233,9 @@ func _maybe_lift_camera(slot: BuildSlot) -> void:
 	_resolve_camera()
 	if _camera == null or not is_instance_valid(slot):
 		return
-	var viewport_size := get_viewport().get_visible_rect().size
-	var screen_y := _camera.unproject_position(slot.global_position).y
-	if screen_y <= viewport_size.y * OCCLUSION_RATIO:
+	var screen_pos := _camera.unproject_position(slot.global_position)
+	# El dock es centrado y acotado: solo subimos si de verdad tapa al slot.
+	if not _build_menu.get_dock_rect().grow(DOCK_MARGIN).has_point(screen_pos):
 		_restore_camera()
 		return
 	# Tope relativo a la cámara del nivel: los niveles con cámara más atrás que

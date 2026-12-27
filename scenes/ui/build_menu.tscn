@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/build_menu.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/towers/arrow_tower.tres" id="2_tower"]
@@ -10,7 +10,6 @@
 [ext_resource type="Resource" path="res://data/towers/ballista_tower.tres" id="8_ballista"]
 [ext_resource type="Resource" path="res://data/towers/mine_tower.tres" id="9_mine"]
 [ext_resource type="Resource" path="res://data/towers/vortex_tower.tres" id="10_vortex"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gold.png" id="6_gold"]
 
 [node name="BuildMenu" type="Control"]
 visible = false
@@ -26,23 +25,19 @@ available_towers = Array[ExtResource("2_tower")]([ExtResource("2_tower"), ExtRes
 
 [node name="DrawerAnchor" type="Control" parent="."]
 layout_mode = 1
-anchor_left = 0.34
 anchor_top = 1.0
-anchor_right = 0.96
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -154.0
-offset_bottom = 0.0
+offset_top = -172.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="DrawerAnchor"]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = 320.0
+offset_right = 1120.0
+offset_bottom = 172.0
 theme_type_variation = &"BuildDrawer"
 
 [node name="VBox" type="VBoxContainer" parent="DrawerAnchor/Panel"]
@@ -50,53 +45,63 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="TopStrip" type="HBoxContainer" parent="DrawerAnchor/Panel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="GoldRef" type="HBoxContainer" parent="DrawerAnchor/Panel/VBox/TopStrip"]
-layout_mode = 2
-mouse_filter = 0
-tooltip_text = "Tu oro disponible para construir"
-theme_override_constants/separation = 6
-
-[node name="GoldIcon" type="TextureRect" parent="DrawerAnchor/Panel/VBox/TopStrip/GoldRef"]
-custom_minimum_size = Vector2(16, 16)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("6_gold")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="GoldValue" type="Label" parent="DrawerAnchor/Panel/VBox/TopStrip/GoldRef"]
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.960784, 0.807843, 0.384314, 0.95)
-theme_override_font_sizes/font_size = 13
-text = "150"
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="DrawerAnchor/Panel/VBox/TopStrip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+text = "Elegí una torre"
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="DrawerAnchor/Panel/VBox/TopStrip"]
+[node name="DetailLabel" type="Label" parent="DrawerAnchor/Panel/VBox/TopStrip"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.784314, 0.752941, 0.713726, 1)
+theme_override_font_sizes/font_size = 12
+text = "1–9 para elegir · clic derecho para cerrar"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="CloseButton" type="Button" parent="DrawerAnchor/Panel/VBox/TopStrip"]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 14
-tooltip_text = "Cerrar (clic afuera o clic derecho)"
-text = "×"
-
-[node name="CardsScroll" type="ScrollContainer" parent="DrawerAnchor/Panel/VBox"]
+[node name="Carousel" type="HBoxContainer" parent="DrawerAnchor/Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 3
+theme_override_constants/separation = 2
+
+[node name="LeftChevron" type="Button" parent="DrawerAnchor/Panel/VBox/Carousel"]
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+focus_mode = 0
+modulate = Color(1, 1, 1, 0)
+mouse_filter = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 26
+text = "‹"
+
+[node name="CardsScroll" type="ScrollContainer" parent="DrawerAnchor/Panel/VBox/Carousel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 1
 vertical_scroll_mode = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="DrawerAnchor/Panel/VBox/CardsScroll"]
+[node name="HBoxContainer" type="HBoxContainer" parent="DrawerAnchor/Panel/VBox/Carousel/CardsScroll"]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
-alignment = 0
+
+[node name="RightChevron" type="Button" parent="DrawerAnchor/Panel/VBox/Carousel"]
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+focus_mode = 0
+modulate = Color(1, 1, 1, 0)
+mouse_filter = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 26
+text = "›"

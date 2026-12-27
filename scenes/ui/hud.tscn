@@ -173,6 +173,7 @@ mouse_filter = 2
 [node name="PauseButton" type="Button" parent="Margin/Root/TopBar"]
 custom_minimum_size = Vector2(44, 40)
 layout_mode = 2
+theme_type_variation = &"HudIconButton"
 tooltip_text = "Pausar partida (Espacio / Esc)"
 icon = ExtResource("6_pause")
 icon_alignment = 1
@@ -256,4 +257,13 @@ text = "x1"
 [node name="BottomSpacer" type="Control" parent="Margin/Root/BottomBar"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="FloatLayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2

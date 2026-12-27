@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/tower_panel.gd" id="1_script"]
 
@@ -20,8 +20,8 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -336.0
-offset_top = -278.0
+offset_left = -352.0
+offset_top = -320.0
 offset_right = -16.0
 offset_bottom = -16.0
 grow_horizontal = 0
@@ -70,17 +70,25 @@ text = "×"
 layout_mode = 2
 theme_type_variation = &"CardPanel"
 
-[node name="StatsLabel" type="Label" parent="Panel/VBox/StatsBox"]
+[node name="StatsGrid" type="GridContainer" parent="Panel/VBox/StatsBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.9, 0.96, 1)
-theme_override_font_sizes/font_size = 13
-text = "Daño 0 · Cadencia 0/s · Rango 0"
-autowrap_mode = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 5
+columns = 4
 
-[node name="TargetButton" type="Button" parent="Panel/VBox"]
-custom_minimum_size = Vector2(0, 36)
+[node name="TargetBox" type="VBoxContainer" parent="Panel/VBox"]
 layout_mode = 2
-text = "Objetivo: Primero"
+theme_override_constants/separation = 4
+
+[node name="TargetTitle" type="Label" parent="Panel/VBox/TargetBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.647, 0.667, 0.706, 1)
+theme_override_font_sizes/font_size = 11
+text = "OBJETIVO"
+
+[node name="TargetOptions" type="HBoxContainer" parent="Panel/VBox/TargetBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
 
 [node name="Actions" type="HBoxContainer" parent="Panel/VBox"]
 layout_mode = 2
@@ -91,11 +99,17 @@ custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PrimaryButton"
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 14
 text = "Mejorar"
+icon_alignment = 0
 
 [node name="SellButton" type="Button" parent="Panel/VBox/Actions"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"DangerButton"
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 14
 text = "Vender"
+icon_alignment = 0

@@ -5,9 +5,13 @@ extends CanvasLayer
 
 const ICON_PLAY: Texture2D = preload("res://assets/ui/icons/icon_play.svg")
 
+@onready var _health_group: Control = $Margin/Root/TopBar/ResourceBar/HBox/HealthGroup
+@onready var _health_icon: TextureRect = $Margin/Root/TopBar/ResourceBar/HBox/HealthGroup/Icon
 @onready var _health_label: Label = $Margin/Root/TopBar/ResourceBar/HBox/HealthGroup/HealthLabel
+@onready var _gold_group: Control = $Margin/Root/TopBar/ResourceBar/HBox/GoldGroup
 @onready var _gold_label: Label = $Margin/Root/TopBar/ResourceBar/HBox/GoldGroup/GoldLabel
 @onready var _gems_label: Label = $Margin/Root/TopBar/ResourceBar/HBox/GemsGroup/GemsLabel
+@onready var _float_layer: Control = $FloatLayer
 @onready var _pause_button: Button = $Margin/Root/TopBar/PauseButton
 @onready var _wave_label: Label = $Margin/Root/BottomBar/PacingCluster/WaveInfoPill/VBox/WaveHeader/WaveLabel
 @onready var _preview_label: Label = $Margin/Root/BottomBar/PacingCluster/WaveInfoPill/VBox/PreviewLabel
@@ -25,6 +29,9 @@ var _boss_enemy: Enemy
 var _boss_health: Health
 var _pulse_time: float = 0.0
 var _cta_pulsing: bool = false
+var _gold_last: int = 0
+var _low_health: bool = false
+var _health_pulse_time: float = 0.0
 
 
 func _ready() -> void:
@@ -42,6 +49,7 @@ func _ready() -> void:
 	_pause_button.pressed.connect(TimeControl.toggle_pause)
 	_gold_label.text = str(Wallet.get_balance(Wallet.GOLD))
 	_gems_label.text = str(Wallet.get_balance(Wallet.GEMS))
+	_gold_last = Wallet.get_balance(Wallet.GOLD)
 	_on_speed_changed(TimeControl.get_speed())
 	_next_wave_button.disabled = true
 
@@ -49,6 +57,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	if _low_health:
+		_health_pulse_time += delta * 6.0
+		_health_label.modulate.a = 0.72 + 0.28 * (0.5 + 0.5 * sin(_health_pulse_time))
 	var wm := GameState.get_wave_manager()
 	if wm == null or wm.level_data == null:
 		return
@@ -98,6 +109,7 @@ func _on_state_changed(_from: int, to: int) -> void:
 	if to not in [GameState.State.PLAYING, GameState.State.PAUSED]:
 		# Fix bug: limpiar siempre la barra del boss al terminar/salir/reintentar un nivel.
 		_hide_boss_bar()
+		_reset_hud_feedback()
 		_last_level = null
 		return
 	if to != GameState.State.PLAYING:
@@ -113,6 +125,7 @@ func _on_state_changed(_from: int, to: int) -> void:
 	_connect_level_health()
 	_gold_label.text = str(Wallet.get_balance(Wallet.GOLD))
 	_gems_label.text = str(Wallet.get_balance(Wallet.GEMS))
+	_gold_last = Wallet.get_balance(Wallet.GOLD)
 	if level != null:
 		_update_health(level.health.current)
 		_refresh_wave_header(level.wave_manager)
@@ -122,27 +135,110 @@ func _connect_level_health() -> void:
 	if is_instance_valid(_health):
 		if _health.damaged.is_connected(_on_base_damaged):
 			_health.damaged.disconnect(_on_base_damaged)
-		if _health.healed.is_connected(_on_base_damaged):
-			_health.healed.disconnect(_on_base_damaged)
+		if _health.healed.is_connected(_on_base_healed):
+			_health.healed.disconnect(_on_base_healed)
 	var level := GameState.get_level()
 	_health = level.health if level != null else null
 	if _health != null:
 		_health.damaged.connect(_on_base_damaged)
-		# Regeneración del Árbol de Habilidades: misma firma (amount, current).
-		_health.healed.connect(_on_base_damaged)
+		_health.healed.connect(_on_base_healed)
 
 
 func _update_health(value: float) -> void:
 	_health_label.text = str(int(value))
+	var max_hp := _health.max_health if is_instance_valid(_health) else 0.0
+	_low_health = max_hp > 0.0 and value / max_hp <= 0.3
+	if _low_health:
+		_health_label.add_theme_color_override("font_color", Color(1.0, 0.42, 0.45, 1.0))
+		_health_icon.modulate = Color(1.0, 0.55, 0.55, 1.0)
+	else:
+		_health_label.remove_theme_color_override("font_color")
+		_health_label.modulate.a = 1.0
+		_health_icon.modulate = Color.WHITE
 
 
-func _on_base_damaged(_amount: float, current: float) -> void:
+func _on_base_damaged(amount: float, current: float) -> void:
 	_update_health(current)
+	if not visible:
+		return
+	_flash_label(_health_label, Color(1.7, 0.55, 0.55, 1.0))
+	var dmg := int(round(amount))
+	if dmg > 0:
+		_spawn_float(_health_group, "-%d" % dmg, Color(1.0, 0.45, 0.45, 1.0))
+
+
+func _on_base_healed(amount: float, current: float) -> void:
+	_update_health(current)
+	if not visible:
+		return
+	_flash_label(_health_label, Color(0.7, 1.5, 0.85, 1.0))
+	var heal := int(round(amount))
+	if heal > 0:
+		_spawn_float(_health_group, "+%d" % heal, Color(0.55, 0.95, 0.68, 1.0))
+
+
+func _reset_hud_feedback() -> void:
+	_low_health = false
+	_health_label.modulate.a = 1.0
+	_health_label.self_modulate = Color.WHITE
+	_health_label.remove_theme_color_override("font_color")
+	_health_icon.modulate = Color.WHITE
+	_gold_label.self_modulate = Color.WHITE
+	if _float_layer != null:
+		for child: Node in _float_layer.get_children():
+			child.queue_free()
+
+
+func _flash_label(label: Control, flash: Color, duration: float = 0.35) -> void:
+	if label.has_meta(&"flash_tween"):
+		var prev := label.get_meta(&"flash_tween") as Tween
+		if prev != null and prev.is_valid():
+			prev.kill()
+	label.self_modulate = flash
+	var tw := create_tween()
+	tw.tween_property(label, "self_modulate", Color.WHITE, duration) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	label.set_meta(&"flash_tween", tw)
+
+
+## Etiqueta flotante "+/-X" debajo del grupo de recurso; sube y se desvanece.
+func _spawn_float(anchor: Control, text: String, color: Color) -> void:
+	if _float_layer == null or not is_instance_valid(anchor):
+		return
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.add_theme_font_size_override("font_size", 15)
+	lbl.add_theme_color_override("font_color", color)
+	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_float_layer.add_child(lbl)
+	var rect := anchor.get_global_rect()
+	lbl.size = Vector2(40, 20)
+	lbl.position = Vector2(rect.position.x + rect.size.x * 0.5 - 20.0, rect.end.y - 6.0)
+	var start_y := lbl.position.y
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(lbl, "position:y", start_y + 20.0, 0.75) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.75) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(lbl.queue_free)
 
 
 func _on_balance_changed(currency: StringName, value: int) -> void:
 	if currency == Wallet.GOLD:
+		var diff := value - _gold_last
+		_gold_last = value
 		_gold_label.text = str(value)
+		if visible and diff != 0:
+			var gain := diff > 0
+			if gain:
+				_flash_label(_gold_label, Color(1.5, 1.45, 1.15, 1.0))
+				_spawn_float(_gold_group, "+%d" % diff, Color(0.55, 0.95, 0.68, 1.0))
+			else:
+				_flash_label(_gold_label, Color(1.5, 0.7, 0.7, 1.0))
+				_spawn_float(_gold_group, "%d" % diff, Color(1.0, 0.5, 0.5, 1.0))
 	elif currency == Wallet.GEMS:
 		_gems_label.text = str(value)
 

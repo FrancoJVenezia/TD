@@ -103,6 +103,13 @@ func cycle_target_mode() -> void:
 	_current_target = null
 
 
+func set_target_mode(mode: int) -> void:
+	if target_mode == mode:
+		return
+	target_mode = mode
+	_current_target = null
+
+
 func get_target_mode_label() -> String:
 	match target_mode:
 		TowerData.TargetMode.FIRST:

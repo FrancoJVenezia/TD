@@ -1,11 +1,46 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/tower_button.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gold.png" id="2_gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_gems.png" id="3_gems"]
 
 [node name="TowerButton" type="Button"]
-custom_minimum_size = Vector2(132, 88)
+custom_minimum_size = Vector2(136, 104)
+theme_type_variation = &"TowerCard"
 script = ExtResource("1_script")
+
+[node name="KeyBadge" type="Label" parent="."]
+layout_mode = 1
+offset_left = 7.0
+offset_top = 3.0
+offset_right = 25.0
+offset_bottom = 17.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.647, 0.667, 0.706, 0.65)
+theme_override_font_sizes/font_size = 10
+text = "1"
+
+[node name="FreeBadge" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -50.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 20.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"FreeBadge"
+
+[node name="FreeLabel" type="Label" parent="FreeBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.047, 0.102, 0.071, 1)
+theme_override_font_sizes/font_size = 9
+text = "GRATIS"
+horizontal_alignment = 1
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -16,18 +51,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
+theme_override_constants/margin_top = 7
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 5
+theme_override_constants/margin_bottom = 6
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="Icon" type="TextureRect" parent="Margin/VBox"]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(38, 38)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -42,14 +77,21 @@ text = "Torre"
 horizontal_alignment = 1
 clip_text = true
 
+[node name="RoleLabel" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 10
+text = "DAÑO"
+horizontal_alignment = 1
+
 [node name="CostRow" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 alignment = 1
 
-[node name="GoldIcon" type="TextureRect" parent="Margin/VBox/CostRow"]
-custom_minimum_size = Vector2(14, 14)
+[node name="CostIcon" type="TextureRect" parent="Margin/VBox/CostRow"]
+custom_minimum_size = Vector2(13, 13)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2

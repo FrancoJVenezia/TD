@@ -18,6 +18,16 @@ func set_base(stat: int, value: float) -> void:
 func get_base(stat: int) -> float:
 	return _base.get(stat, 0.0)
 
+## Copia independiente con las mismas bases y modifiers (preview de UI).
+func clone() -> StatBlock:
+	var copy := StatBlock.new()
+	copy._base = _base.duplicate()
+	for m in _mods:
+		copy._mods.append(Modifier.new(m.stat, m.mode, m.value, m.source, m.duration))
+	copy._dirty = true
+	return copy
+
+
 func get_stat(stat: int) -> float:
 	if _dirty:
 		_cache.clear()
