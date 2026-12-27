@@ -10,6 +10,7 @@ const LEVEL_PATHS: Array[String] = [
 
 @export var levels: Array[LevelData] = []
 
+@onready var _ui_layer: CanvasLayer = $UI
 @onready var _backdrop_3d: MenuBackdrop3D = $MenuBackdrop3D
 @onready var _menu_screen: MenuScreen = $UI/MenuScreen
 @onready var _level_select_screen: LevelSelectScreen = $UI/LevelSelectScreen
@@ -17,6 +18,8 @@ const LEVEL_PATHS: Array[String] = [
 @onready var _defeat_screen: EndScreen = $UI/DefeatScreen
 @onready var _victory_screen: EndScreen = $UI/VictoryScreen
 @onready var _upgrades_screen: UpgradesScreen = $UI/UpgradesScreen
+
+var _transitioning: bool = false
 
 
 func _ready() -> void:
@@ -35,8 +38,8 @@ func _ready() -> void:
 	_menu_screen.quit_pressed.connect(_quit_game)
 	_menu_screen.focus_item_changed.connect(_backdrop_3d.set_focus_preset)
 
-	_level_select_screen.level_selected.connect(GameState.start_level)
-	_level_select_screen.back_pressed.connect(GameState.quit_to_menu)
+	_level_select_screen.level_selected.connect(_on_level_selected)
+	_level_select_screen.back_pressed.connect(_on_level_select_back)
 
 	_pause_screen.resume_pressed.connect(func() -> void: TimeControl.pause(false))
 	_pause_screen.retry_pressed.connect(GameState.restart_level)
@@ -63,6 +66,66 @@ func _ready() -> void:
 func _quit_game() -> void:
 	MetaProgress.save_game()
 	get_tree().quit()
+
+
+func _on_level_select_back() -> void:
+	if _transitioning:
+		return
+	GameState.quit_to_menu()
+
+
+## Expande la imagen de preview del mapa hasta cubrir la pantalla, carga el nivel
+## real detrás sin tirones visuales y hace crossfade suave al mapa 3D.
+func _on_level_selected(level_data: LevelData, preview_rect: Rect2) -> void:
+	if _transitioning:
+		return
+	if (
+		level_data == null
+		or level_data.preview_texture == null
+		or preview_rect.size.x <= 0.0
+		or preview_rect.size.y <= 0.0
+	):
+		GameState.start_level(level_data)
+		return
+
+	_transitioning = true
+
+	var overlay := TextureRect.new()
+	overlay.texture = level_data.preview_texture
+	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	overlay.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	overlay.clip_contents = true
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.position = preview_rect.position
+	overlay.size = preview_rect.size
+	overlay.modulate = Color.WHITE
+	_ui_layer.add_child(overlay)
+
+	# Fase 1: expandir el preview hasta cubrir todo el viewport.
+	var viewport_size := get_viewport().get_visible_rect().size
+	var expand_tween := create_tween().set_parallel(true)
+	expand_tween.tween_property(overlay, "position", Vector2.ZERO, 0.42)\
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	expand_tween.tween_property(overlay, "size", viewport_size, 0.42)\
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	expand_tween.tween_property(_level_select_screen, "modulate:a", 0.0, 0.22)\
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await expand_tween.finished
+
+	# Fase 2: instanciar el nivel real detrás del overlay quieto (sin cortes en la animación).
+	GameState.start_level(level_data)
+	_level_select_screen.modulate.a = 1.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# Fase 3: revelar suavemente el nivel 3D real alineado debajo.
+	var reveal_tween := create_tween()
+	reveal_tween.tween_property(overlay, "modulate:a", 0.0, 0.28)\
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await reveal_tween.finished
+
+	overlay.queue_free()
+	_transitioning = false
 
 
 func _on_state_changed(_from: int, to: int) -> void:

@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://data/towers/cannon_tower.tres" id="11_cannon"]
 [ext_resource type="Resource" path="res://data/towers/frost_tower.tres" id="12_frost"]
 [ext_resource type="Resource" path="res://data/towers/support_tower.tres" id="13_support"]
+[ext_resource type="Texture2D" path="res://assets/ui/map_level_03.png" id="14_preview"]
 [ext_resource type="Resource" path="res://data/enemies/elite_grunt.tres" id="15_elite"]
 [ext_resource type="Resource" path="res://data/enemies/shadow_runner.tres" id="16_shadow"]
 [ext_resource type="Resource" path="res://data/enemies/mini_boss.tres" id="17_mini"]
@@ -703,6 +704,7 @@ script = ExtResource("4_ld")
 display_name = "Valle Helado"
 description = "Un valle cubierto de nieve con un camino serpenteante entre pinos helados. 35 oleadas al borde de la congelación."
 difficulty = "Muy Difícil"
+preview_texture = ExtResource("14_preview")
 scene = ExtResource("3_scene")
 starting_gold = 120
 base_health = 20

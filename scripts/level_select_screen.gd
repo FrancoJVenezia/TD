@@ -3,7 +3,7 @@ class_name LevelSelectScreen extends Control
 ## Selector de niveles: una tarjeta por LevelData con preview, info y botón.
 ## Main le pasa la lista de niveles que conoce.
 
-signal level_selected(level_data: LevelData)
+signal level_selected(level_data: LevelData, preview_rect: Rect2)
 signal back_pressed
 
 @export var levels: Array[LevelData] = []
@@ -23,6 +23,7 @@ func _ready() -> void:
 
 func show_select() -> void:
 	visible = true
+	modulate.a = 1.0
 	_update_gems()
 
 
@@ -80,13 +81,13 @@ func _make_card(level: LevelData) -> PanelContainer:
 	play.text = "Jugar mapa"
 	play.theme_type_variation = &"PrimaryFlatButton"
 	play.custom_minimum_size = Vector2(0, 44)
-	play.pressed.connect(_on_level_pressed.bind(level))
+	play.pressed.connect(_on_level_pressed.bind(level, preview))
 	vbox.add_child(play)
 	return card
 
 
-func _on_level_pressed(level: LevelData) -> void:
-	level_selected.emit(level)
+func _on_level_pressed(level: LevelData, preview: TextureRect) -> void:
+	level_selected.emit(level, preview.get_global_rect())
 
 
 func _update_gems() -> void:
