@@ -1,0 +1,211 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/options_screen.gd" id="1_script"]
+
+[node name="OptionsScreen" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.027451, 0.0431373, 0.0705882, 0.76)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Margin" type="MarginContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "OPCIONES"
+horizontal_alignment = 1
+
+[node name="VideoHeader" type="Label" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "VIDEO"
+
+[node name="ScreenModeRow" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ScreenModeLabel" type="Label" parent="Center/Card/Margin/VBox/ScreenModeRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Modo de pantalla"
+vertical_alignment = 1
+
+[node name="ScreenModeOption" type="OptionButton" parent="Center/Card/Margin/VBox/ScreenModeRow"]
+custom_minimum_size = Vector2(240, 36)
+layout_mode = 2
+
+[node name="ResolutionRow" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ResolutionLabel" type="Label" parent="Center/Card/Margin/VBox/ResolutionRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Resolución"
+vertical_alignment = 1
+
+[node name="ResolutionOption" type="OptionButton" parent="Center/Card/Margin/VBox/ResolutionRow"]
+custom_minimum_size = Vector2(240, 36)
+layout_mode = 2
+
+[node name="ParticlesRow" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ParticlesLabel" type="Label" parent="Center/Card/Margin/VBox/ParticlesRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Calidad de partículas"
+vertical_alignment = 1
+
+[node name="ParticlesOption" type="OptionButton" parent="Center/Card/Margin/VBox/ParticlesRow"]
+custom_minimum_size = Vector2(240, 36)
+layout_mode = 2
+
+[node name="Separator" type="HSeparator" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="AudioHeader" type="Label" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "AUDIO"
+
+[node name="MasterRow" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MasterLabel" type="Label" parent="Center/Card/Margin/VBox/MasterRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Volumen general"
+vertical_alignment = 1
+
+[node name="MasterSlider" type="HSlider" parent="Center/Card/Margin/VBox/MasterRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="MasterValue" type="Label" parent="Center/Card/Margin/VBox/MasterRow"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="MusicRow" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MusicLabel" type="Label" parent="Center/Card/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Música"
+vertical_alignment = 1
+
+[node name="MusicSlider" type="HSlider" parent="Center/Card/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+value = 85.0
+
+[node name="MusicValue" type="Label" parent="Center/Card/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "85%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SfxRow" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SfxLabel" type="Label" parent="Center/Card/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Efectos de sonido"
+vertical_alignment = 1
+
+[node name="SfxSlider" type="HSlider" parent="Center/Card/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="SfxValue" type="Label" parent="Center/Card/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Spacer" type="Control" parent="Center/Card/Margin/VBox/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ResetButton" type="Button" parent="Center/Card/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Restablecer"
+
+[node name="BackButton" type="Button" parent="Center/Card/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryFlatButton"
+text = "Volver"

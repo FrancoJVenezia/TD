@@ -119,7 +119,9 @@ func show_ghost_preview(tower_data: TowerData, can_afford: bool) -> void:
 func _effective_range(tower_data: TowerData) -> float:
 	var preview := StatBlock.new()
 	preview.set_base(StatId.RANGE, tower_data.attack_range)
-	MetaProgress.apply_to_stats(preview, tower_data.tags, UpgradeData.Target.TOWER)
+	var tags: Array[String] = tower_data.tags.duplicate()
+	tags.append(String(tower_data.id))
+	MetaProgress.apply_to_stats(preview, tags, UpgradeData.Target.TOWER)
 	return preview.get_stat(StatId.RANGE)
 
 

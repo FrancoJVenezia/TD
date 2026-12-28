@@ -157,7 +157,7 @@ func _on_tower_chosen(data: TowerData) -> void:
 	if not is_instance_valid(_selected) or not _selected.is_free():
 		return
 	var free_build := _is_free_tower_available()
-	var cost: int = 0 if free_build else data.cost
+	var cost: int = 0 if free_build else _discounted_cost(data)
 	if not Wallet.try_spend(Wallet.GOLD, cost):
 		return
 	var tower := TOWER_SCENE.instantiate() as Tower
@@ -186,7 +186,12 @@ func _is_free_tower_available() -> bool:
 
 
 func _can_afford_tower(data: TowerData) -> bool:
-	return _is_free_tower_available() or Wallet.can_afford(Wallet.GOLD, data.cost)
+	return _is_free_tower_available() or Wallet.can_afford(Wallet.GOLD, _discounted_cost(data))
+
+
+## Costo en oro con el descuento de construcción del árbol (mínimo 1).
+func _discounted_cost(data: TowerData) -> int:
+	return maxi(1, int(round(float(data.cost) * MetaProgress.get_build_discount_mult())))
 
 
 ## Refleja el estado de la torre gratis en el menú de construcción.

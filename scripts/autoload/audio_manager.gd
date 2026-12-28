@@ -64,13 +64,17 @@ var _bgm_tween: Tween
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
+	_ensure_audio_buses()
+
 	for _i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
+		p.bus = &"SFX"
 		p.volume_db = BASE_SFX_DB
 		add_child(p)
 		_players.append(p)
 
 	_bgm_player = AudioStreamPlayer.new()
+	_bgm_player.bus = &"Music"
 	_bgm_player.volume_db = -40.0
 	add_child(_bgm_player)
 	_bgm_player.finished.connect(_on_bgm_finished)
@@ -81,6 +85,7 @@ func _ready() -> void:
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Master"), limiter)
 
 	_load_streams()
+	Settings.apply_audio()
 
 	EventBus.tower_fired.connect(_on_tower_fired)
 	EventBus.tower_placed.connect(func(_t: Node) -> void: play_sfx(&"build", 1.5, 0.95, 1.05))
@@ -97,6 +102,16 @@ func _ready() -> void:
 
 	# Inicia el tema de menú si el juego arranca en menú.
 	call_deferred("_sync_music_for_state", GameState.current)
+
+
+func _ensure_audio_buses() -> void:
+	for bus_name: StringName in [&"Music", &"SFX"]:
+		if AudioServer.get_bus_index(bus_name) != -1:
+			continue
+		AudioServer.add_bus()
+		var idx := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, bus_name)
+		AudioServer.set_bus_send(idx, &"Master")
 
 
 func _load_streams() -> void:

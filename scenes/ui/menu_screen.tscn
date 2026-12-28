@@ -166,6 +166,14 @@ theme_override_font_sizes/font_size = 20
 text = "MEJORAS"
 alignment = 0
 
+[node name="OptionsButton" type="Button" parent="Margin/Layout/NavList"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVar_Nav")
+theme_override_font_sizes/font_size = 20
+text = "OPCIONES"
+alignment = 0
+
 [node name="QuitButton" type="Button" parent="Margin/Layout/NavList"]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2

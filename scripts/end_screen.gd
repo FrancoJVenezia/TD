@@ -26,6 +26,8 @@ func _ready() -> void:
 	_level_select.pressed.connect(func() -> void: level_select_pressed.emit())
 	if _continue != null:
 		_continue.pressed.connect(func() -> void: endless_pressed.emit())
+	Wallet.balance_changed.connect(_on_balance_changed)
+	MetaProgress.changed.connect(_update_upgrades_button)
 
 
 func show_result(title: String, detail: String, can_continue: bool = false) -> void:
@@ -33,7 +35,24 @@ func show_result(title: String, detail: String, can_continue: bool = false) -> v
 	_detail.text = detail
 	if _continue != null:
 		_continue.visible = can_continue
+	_update_upgrades_button()
 	visible = true
+
+
+## Resalta el acceso al árbol si hay nodos comprables con las gemas actuales.
+func _update_upgrades_button() -> void:
+	var count := MetaProgress.count_affordable_nodes()
+	if count > 0:
+		_upgrades.text = "Árbol de Mejoras (+%d)" % count
+		_upgrades.theme_type_variation = &"PrimaryFlatButton"
+	else:
+		_upgrades.text = "Árbol de Mejoras"
+		_upgrades.theme_type_variation = &""
+
+
+func _on_balance_changed(currency: StringName, _value: int) -> void:
+	if currency == Wallet.GEMS:
+		_update_upgrades_button()
 
 
 func hide_screen() -> void:

@@ -5,18 +5,24 @@ class_name LevelSelectScreen extends Control
 
 signal level_selected(level_data: LevelData, preview_rect: Rect2)
 signal back_pressed
+signal upgrades_pressed
 
 @export var levels: Array[LevelData] = []
 
+@onready var _cards_scroll: ScrollContainer = $Margin/VBox/CardsScroll
 @onready var _cards: HBoxContainer = $Margin/VBox/CardsScroll/Cards
 @onready var _gems_label: Label = $Margin/VBox/Header/GemsPill/HBox/GemsLabel
+@onready var _upgrades_button: Button = $Margin/VBox/Header/UpgradesButton
 @onready var _back_button: Button = $Margin/VBox/Footer/BackButton
 
 
 func _ready() -> void:
 	visible = false
+	DragScroll.attach(_cards_scroll, true, false, true)
 	_back_button.pressed.connect(func() -> void: back_pressed.emit())
+	_upgrades_button.pressed.connect(func() -> void: upgrades_pressed.emit())
 	Wallet.balance_changed.connect(_on_balance_changed)
+	MetaProgress.changed.connect(_update_upgrades_button)
 	_update_gems()
 	_rebuild_cards()
 
@@ -25,6 +31,7 @@ func show_select() -> void:
 	visible = true
 	modulate.a = 1.0
 	_update_gems()
+	_update_upgrades_button()
 
 
 ## Main es el dueño de la lista de niveles: se la inyecta al arrancar.
@@ -92,6 +99,18 @@ func _on_level_pressed(level: LevelData, preview: TextureRect) -> void:
 
 func _update_gems() -> void:
 	_gems_label.text = str(Wallet.get_balance(Wallet.GEMS))
+	_update_upgrades_button()
+
+
+## Muestra el contador de compras disponibles y resalta el botón si hay alguna.
+func _update_upgrades_button() -> void:
+	var count := MetaProgress.count_affordable_nodes()
+	if count > 0:
+		_upgrades_button.text = "Árbol de Mejoras (+%d)" % count
+		_upgrades_button.theme_type_variation = &"PrimaryFlatButton"
+	else:
+		_upgrades_button.text = "Árbol de Mejoras"
+		_upgrades_button.theme_type_variation = &"GhostButton"
 
 
 func _on_balance_changed(currency: StringName, _value: int) -> void:

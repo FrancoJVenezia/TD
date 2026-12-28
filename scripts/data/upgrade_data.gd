@@ -5,7 +5,7 @@ class_name UpgradeData extends Resource
 ## (rama, tier, prerrequisitos y un efecto mecánico especial vía effect_key).
 
 enum Target { TOWER, ENEMY, BASE }
-enum NodeKind { CONNECTOR, NOTABLE, KEYSTONE }
+enum NodeKind { CONNECTOR, NOTABLE, KEYSTONE, TOWER_UNLOCK }
 
 @export var id: StringName = &"upgrade"
 @export var display_name: String = "Mejora"
@@ -36,6 +36,12 @@ enum NodeKind { CONNECTOR, NOTABLE, KEYSTONE }
 ## Posición dentro de la rama: fila = tier - 1, columna = sub-carril (0 o 1).
 @export var grid_row: int = 0
 @export var grid_col: int = 0
+## Si no es null, este nodo representa el desbloqueo de una torre en el árbol.
+@export var unlocks_tower: TowerData
+## Coordenadas en el lienzo unificado del árbol.
+@export var tree_pos: Vector2 = Vector2.ZERO
+## Sector del lienzo: general, tiradores, artilleria, elemental o tactico.
+@export var sector: StringName = &"general"
 @export var icon: Texture2D
 
 
@@ -99,6 +105,16 @@ func _effect_bonus_text(level: int) -> String:
 			return "Explosión al morir (35% de vida máxima)"
 		&"last_stand":
 			return "Sobrevive una vez con 1 vida"
+		&"crit_chance":
+			return "%d%% de golpe crítico (x1.75)" % pct
+		&"build_discount":
+			return "-%d%% costo de torres" % pct
+		&"tesla_extra_chain":
+			return "+%d salto(s) de rayo" % int(round(amount))
+		&"ballista_extra_pierce":
+			return "+%d perforación" % int(round(amount))
+		&"mine_extra_gold":
+			return "+%d%% oro por oleada (Mina)" % pct
 	return "Efecto especial"
 
 

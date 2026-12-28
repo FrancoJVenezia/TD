@@ -28,32 +28,22 @@ func setup(p_target: Enemy, p_speed: float, p_info: DamageInfo) -> void:
 			look_at(global_position + _direction, Vector3.UP)
 
 
-## Virote metálico con estela cian de alto contraste.
+## Estela cian detrás del virote (el modelo 3D viene en la escena).
 func _build_visual() -> void:
-	var bolt := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.06, 0.06, 0.8)
-	bolt.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.82, 0.9, 1.0)
-	mat.metallic = 0.7
-	mat.roughness = 0.25
-	bolt.material_override = mat
-	add_child(bolt)
-
 	var glow := MeshInstance3D.new()
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var glow_mesh := BoxMesh.new()
-	glow_mesh.size = Vector3(0.12, 0.12, 0.95)
+	glow_mesh.size = Vector3(0.08, 0.08, 0.55)
 	glow.mesh = glow_mesh
 	var glow_mat := StandardMaterial3D.new()
 	glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glow_mat.albedo_color = Color(0.5, 0.9, 1.0, 0.45)
+	glow_mat.albedo_color = Color(0.5, 0.9, 1.0, 0.4)
 	glow_mat.emission_enabled = true
 	glow_mat.emission = Color(0.45, 0.85, 1.0)
-	glow_mat.emission_energy_multiplier = 1.6
+	glow_mat.emission_energy_multiplier = 1.8
 	glow.material_override = glow_mat
+	glow.position = Vector3(0.0, 0.0, 0.62)
 	add_child(glow)
 
 
@@ -67,6 +57,16 @@ func _physics_process(delta: float) -> void:
 		if _hit_ids.has(enemy.get_instance_id()):
 			continue
 		enemy.apply_damage(damage_info)
+		CombatVfx.spawn_impact_burst(
+			get_parent() as Node3D,
+			enemy.global_position + Vector3.UP * 0.55,
+			Color(0.6, 0.9, 1.0),
+			6,
+			1.3,
+			0.08,
+			0.26,
+			false
+		)
 		_hit_ids.append(enemy.get_instance_id())
 		_hits += 1
 		if _hits >= maxi(1, damage_info.pierce):

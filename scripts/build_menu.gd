@@ -98,7 +98,12 @@ func set_free_tower_available(available: bool) -> void:
 
 
 func _affordable_for(data: TowerData) -> bool:
-	return _free_tower_available or Wallet.can_afford(Wallet.GOLD, data.cost)
+	return _free_tower_available or Wallet.can_afford(Wallet.GOLD, _discounted_cost(data))
+
+
+## Costo en oro con el descuento de construcción del árbol (mínimo 1).
+func _discounted_cost(data: TowerData) -> int:
+	return maxi(1, int(round(float(data.cost) * MetaProgress.get_build_discount_mult())))
 
 
 func _refresh_affordability() -> void:
@@ -135,6 +140,7 @@ func _rebuild_buttons() -> void:
 			hotkey += 1
 			_hotkey_targets.append(data)
 			button.setup(data, true)
+			button.set_cost_override(_discounted_cost(data))
 			button.set_hotkey(hotkey if hotkey <= 9 else 0)
 			button.set_affordable(_affordable_for(data))
 			button.set_free(_free_tower_available)
@@ -462,7 +468,7 @@ func _try_choose(data: TowerData) -> void:
 		return
 	if not _affordable_for(data):
 		_shake_card(data)
-		var missing := maxi(0, data.cost - Wallet.get_balance(Wallet.GOLD))
+		var missing := maxi(0, _discounted_cost(data) - Wallet.get_balance(Wallet.GOLD))
 		_show_feedback("Te faltan %d de oro para %s" % [missing, data.display_name])
 		return
 	tower_unhovered.emit()

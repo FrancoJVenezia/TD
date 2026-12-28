@@ -1239,6 +1239,7 @@ func _spawn_particles(
 	quad.material = qmat
 	particles.draw_pass_1 = quad
 	root.add_child(particles)
+	Settings.register_particles(particles, amount)
 
 
 func _make_soft_dot_texture(col: Color) -> GradientTexture2D:

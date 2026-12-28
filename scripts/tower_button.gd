@@ -37,6 +37,8 @@ var unlocked: bool = true
 var _affordable: bool = true
 var _free: bool = false
 var _hotkey: int = 0
+## Costo en oro con descuentos aplicados (-1 = usar data.cost).
+var _cost_override: int = -1
 
 @onready var _icon: TextureRect = $Margin/VBox/Icon
 @onready var _name_label: Label = $Margin/VBox/NameLabel
@@ -112,6 +114,12 @@ func set_hotkey(index: int) -> void:
 		_apply_hotkey()
 
 
+func set_cost_override(cost: int) -> void:
+	_cost_override = cost
+	if is_node_ready():
+		_update_presentation()
+
+
 func _apply_hotkey() -> void:
 	_key_badge.text = str(_hotkey) if _hotkey > 0 else ""
 	_key_badge.visible = _hotkey > 0 and unlocked
@@ -147,7 +155,7 @@ func _update_presentation() -> void:
 	_role_label.text = ROLE_NAMES.get(role, "DAÑO")
 	_role_label.add_theme_color_override("font_color", ROLE_COLORS.get(role, COLOR_COST_OK))
 	_cost_icon.texture = GOLD_ICON
-	_cost_label.text = str(data.cost)
+	_cost_label.text = str(_cost_override if _cost_override >= 0 else data.cost)
 	_cost_label.add_theme_color_override("font_color", COLOR_COST_OK if _affordable else COLOR_COST_MISSING)
 	_free_badge.visible = _free
 	_apply_hotkey()

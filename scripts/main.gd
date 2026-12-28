@@ -18,8 +18,10 @@ const LEVEL_PATHS: Array[String] = [
 @onready var _defeat_screen: EndScreen = $UI/DefeatScreen
 @onready var _victory_screen: EndScreen = $UI/VictoryScreen
 @onready var _upgrades_screen: UpgradesScreen = $UI/UpgradesScreen
+@onready var _options_screen: OptionsScreen = $UI/OptionsScreen
 
 var _transitioning: bool = false
+var _options_return_screen: Control = null
 
 
 func _ready() -> void:
@@ -35,13 +37,16 @@ func _ready() -> void:
 
 	_menu_screen.play_pressed.connect(GameState.go_to_level_select)
 	_menu_screen.upgrades_pressed.connect(GameState.open_meta_shop)
+	_menu_screen.options_pressed.connect(_open_options_from.bind(_menu_screen))
 	_menu_screen.quit_pressed.connect(_quit_game)
 	_menu_screen.focus_item_changed.connect(_backdrop_3d.set_focus_preset)
 
 	_level_select_screen.level_selected.connect(_on_level_selected)
 	_level_select_screen.back_pressed.connect(_on_level_select_back)
+	_level_select_screen.upgrades_pressed.connect(GameState.open_meta_shop)
 
 	_pause_screen.resume_pressed.connect(func() -> void: TimeControl.pause(false))
+	_pause_screen.options_pressed.connect(_open_options_from.bind(_pause_screen))
 	_pause_screen.retry_pressed.connect(GameState.restart_level)
 	_pause_screen.level_select_pressed.connect(GameState.go_to_level_select)
 	_pause_screen.menu_pressed.connect(GameState.quit_to_menu)
@@ -58,9 +63,23 @@ func _ready() -> void:
 	_victory_screen.endless_pressed.connect(GameState.continue_endless)
 
 	_upgrades_screen.back_pressed.connect(GameState.close_meta_shop)
+	_options_screen.closed.connect(_on_options_closed)
 
 	# El juego siempre inicia en el menú principal, nunca directo en un nivel.
 	_on_state_changed(GameState.current, GameState.current)
+
+
+func _open_options_from(screen: Control) -> void:
+	_options_return_screen = screen
+	if screen != null:
+		screen.visible = false
+	_options_screen.open()
+
+
+func _on_options_closed() -> void:
+	if _options_return_screen != null and is_instance_valid(_options_return_screen):
+		_options_return_screen.visible = true
+	_options_return_screen = null
 
 
 func _quit_game() -> void:
@@ -135,6 +154,8 @@ func _on_state_changed(_from: int, to: int) -> void:
 	_defeat_screen.hide_screen()
 	_victory_screen.hide_screen()
 	_upgrades_screen.visible = false
+	_options_screen.visible = false
+	_options_return_screen = null
 
 	# El diorama 3D solo corre cuando no hay un nivel 3D activo.
 	var show_diorama := to in [

@@ -466,6 +466,7 @@ func _build_particles() -> void:
 	quad.material = qmat
 	embers.draw_pass_1 = quad
 	add_child(embers)
+	Settings.register_particles(embers, 55)
 
 	var frost_p := GPUParticles3D.new()
 	frost_p.name = "FrostMotes"
@@ -500,6 +501,7 @@ func _build_particles() -> void:
 	fquad.material = fqmat
 	frost_p.draw_pass_1 = fquad
 	add_child(frost_p)
+	Settings.register_particles(frost_p, 30)
 
 
 func _make_soft_dot_texture(col: Color) -> GradientTexture2D:

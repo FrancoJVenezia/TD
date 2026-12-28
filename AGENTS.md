@@ -21,6 +21,11 @@ Tower defense 3D en **Godot 4.8** (Forward Plus, Jolt Physics, D3D12 en Windows)
 - **Enemigos**: `Enemy extends PathFollow3D`. Se instancian como hijos del `Path3D` del nivel, no del `Level`.
 - **Capas de física**: `world`, `enemy`, `tower_range`, `projectile`, `build_slot`.
 
+## Mobile-First (obligatorio)
+- El juego es **mobile-first**: toda la UI y los mapas se arrastran con dedo o clic izquierdo usando el cursor de mano (`Input.CURSOR_DRAG` con `res://assets/ui/icons/cursor_grab.svg`).
+- Ninguna acción clave depende de hover.
+- Todo `ScrollContainer` usa `DragScroll.attach(...)` para permitir arrastre directo sobre el contenido; scrollbars finos/discretos en listas y descripciones, ocultos en lienzos navegables (mapa y árbol de mejoras).
+
 ## Convenciones
 - `fire_rate` se mide en **disparos por segundo**.
 - Comentarios en español. Tipado estático en GDScript (`:=`, tipos en parámetros y retornos).

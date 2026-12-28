@@ -20,6 +20,10 @@ var stats := StatBlock.new()
 @onready var _model: Node3D = $Model
 
 var _frosted: bool = false
+## Anillo giratorio violeta mientras el Vórtice ralentiza al enemigo.
+var _gravity_ring: MeshInstance3D
+var _gravity_ring_base_y: float = 0.85
+var _gravity_ring_time: float = 0.0
 ## Evita recompensar o dañar la base dos veces si muerte y llegada coinciden.
 var _is_dead: bool = false
 ## Tags temporales de oleada (rasgos/infinito): nunca mutan el EnemyData compartido.
@@ -33,8 +37,10 @@ var _armor_shred_remaining: float = 0.0
 var _pull_immunity: float = 0.0
 var _hp_bar: MeshInstance3D
 var _hp_bar_mat: ShaderMaterial
-## Material de escarcha compartido: no toca los materiales originales del .glb.
+## Materiales de ralentización compartidos: no tocan los materiales originales del .glb.
 static var _frost_overlay: StandardMaterial3D
+static var _gravity_overlay: StandardMaterial3D
+static var _mixed_overlay: StandardMaterial3D
 static var _hp_bar_shader: Shader
 static var _hp_bar_mesh: QuadMesh
 
@@ -174,7 +180,13 @@ func apply_damage(info: DamageInfo) -> void:
 		if dealt > 0.0:
 			CombatVfx.spawn_damage_number(get_tree(), global_position, dealt, eff)
 	elif info.has_effect_on(StatId.MOVE_SPEED) and not _frosted:
-		CombatVfx.spawn_damage_number(get_tree(), global_position, 0.0, CombatVfx.Effectiveness.FROST)
+		# Vórtice (gravedad) usa texto violeta propio en vez del celeste de hielo.
+		var slow_eff: int = CombatVfx.Effectiveness.FROST
+		for effect in info.effects:
+			if effect != null and effect.source_tag == &"gravity_slow":
+				slow_eff = CombatVfx.Effectiveness.GRAVITY
+				break
+		CombatVfx.spawn_damage_number(get_tree(), global_position, 0.0, slow_eff)
 
 	if not is_instance_valid(health) or not health.is_alive():
 		return
@@ -378,22 +390,74 @@ func is_slowed() -> bool:
 	return stats.get_stat(StatId.MOVE_SPEED) < stats.get_base(StatId.MOVE_SPEED) - 0.01
 
 
-func _on_stat_changed(stat: int, value: float) -> void:
+func _on_stat_changed(stat: int, _value: float) -> void:
 	if stat != StatId.MOVE_SPEED:
 		return
-	var base := stats.get_base(StatId.MOVE_SPEED)
-	# Slow activo mientras el stat quede por debajo del base.
-	_set_frost_tint(value < base and not is_equal_approx(value, base))
+	_update_slow_visuals()
 
-func _set_frost_tint(active: bool) -> void:
-	if active == _frosted or _model == null:
+## Giro y flotación gravitacional del anillo mientras el Vórtice esté activo.
+func _process(delta: float) -> void:
+	if _gravity_ring == null or not is_instance_valid(_gravity_ring) or not _gravity_ring.visible:
 		return
-	_frosted = active
-	var overlay := _get_frost_overlay() if active else null
-	for child in _model.find_children("*", "MeshInstance3D", true, false):
-		var mesh := child as MeshInstance3D
-		if mesh != null:
-			mesh.material_overlay = overlay
+	_gravity_ring_time += delta
+	_gravity_ring.rotate_y(delta * 5.5)
+	_gravity_ring.position.y = _gravity_ring_base_y + sin(_gravity_ring_time * 4.2) * 0.08
+
+## Elige overlay y anillo según las fuentes activas: escarcha, gravedad o ambas.
+func _update_slow_visuals() -> void:
+	var has_frost := stats.has_source(&"frost_slow")
+	var has_gravity := stats.has_source(&"gravity_slow")
+	# Cualquier otra ralentización genérica se pinta como escarcha.
+	if is_slowed() and not has_frost and not has_gravity:
+		has_frost = true
+	_frosted = has_frost or has_gravity
+	var overlay: StandardMaterial3D = null
+	if has_frost and has_gravity:
+		overlay = _get_mixed_overlay()
+	elif has_gravity:
+		overlay = _get_gravity_overlay()
+	elif has_frost:
+		overlay = _get_frost_overlay()
+	if _model != null:
+		for child in _model.find_children("*", "MeshInstance3D", true, false):
+			var mesh := child as MeshInstance3D
+			if mesh != null:
+				mesh.material_overlay = overlay
+	_update_gravity_ring(has_gravity)
+
+func _update_gravity_ring(active: bool) -> void:
+	if active:
+		if _gravity_ring == null or not is_instance_valid(_gravity_ring):
+			_gravity_ring = _create_gravity_ring()
+			add_child(_gravity_ring)
+			_gravity_ring_time = 0.0
+		_gravity_ring.visible = true
+	elif _gravity_ring != null and is_instance_valid(_gravity_ring):
+		_gravity_ring.visible = false
+
+func _create_gravity_ring() -> MeshInstance3D:
+	var ring := MeshInstance3D.new()
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var scale_mult := data.scale_multiplier if data != null else 1.0
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.42 * scale_mult
+	torus.outer_radius = 0.50 * scale_mult
+	torus.rings = 24
+	torus.ring_segments = 6
+	ring.mesh = torus
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(0.68, 0.30, 1.0, 0.72)
+	mat.emission_enabled = true
+	mat.emission = Color(0.62, 0.24, 1.0)
+	mat.emission_energy_multiplier = 2.2
+	ring.material_override = mat
+	ring.rotation = Vector3(0.35, 0.0, 0.22)
+	_gravity_ring_base_y = 0.85 * scale_mult
+	ring.position = Vector3(0.0, _gravity_ring_base_y, 0.0)
+	return ring
 
 static func _get_frost_overlay() -> StandardMaterial3D:
 	if _frost_overlay != null:
@@ -407,3 +471,29 @@ static func _get_frost_overlay() -> StandardMaterial3D:
 	mat.emission_energy_multiplier = 0.8
 	_frost_overlay = mat
 	return _frost_overlay
+
+static func _get_gravity_overlay() -> StandardMaterial3D:
+	if _gravity_overlay != null:
+		return _gravity_overlay
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.68, 0.30, 1.0, 0.42)
+	mat.emission_enabled = true
+	mat.emission = Color(0.62, 0.24, 1.0)
+	mat.emission_energy_multiplier = 1.4
+	_gravity_overlay = mat
+	return _gravity_overlay
+
+static func _get_mixed_overlay() -> StandardMaterial3D:
+	if _mixed_overlay != null:
+		return _mixed_overlay
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.55, 0.45, 1.0, 0.42)
+	mat.emission_enabled = true
+	mat.emission = Color(0.5, 0.38, 1.0)
+	mat.emission_energy_multiplier = 1.1
+	_mixed_overlay = mat
+	return _mixed_overlay

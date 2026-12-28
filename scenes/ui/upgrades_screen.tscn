@@ -29,50 +29,44 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 24
+theme_override_constants/margin_left = 22
 theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 24
+theme_override_constants/margin_right = 22
 theme_override_constants/margin_bottom = 20
 
-[node name="Center" type="CenterContainer" parent="Margin"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="Panel" type="PanelContainer" parent="Margin/Center"]
-custom_minimum_size = Vector2(1232, 680)
+[node name="Panel" type="PanelContainer" parent="Margin"]
 layout_mode = 2
 theme_type_variation = &"CardPanel"
 
-[node name="VBox" type="VBoxContainer" parent="Margin/Center/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Header" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
+[node name="VBox" type="VBoxContainer" parent="Margin/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="HeaderBackButton" type="Button" parent="Margin/Center/Panel/VBox/Header"]
+[node name="Header" type="HBoxContainer" parent="Margin/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderBackButton" type="Button" parent="Margin/Panel/VBox/Header"]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"GhostButton"
 theme_override_font_sizes/font_size = 24
 tooltip_text = "Volver"
-text = "‹"
+text = "←"
 
-[node name="Title" type="Label" parent="Margin/Center/Panel/VBox/Header"]
+[node name="Title" type="Label" parent="Margin/Panel/VBox/Header"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 theme_override_font_sizes/font_size = 28
-text = "ÁRBOL DE HABILIDADES"
+text = "Árbol de Mejoras"
 
-[node name="Spacer" type="Control" parent="Margin/Center/Panel/VBox/Header"]
+[node name="Spacer" type="Control" parent="Margin/Panel/VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="ResetButton" type="Button" parent="Margin/Center/Panel/VBox/Header"]
+[node name="ResetButton" type="Button" parent="Margin/Panel/VBox/Header"]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_vertical = 4
@@ -80,124 +74,178 @@ theme_type_variation = &"GhostButton"
 tooltip_text = "Devuelve todas las gemas gastadas en mejoras y reinicia el árbol (gratis). No borra torres desbloqueadas."
 text = "Reiniciar árbol"
 
-[node name="GemsPill" type="PanelContainer" parent="Margin/Center/Panel/VBox/Header"]
+[node name="GemsPill" type="PanelContainer" parent="Margin/Panel/VBox/Header"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="Margin/Center/Panel/VBox/Header/GemsPill"]
+[node name="HBox" type="HBoxContainer" parent="Margin/Panel/VBox/Header/GemsPill"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="GemsIcon" type="TextureRect" parent="Margin/Center/Panel/VBox/Header/GemsPill/HBox"]
+[node name="GemsIcon" type="TextureRect" parent="Margin/Panel/VBox/Header/GemsPill/HBox"]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 texture = ExtResource("2_gems")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GemsLabel" type="Label" parent="Margin/Center/Panel/VBox/Header/GemsPill/HBox"]
+[node name="GemsLabel" type="Label" parent="Margin/Panel/VBox/Header/GemsPill/HBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "0"
 vertical_alignment = 1
 
-[node name="Tabs" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
+[node name="NavBar" type="HBoxContainer" parent="Margin/Panel/VBox"]
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="SkillsTab" type="Button" parent="Margin/Center/Panel/VBox/Tabs"]
-custom_minimum_size = Vector2(0, 44)
+[node name="SectorGeneral" type="Button" parent="Margin/Panel/VBox/NavBar"]
+custom_minimum_size = Vector2(112, 36)
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 2.0
-theme_type_variation = &"PrimaryFlatButton"
-theme_override_font_sizes/font_size = 18
-text = "Habilidades"
-
-[node name="TowersTab" type="Button" parent="Margin/Center/Panel/VBox/Tabs"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.0
 theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 18
-text = "Torres"
+theme_override_font_sizes/font_size = 16
+text = "General"
 
-[node name="Content" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
+[node name="SectorTiradores" type="Button" parent="Margin/Panel/VBox/NavBar"]
+custom_minimum_size = Vector2(112, 36)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "Tiradores"
+
+[node name="SectorArtilleria" type="Button" parent="Margin/Panel/VBox/NavBar"]
+custom_minimum_size = Vector2(112, 36)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "Artillería"
+
+[node name="SectorElemental" type="Button" parent="Margin/Panel/VBox/NavBar"]
+custom_minimum_size = Vector2(112, 36)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "Elemental"
+
+[node name="SectorTactico" type="Button" parent="Margin/Panel/VBox/NavBar"]
+custom_minimum_size = Vector2(112, 36)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "Táctico"
+
+[node name="SectorTodo" type="Button" parent="Margin/Panel/VBox/NavBar"]
+custom_minimum_size = Vector2(84, 36)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "Todo"
+
+[node name="Spacer" type="Control" parent="Margin/Panel/VBox/NavBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SummaryLabel" type="Label" parent="Margin/Panel/VBox/NavBar"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.714, 0.761, 0.831, 1)
+theme_override_font_sizes/font_size = 15
+text = "Torres: 0/9 · Mejoras: 0/0"
+
+[node name="Content" type="HBoxContainer" parent="Margin/Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="MainColumn" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content"]
+[node name="TreeViewport" type="Control" parent="Margin/Panel/VBox/Content"]
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+mouse_filter = 0
 
-[node name="SkillsPage" type="Control" parent="Margin/Center/Panel/VBox/Content/MainColumn"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="TreeArea" type="Control" parent="Margin/Center/Panel/VBox/Content/MainColumn/SkillsPage"]
+[node name="Backdrop" type="ColorRect" parent="Margin/Panel/VBox/Content/TreeViewport"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = 18.0
-offset_right = -20.0
-offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0431373, 0.054902, 0.0784314, 1)
 
-[node name="TowersPage" type="ScrollContainer" parent="Margin/Center/Panel/VBox/Content/MainColumn"]
-visible = false
+[node name="TreeCanvas" type="Control" parent="Margin/Panel/VBox/Content/TreeViewport"]
+layout_mode = 0
+offset_right = 10.0
+offset_bottom = 10.0
+mouse_filter = 2
+
+[node name="ZoomControls" type="HBoxContainer" parent="Margin/Panel/VBox/Content/TreeViewport"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -172.0
+offset_top = -52.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="ZoomOut" type="Button" parent="Margin/Panel/VBox/Content/TreeViewport/ZoomControls"]
+custom_minimum_size = Vector2(44, 40)
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 22
+tooltip_text = "Alejar"
+text = "−"
 
-[node name="TowersList" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/MainColumn/TowersPage"]
+[node name="ZoomReset" type="Button" parent="Margin/Panel/VBox/Content/TreeViewport/ZoomControls"]
+custom_minimum_size = Vector2(64, 40)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 15
+tooltip_text = "Centrar constelación"
+text = "100%"
 
-[node name="Inspector" type="PanelContainer" parent="Margin/Center/Panel/VBox/Content"]
-custom_minimum_size = Vector2(340, 0)
+[node name="ZoomIn" type="Button" parent="Margin/Panel/VBox/Content/TreeViewport/ZoomControls"]
+custom_minimum_size = Vector2(44, 40)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 22
+tooltip_text = "Acercar"
+text = "+"
+
+[node name="Inspector" type="PanelContainer" parent="Margin/Panel/VBox/Content"]
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 theme_type_variation = &"CardPanel"
 clip_contents = true
 
-[node name="InspectorLayout" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/Inspector"]
+[node name="InspectorLayout" type="VBoxContainer" parent="Margin/Panel/VBox/Content/Inspector"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="InspectorScroll" type="ScrollContainer" parent="Margin/Center/Panel/VBox/Content/Inspector/InspectorLayout"]
+[node name="InspectorScroll" type="ScrollContainer" parent="Margin/Panel/VBox/Content/Inspector/InspectorLayout"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="InspectorBox" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/Inspector/InspectorLayout/InspectorScroll"]
+[node name="InspectorBox" type="VBoxContainer" parent="Margin/Panel/VBox/Content/Inspector/InspectorLayout/InspectorScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
-[node name="InspectorFooter" type="VBoxContainer" parent="Margin/Center/Panel/VBox/Content/Inspector/InspectorLayout"]
+[node name="InspectorFooter" type="VBoxContainer" parent="Margin/Panel/VBox/Content/Inspector/InspectorLayout"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
-
-[node name="Footer" type="HBoxContainer" parent="Margin/Center/Panel/VBox"]
-layout_mode = 2
-alignment = 1
-
-[node name="BackButton" type="Button" parent="Margin/Center/Panel/VBox/Footer"]
-custom_minimum_size = Vector2(180, 40)
-layout_mode = 2
-theme_type_variation = &"GhostButton"
-text = "Volver"

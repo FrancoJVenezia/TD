@@ -14,25 +14,8 @@ const SAVE_VERSION: int = 1
 ## Overrideable en tests para no pisar el save real.
 var save_path: String = "user://save.cfg"
 
-## Los 16 nodos del árbol, ordenados por rama y tier.
-const UPGRADES: Array[UpgradeData] = [
-	preload("res://data/upgrades/enemy_gold.tres"),
-	preload("res://data/upgrades/starting_gold.tres"),
-	preload("res://data/upgrades/wave_interest.tres"),
-	preload("res://data/upgrades/keystone_first_tower_free.tres"),
-	preload("res://data/upgrades/tower_damage.tres"),
-	preload("res://data/upgrades/basic_fire_rate.tres"),
-	preload("res://data/upgrades/tower_range.tres"),
-	preload("res://data/upgrades/keystone_double_shot.tres"),
-	preload("res://data/upgrades/frost_duration.tres"),
-	preload("res://data/upgrades/brittle_slow.tres"),
-	preload("res://data/upgrades/cannon_blast.tres"),
-	preload("res://data/upgrades/keystone_shatter.tres"),
-	preload("res://data/upgrades/base_health.tres"),
-	preload("res://data/upgrades/base_regen.tres"),
-	preload("res://data/upgrades/sell_refund.tres"),
-	preload("res://data/upgrades/keystone_last_stand.tres"),
-]
+## Todos los nodos del árbol unificado (se construyen en _ready).
+var _upgrades: Array[UpgradeData] = []
 
 ## id -> nivel comprado
 var _levels: Dictionary = {}
@@ -43,40 +26,59 @@ var _gems_spent_on_upgrades: int = 0
 
 
 func _ready() -> void:
+	_upgrades = SkillTreeCatalog.build_nodes()
 	load_game()
 
 
 func get_upgrades() -> Array[UpgradeData]:
-	return UPGRADES
+	return _upgrades
 
 
 func get_upgrade(id: StringName) -> UpgradeData:
-	for upgrade in UPGRADES:
+	for upgrade in _upgrades:
 		if upgrade.id == id:
 			return upgrade
 	return null
 
 
-## Nodos de una rama, en el orden en que aparecen en el árbol.
+## Nodos de una rama/sector, en el orden en que aparecen en el árbol.
 func get_branch_upgrades(branch: StringName) -> Array[UpgradeData]:
 	var result: Array[UpgradeData] = []
-	for upgrade in UPGRADES:
+	for upgrade in _upgrades:
 		if upgrade.branch == branch:
 			result.append(upgrade)
 	return result
 
 
+func is_tower_unlock_node(upgrade: UpgradeData) -> bool:
+	return upgrade != null and upgrade.node_kind == UpgradeData.NodeKind.TOWER_UNLOCK \
+		and upgrade.unlocks_tower != null
+
+
 func get_level(id: StringName) -> int:
+	var upgrade := get_upgrade(id)
+	if is_tower_unlock_node(upgrade):
+		return 1 if is_tower_unlocked(upgrade.unlocks_tower) else 0
 	return int(_levels.get(id, 0))
 
 
 func is_maxed(upgrade: UpgradeData) -> bool:
+	if upgrade == null:
+		return false
+	if is_tower_unlock_node(upgrade):
+		return is_tower_unlocked(upgrade.unlocks_tower)
 	return get_level(upgrade.id) >= upgrade.max_level
 
 
 func get_upgrade_cost(id: StringName) -> int:
 	var upgrade := get_upgrade(id)
-	if upgrade == null or is_maxed(upgrade):
+	if upgrade == null:
+		return -1
+	if is_tower_unlock_node(upgrade):
+		if is_tower_unlocked(upgrade.unlocks_tower):
+			return -1
+		return upgrade.unlocks_tower.gems_cost
+	if is_maxed(upgrade):
 		return -1
 	return upgrade.get_cost(get_level(id))
 
@@ -84,7 +86,7 @@ func get_upgrade_cost(id: StringName) -> int:
 ## Puntos invertidos en una rama = suma de niveles comprados en ella.
 func get_branch_points(branch: StringName) -> int:
 	var total := 0
-	for upgrade in UPGRADES:
+	for upgrade in _upgrades:
 		if upgrade.branch == branch:
 			total += get_level(upgrade.id)
 	return total
@@ -103,10 +105,17 @@ func is_node_unlocked(upgrade: UpgradeData) -> bool:
 func can_buy(upgrade: UpgradeData) -> bool:
 	if upgrade == null or is_maxed(upgrade) or not is_node_unlocked(upgrade):
 		return false
-	return Wallet.can_afford(Wallet.GEMS, upgrade.get_cost(get_level(upgrade.id)))
+	var cost := get_upgrade_cost(upgrade.id)
+	if cost < 0:
+		return false
+	return Wallet.can_afford(Wallet.GEMS, cost)
 
 
 func buy(upgrade: UpgradeData) -> bool:
+	if is_tower_unlock_node(upgrade):
+		if not can_buy(upgrade):
+			return false
+		return try_unlock_tower(upgrade.unlocks_tower)
 	if not can_buy(upgrade):
 		return false
 	var cost := upgrade.get_cost(get_level(upgrade.id))
@@ -138,7 +147,9 @@ func respec_all_upgrades() -> int:
 ## Suma exacta de lo que costó cada nivel comprado (para saves viejos sin el campo).
 func _compute_gems_spent() -> int:
 	var total := 0
-	for upgrade in UPGRADES:
+	for upgrade in _upgrades:
+		if is_tower_unlock_node(upgrade):
+			continue
 		var level := get_level(upgrade.id)
 		for i in level:
 			total += upgrade.get_cost(i)
@@ -147,7 +158,7 @@ func _compute_gems_spent() -> int:
 
 func get_effect_level(effect_key: StringName) -> int:
 	var total := 0
-	for upgrade in UPGRADES:
+	for upgrade in _upgrades:
 		if upgrade.effect_key == effect_key:
 			total += get_level(upgrade.id)
 	return total
@@ -160,7 +171,7 @@ func has_effect(effect_key: StringName) -> bool:
 ## Suma de value_per_level × nivel de todos los nodos con ese efecto.
 func _effect_value(effect_key: StringName) -> float:
 	var total := 0.0
-	for upgrade in UPGRADES:
+	for upgrade in _upgrades:
 		if upgrade.effect_key == effect_key:
 			total += upgrade.value_per_level * get_level(upgrade.id)
 	return total
@@ -198,6 +209,42 @@ func get_base_regen_per_5_waves() -> int:
 	return int(round(_effect_value(&"base_regen_waves")))
 
 
+func get_crit_chance() -> float:
+	return clampf(_effect_value(&"crit_chance"), 0.0, 1.0)
+
+
+func get_build_discount_mult() -> float:
+	return clampf(1.0 - _effect_value(&"build_discount"), 0.5, 1.0)
+
+
+func get_tesla_extra_chains() -> int:
+	return int(round(_effect_value(&"tesla_extra_chain")))
+
+
+func get_ballista_extra_pierce() -> int:
+	return int(round(_effect_value(&"ballista_extra_pierce")))
+
+
+func get_mine_gold_mult() -> float:
+	return 1.0 + _effect_value(&"mine_extra_gold")
+
+
+## Cuántos nodos del árbol se pueden comprar ahora mismo con las gemas actuales.
+func count_affordable_nodes() -> int:
+	var total := 0
+	for upgrade in _upgrades:
+		if can_buy(upgrade):
+			total += 1
+	return total
+
+
+func has_affordable_node() -> bool:
+	for upgrade in _upgrades:
+		if can_buy(upgrade):
+			return true
+	return false
+
+
 ## Una torre está disponible si viene desbloqueada por defecto o se compró.
 func is_tower_unlocked(tower_data: TowerData) -> bool:
 	if tower_data == null:
@@ -215,6 +262,7 @@ func try_unlock_tower(tower_data: TowerData) -> bool:
 		return false
 	_unlocked_towers.append(tower_data.id)
 	tower_unlocked.emit(tower_data.id)
+	changed.emit()
 	save_game()
 	return true
 
@@ -225,8 +273,11 @@ func get_unlocked_towers() -> Array[StringName]:
 
 ## Aplica al StatBlock los modifiers de las mejoras que correspondan.
 func apply_to_stats(stats: StatBlock, tags: Array[String], target: UpgradeData.Target) -> void:
-	for upgrade in UPGRADES:
+	for upgrade in _upgrades:
 		if upgrade.target != target:
+			continue
+		# Los desbloqueos de torre no modifican stats.
+		if is_tower_unlock_node(upgrade):
 			continue
 		# Los efectos especiales (keystones y similares) no son stats simples.
 		if upgrade.effect_key != &"":
@@ -245,8 +296,10 @@ func apply_to_stats(stats: StatBlock, tags: Array[String], target: UpgradeData.T
 
 func get_base_health_bonus() -> int:
 	var total := 0
-	for upgrade in UPGRADES:
+	for upgrade in _upgrades:
 		if upgrade.target != UpgradeData.Target.BASE or upgrade.effect_key != &"":
+			continue
+		if is_tower_unlock_node(upgrade):
 			continue
 		total += int(upgrade.value_per_level * get_level(upgrade.id))
 	return total

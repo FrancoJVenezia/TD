@@ -552,7 +552,7 @@ corner_radius_bottom_left = 10
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hscroll_track"]
 content_margin_top = 3.0
 content_margin_bottom = 3.0
-bg_color = Color(1, 1, 1, 0.04)
+bg_color = Color(1, 1, 1, 0.025)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -561,7 +561,7 @@ corner_radius_bottom_left = 3
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hscroll_grabber"]
 content_margin_top = 3.0
 content_margin_bottom = 3.0
-bg_color = Color(0.949, 0.945, 0.925, 0.3)
+bg_color = Color(0.949, 0.945, 0.925, 0.22)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -570,7 +570,34 @@ corner_radius_bottom_left = 3
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hscroll_grabber_hl"]
 content_margin_top = 3.0
 content_margin_bottom = 3.0
-bg_color = Color(0.949, 0.945, 0.925, 0.58)
+bg_color = Color(0.949, 0.945, 0.925, 0.45)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vscroll_track"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(1, 1, 1, 0.025)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vscroll_grabber"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.949, 0.945, 0.925, 0.22)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vscroll_grabber_hl"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.949, 0.945, 0.925, 0.45)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -669,6 +696,10 @@ HScrollBar/styles/grabber = SubResource("StyleBoxFlat_hscroll_grabber")
 HScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_hscroll_grabber_hl")
 HScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_hscroll_grabber_hl")
 HScrollBar/styles/scroll = SubResource("StyleBoxFlat_hscroll_track")
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_vscroll_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_vscroll_grabber_hl")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_vscroll_grabber_hl")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_vscroll_track")
 HudIconButton/base_type = &"Button"
 HudIconButton/colors/icon_focus_color = Color(1, 1, 1, 1)
 HudIconButton/colors/icon_hover_color = Color(1, 1, 1, 1)

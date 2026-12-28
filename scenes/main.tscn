@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/defeat_screen.tscn" id="2_defeat"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_screen.tscn" id="7_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/upgrades_screen.tscn" id="8_upgrades"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop_3d.tscn" id="9_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/options_screen.tscn" id="10_options"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -35,3 +36,5 @@ process_mode = 3
 [node name="VictoryScreen" parent="UI" instance=ExtResource("3_victory")]
 
 [node name="UpgradesScreen" parent="UI" instance=ExtResource("8_upgrades")]
+
+[node name="OptionsScreen" parent="UI" instance=ExtResource("10_options")]

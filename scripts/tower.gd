@@ -3,6 +3,7 @@ class_name Tower extends Node3D
 const CombatVfx := preload("res://scripts/core/combat_vfx.gd")
 const MODIFIER_TICK_INTERVAL: float = 0.1
 const SELL_RATIO: float = 0.6
+const CHAIN_HOP_DELAY: float = 0.045
 const TOWER_GROUP: StringName = &"towers"
 ## El aura refresca el buff más seguido de lo que dura: si la torre se vende,
 ## el buff expira solo en 0.6 s.
@@ -13,6 +14,9 @@ const AURA_FIRE_RATE_PER_LEVEL: float = 0.10
 ## Margen extra del Area3D: la hitbox del enemigo infla la detección, así que
 ## el área queda como broadphase y el filtro fino (XZ) decide el rango real.
 const RANGE_BROADPHASE_MARGIN: float = 1.0
+const AURA_VISUAL_INTERVAL: float = 2.4
+const CANNONBALL_SCENE: PackedScene = preload("res://assets/sculta/projectiles/cannonball.glb")
+const FLASK_SCENE: PackedScene = preload("res://assets/sculta/projectiles/alchemist_flask.glb")
 
 var data: TowerData
 var level: int = 0
@@ -35,6 +39,9 @@ var _gold_bonus: int = 0
 var _head: Node3D
 var _crystal: Node3D
 var _range_ring: MeshInstance3D
+var _base_model_scale: Vector3 = Vector3.ONE
+var _attack_tween: Tween
+var _aura_visual_elapsed: float = 0.0
 
 @onready var _model: Node3D = $Model
 @onready var _range_area: Area3D = $RangeArea
@@ -44,6 +51,7 @@ var _range_ring: MeshInstance3D
 
 func _ready() -> void:
 	add_to_group(TOWER_GROUP)
+	_base_model_scale = _model.scale
 	if _range_shape.shape is SphereShape3D:
 		_range_shape.shape = _range_shape.shape.duplicate()
 	_range_area.area_entered.connect(_on_range_area_entered)
@@ -62,6 +70,7 @@ func _physics_process(delta: float) -> void:
 	if data != null and data.delivery == TowerData.Delivery.AURA:
 		_tick_aura(delta)
 		_animate_crystal(delta)
+		_tick_aura_visual(delta)
 		return
 	_cooldown -= delta
 	_validate_target()
@@ -86,7 +95,10 @@ func setup(tower_data: TowerData) -> void:
 	stats.set_base(StatId.FIRE_RATE, data.fire_rate)
 	stats.set_base(StatId.RANGE, data.attack_range)
 	stats.set_base(StatId.PROJECTILE_SPEED, data.projectile_speed)
-	MetaProgress.apply_to_stats(stats, data.tags, UpgradeData.Target.TOWER)
+	# Incluye el id de la torre como tag para las mejoras específicas por torre.
+	var tags: Array[String] = data.tags.duplicate()
+	tags.append(String(data.id))
+	MetaProgress.apply_to_stats(stats, tags, UpgradeData.Target.TOWER)
 
 	# Mina Arcana: paga oro al cerrarse cada oleada mientras siga en pie.
 	if data.gold_per_wave > 0:
@@ -255,6 +267,8 @@ func _fire() -> void:
 			if data.projectile_scene == null:
 				push_error("TowerData no tiene una escena de proyectil asignada.")
 				return
+			if _current_target != null:
+				_play_attack_feedback(_current_target.global_position)
 			_launch_projectile(info, _current_target)
 			_maybe_double_shot(info)
 		TowerData.Delivery.INSTANT:
@@ -304,6 +318,10 @@ func _pick_second_target() -> Enemy:
 func _fire_instant(info: DamageInfo) -> void:
 	if _current_target == null:
 		return
+	# Alquimista: lanza un frasco en arco que estalla al impactar.
+	if data != null and data.id == &"alchemist":
+		_fire_alchemist_flask(info)
+		return
 	# Tesla: cadena eléctrica entre enemigos cercanos con daño decreciente.
 	if info.chain_count > 1:
 		_fire_chain(info)
@@ -320,26 +338,51 @@ func _fire_instant(info: DamageInfo) -> void:
 ## Cadena eléctrica: golpea al objetivo y salta al enemigo más cercano al
 ## último impactado, perdiendo un porcentaje de daño en cada salto.
 func _fire_chain(info: DamageInfo) -> void:
-	var hit: Array[Enemy] = []
-	var current: Enemy = _current_target
-	var hop_info := info
+	var arcs_host: Node = _projectiles_root if _projectiles_root != null else get_tree().current_scene
 	var from_pos: Vector3 = $Muzzle.global_position
-	var arcs_host := get_tree().current_scene as Node3D
-	for _hop in maxi(1, info.chain_count):
-		if current == null:
-			break
-		if arcs_host != null:
-			CombatVfx.spawn_lightning_arc(
-				arcs_host,
-				from_pos,
-				current.global_position + Vector3.UP * 0.6,
-				CombatVfx.COLOR_ELECTRIC
-			)
-		_apply_hit(current, hop_info)
-		hit.append(current)
-		from_pos = current.global_position + Vector3.UP * 0.6
-		hop_info = hop_info.copy_with_multiplier(info.chain_falloff)
-		current = _nearest_chain_target(current.global_position, hit, info.chain_radius)
+	if _current_target != null:
+		_play_attack_feedback(_current_target.global_position, 4.2)
+	# Chispas en la bobina al disparar.
+	CombatVfx.spawn_impact_burst(
+		arcs_host, from_pos, CombatVfx.COLOR_ELECTRIC, 10, 1.4, 0.08, 0.3, false
+	)
+	var hit: Array[Enemy] = []
+	var max_hops := maxi(1, info.chain_count)
+	_chain_hop(arcs_host, from_pos, _current_target, info, hit, max_hops - 1)
+
+
+## Ejecuta un salto de la cadena y programa el siguiente con un mini-delay
+## para que el rayo se vea rebotar de enemigo en enemigo.
+func _chain_hop(
+	arcs_host: Node,
+	from_pos: Vector3,
+	target: Enemy,
+	hop_info: DamageInfo,
+	hit: Array[Enemy],
+	remaining_hops: int
+) -> void:
+	if target == null or not is_instance_valid(target) or not target.is_inside_tree():
+		return
+	if not is_instance_valid(target.health) or not target.health.is_alive():
+		return
+	var impact_pos := target.global_position + Vector3.UP * 0.6
+	if arcs_host != null and is_instance_valid(arcs_host) and arcs_host.is_inside_tree():
+		CombatVfx.spawn_lightning_arc(
+			arcs_host, from_pos, impact_pos, CombatVfx.COLOR_ELECTRIC
+		)
+	_apply_hit(target, hop_info)
+	hit.append(target)
+	if remaining_hops <= 0:
+		return
+	var next_info := hop_info.copy_with_multiplier(hop_info.chain_falloff)
+	var radius := hop_info.chain_radius
+	var next_remaining := remaining_hops - 1
+	get_tree().create_timer(CHAIN_HOP_DELAY, false).timeout.connect(func() -> void:
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+		var next_target := _nearest_chain_target(impact_pos, hit, radius)
+		_chain_hop(arcs_host, impact_pos, next_target, next_info, hit, next_remaining)
+	)
 
 
 func _nearest_chain_target(center: Vector3, excluded: Array[Enemy], radius: float) -> Enemy:
@@ -357,15 +400,137 @@ func _nearest_chain_target(center: Vector3, excluded: Array[Enemy], radius: floa
 
 ## Pulso: si tiene splash_radius explota alrededor del objetivo; si no, pulsa todo el rango de la torre.
 func _fire_area_pulse(info: DamageInfo) -> void:
+	# Cañón: lanza una bala de cañón en arco y aplica el AoE al impactar.
+	if data != null and data.id == &"cannon" and _current_target != null:
+		_fire_cannon(info)
+		return
 	if info.splash_radius > 0.0 and _current_target != null:
 		var center := _current_target.global_position
+		_play_attack_feedback(center)
 		for enemy in Enemy.get_alive_in_radius(get_tree(), center, info.splash_radius):
 			_apply_hit(enemy, info)
 		_spawn_pulse_vfx(info, center, info.splash_radius)
+		CombatVfx.spawn_impact_burst(
+			self, center + Vector3.UP * 0.3, _get_attack_color(), 12, 1.6, 0.11
+		)
 		return
+	if _current_target != null:
+		_play_attack_feedback(_current_target.global_position)
 	for enemy in _targetable_enemies():
 		_apply_hit(enemy, info)
-	_spawn_pulse_vfx(info, global_position, stats.get_stat(StatId.RANGE))
+	var pulse_radius := stats.get_stat(StatId.RANGE)
+	_spawn_pulse_vfx(info, global_position, pulse_radius)
+	CombatVfx.spawn_impact_burst(
+		self, global_position + Vector3.UP * 0.8, _get_attack_color(), 12, 1.6, 0.11
+	)
+
+
+## Lanza la bala de cañón en parábola; el daño AoE ocurre al aterrizar.
+func _fire_cannon(info: DamageInfo) -> void:
+	if _current_target == null:
+		return
+	var target_pos := _current_target.global_position
+	_play_attack_feedback(target_pos, 3.4)
+	CombatVfx.spawn_lobbed_projectile(
+		_projectiles_root,
+		CANNONBALL_SCENE,
+		$Muzzle.global_position,
+		target_pos,
+		1.6,
+		0.22,
+		_get_attack_color(),
+		_on_cannon_impact.bind(info, target_pos)
+	)
+
+
+func _on_cannon_impact(info: DamageInfo, target_pos: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	for enemy in Enemy.get_alive_in_radius(get_tree(), target_pos, info.splash_radius):
+		_apply_hit(enemy, info)
+	_spawn_pulse_vfx(info, target_pos, info.splash_radius)
+	CombatVfx.spawn_impact_burst(
+		self, target_pos + Vector3.UP * 0.3, CombatVfx.COLOR_EXPLOSION, 16, 2.0, 0.12, 0.38
+	)
+
+
+## Lanza el frasco del Alquimista en parábola; el splash y DoT se aplican al caer.
+func _fire_alchemist_flask(info: DamageInfo) -> void:
+	if _current_target == null:
+		return
+	var target_pos := _current_target.global_position
+	_play_attack_feedback(target_pos, 3.0)
+	CombatVfx.spawn_lobbed_projectile(
+		_projectiles_root,
+		FLASK_SCENE,
+		$Muzzle.global_position,
+		target_pos,
+		1.35,
+		0.20,
+		_get_attack_color(),
+		_on_flask_impact.bind(info, target_pos)
+	)
+
+
+func _on_flask_impact(info: DamageInfo, target_pos: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var radius := info.splash_radius if info.splash_radius > 0.0 else 1.0
+	for enemy in Enemy.get_alive_in_radius(get_tree(), target_pos, radius):
+		_apply_hit(enemy, info)
+	_spawn_pulse_vfx(info, target_pos, radius)
+	CombatVfx.spawn_impact_burst(
+		self, target_pos + Vector3.UP * 0.3, CombatVfx.COLOR_ACID, 14, 1.8, 0.11, 0.36
+	)
+
+
+## Color característico de ataque por torre.
+func _get_attack_color() -> Color:
+	if data == null:
+		return CombatVfx.COLOR_EXPLOSION
+	match data.id:
+		&"arrow":
+			return Color(1.0, 0.85, 0.35)
+		&"ballista":
+			return Color(0.6, 0.88, 1.0)
+		&"cannon":
+			return Color(1.0, 0.5, 0.18)
+		&"frost":
+			return Color(0.5, 0.9, 1.0)
+		&"alchemist":
+			return Color(0.55, 0.95, 0.35)
+		&"tesla":
+			return Color(0.45, 0.92, 1.0)
+		&"mine":
+			return Color(1.0, 0.8, 0.3)
+		&"vortex":
+			return Color(0.72, 0.45, 1.0)
+		&"support":
+			return Color(1.0, 0.85, 0.45)
+		_:
+			return CombatVfx.COLOR_EXPLOSION
+
+
+## Feedback del disparo: giro direccional, squash & stretch y destello en la boca.
+func _play_attack_feedback(target_pos: Vector3, light_energy: float = 2.8) -> void:
+	if data != null:
+		var is_directional := data.id in [&"arrow", &"ballista", &"cannon", &"alchemist"]
+		if is_directional:
+			var to_target := target_pos - _model.global_position
+			to_target.y = 0.0
+			if to_target.length_squared() > 0.001:
+				_model.rotation.y = atan2(-to_target.x, -to_target.z)
+
+	if _attack_tween != null and _attack_tween.is_valid():
+		_attack_tween.kill()
+	_model.scale = _base_model_scale * Vector3(1.13, 0.87, 1.13)
+	_attack_tween = create_tween()
+	_attack_tween.tween_property(_model, "scale", _base_model_scale, 0.22) \
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
+	CombatVfx.spawn_muzzle_flash(
+		self, $Muzzle.global_position, _get_attack_color(), 0.28, light_energy
+	)
 
 
 func _apply_hit(enemy: Enemy, info: DamageInfo) -> void:
@@ -378,6 +543,10 @@ func _is_alive_enemy(enemy: Enemy) -> bool:
 
 
 func _spawn_pulse_vfx(info: DamageInfo, center: Vector3, radius: float) -> void:
+	# Vórtice: implosión gravitatoria en vez del pulso expansivo normal.
+	if data != null and data.id == &"vortex":
+		CombatVfx.spawn_vortex_implosion(self, center, radius, CombatVfx.COLOR_GRAVITY)
+		return
 	CombatVfx.spawn_pulse(self, center, radius, _vfx_color(info))
 
 
@@ -403,7 +572,9 @@ func _vfx_color(info: DamageInfo) -> Color:
 func _on_wave_cleared(_index: int) -> void:
 	if data == null:
 		return
-	var amount := data.gold_per_wave + _gold_bonus
+	var amount := int(round(
+		float(data.gold_per_wave + _gold_bonus) * MetaProgress.get_mine_gold_mult()
+	))
 	if amount <= 0:
 		return
 	Wallet.add(Wallet.GOLD, amount)
@@ -417,6 +588,24 @@ func _tick_aura(delta: float) -> void:
 	while _aura_tick_elapsed >= AURA_TICK_INTERVAL:
 		_aura_tick_elapsed -= AURA_TICK_INTERVAL
 		_apply_aura()
+
+
+## Pulso visual suave periódico para que se note la torre de soporte activa.
+func _tick_aura_visual(delta: float) -> void:
+	_aura_visual_elapsed += delta
+	if _aura_visual_elapsed < AURA_VISUAL_INTERVAL:
+		return
+	_aura_visual_elapsed = 0.0
+	var color := _get_attack_color()
+	CombatVfx.spawn_muzzle_flash(self, $Muzzle.global_position, color, 0.22, 1.2, 0.35)
+	var subtle := Color(color.r, color.g, color.b, 0.5)
+	CombatVfx.spawn_pulse(
+		self,
+		global_position + Vector3.UP * 0.15,
+		stats.get_stat(StatId.RANGE) * 0.6,
+		subtle,
+		0.8
+	)
 
 
 ## Refresca buffs temporales sobre las torres no-AURA dentro del rango.
@@ -453,12 +642,19 @@ func _animate_crystal(delta: float) -> void:
 func _build_damage() -> DamageInfo:
 	var info := DamageInfo.new()
 	info.amount = stats.get_stat(StatId.DAMAGE)
+	# Árbol de Habilidades: golpe crítico (x1.75).
+	if randf() < MetaProgress.get_crit_chance():
+		info.amount *= 1.75
 	info.source_tags = data.tags
 	# Árbol de Habilidades: radio de explosión ampliado.
 	info.splash_radius = data.splash_radius * MetaProgress.get_splash_radius_mult()
 	info.pierce = data.pierce_count + _pierce_bonus
+	if data.id == &"ballista":
+		info.pierce += MetaProgress.get_ballista_extra_pierce()
 	info.armor_pierce = data.armor_pierce
 	info.chain_count = data.chain_count + _chain_bonus
+	if info.chain_count > 0:
+		info.chain_count += MetaProgress.get_tesla_extra_chains()
 	info.chain_radius = data.chain_radius
 	info.chain_falloff = data.chain_falloff
 	info.dot_dps = data.dot_dps * _dot_mult

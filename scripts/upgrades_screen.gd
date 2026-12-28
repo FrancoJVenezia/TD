@@ -1,105 +1,500 @@
 class_name UpgradesScreen extends Control
 
-## Árbol de Habilidades permanente ("Consejo de Torres") y desbloqueo de torres.
-## Reacciona por señales a Wallet y MetaProgress.
+## Árbol de Mejoras y Torres unificado (F3B / F9.3).
+## Constelación radial estilo Path of Exile: pan con inercia, zoom con rueda/pinch/botones
+## e inspector lateral. Sin scrollbars.
 
 signal back_pressed
 
-## Líneas conectoras del árbol, dibujadas con _draw().
+## Fondo cósmico, anillos, núcleo y conexiones, dibujados con _draw() en coordenadas del lienzo.
 class TreeLines extends Control:
-	const LINE_UNLOCKED: Color = Color("#28C76F")
-	const LINE_LOCKED: Color = Color("#4A5260")
+	const LINE_GOLD: Color = Color("#F0C66B")
+	const LINE_EMERALD: Color = Color("#28C76F")
+	const LINE_LOCKED: Color = Color("#2A3345")
+	const RING_COLOR: Color = Color(0.35, 0.45, 0.62, 0.14)
+	const RING_RADII: Array[float] = [195.0, 365.0, 540.0, 705.0]
 
 	var connections: Array[Dictionary] = []
+	var root_links: Array[Vector2] = []
+	var sector_labels: Array[Dictionary] = []
+	var _stars: Array[Dictionary] = []
+
+	func _ready() -> void:
+		_build_stars()
+
+	## Estrellas decorativas deterministas alrededor de la constelación.
+	func _build_stars() -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 0x5CA1AB
+		_stars.clear()
+		for i in 160:
+			var angle := rng.randf_range(0.0, TAU)
+			var radius := rng.randf_range(120.0, 1180.0)
+			_stars.append({
+				"pos": Vector2.from_angle(angle) * radius,
+				"r": rng.randf_range(0.8, 2.1),
+				"a": rng.randf_range(0.06, 0.28),
+				"gold": rng.randf() > 0.72,
+			})
 
 	func _draw() -> void:
+		var font := get_theme_default_font()
+		# Estrellas lejanas.
+		for star in _stars:
+			var sp: Vector2 = star["pos"]
+			var tint := Color(0.95, 0.86, 0.62) if bool(star["gold"]) else Color(0.72, 0.82, 1.0)
+			tint.a = float(star["a"])
+			draw_circle(sp, float(star["r"]), tint)
+		# Anillos del astrolabio.
+		for ring_r in RING_RADII:
+			draw_arc(Vector2.ZERO, ring_r, 0.0, TAU, 128, RING_COLOR, 1.4, true)
+		# Núcleo central: medallón con doble anillo dorado.
+		var gold := LINE_GOLD
+		draw_circle(Vector2.ZERO, 64.0, Color(gold.r, gold.g, gold.b, 0.05))
+		draw_circle(Vector2.ZERO, 44.0, Color(gold.r, gold.g, gold.b, 0.08))
+		draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 64, Color(gold.r, gold.g, gold.b, 0.75), 2.6, true)
+		draw_arc(Vector2.ZERO, 23.0, 0.0, TAU, 48, Color(1.0, 0.92, 0.70, 0.52), 1.8, true)
+		draw_circle(Vector2.ZERO, 15.0, Color("#1A2030"))
+		draw_arc(Vector2.ZERO, 15.0, 0.0, TAU, 32, Color(gold.r, gold.g, gold.b, 0.9), 2.0, true)
+		draw_circle(Vector2.ZERO, 5.0, Color(1.0, 0.93, 0.72, 0.95))
+		# Líneas radiales suaves del núcleo a los nodos raíz.
+		for root_pos in root_links:
+			draw_line(Vector2.ZERO, root_pos, Color(gold.r, gold.g, gold.b, 0.22), 2.2, true)
+		# Conexiones entre prerequisitos y nodos hijos.
 		for connection in connections:
 			var from: Vector2 = connection.get("from", Vector2.ZERO)
 			var to: Vector2 = connection.get("to", Vector2.ZERO)
-			var unlocked: bool = connection.get("unlocked", false)
-			var color := LINE_UNLOCKED if unlocked else LINE_LOCKED
-			draw_line(from, to, color, 3.0, true)
-			draw_circle(from, 3.5, color)
-			draw_circle(to, 3.5, color)
+			var prereq_owned: bool = connection.get("prereq_owned", false)
+			var both_owned: bool = connection.get("both_owned", false)
+			if both_owned:
+				draw_line(from, to, Color(gold.r, gold.g, gold.b, 0.16), 7.0, true)
+				draw_line(from, to, gold, 3.0, true)
+			elif prereq_owned:
+				draw_line(from, to, Color(gold.r, gold.g, gold.b, 0.10), 7.0, true)
+				draw_line(from, to, LINE_EMERALD, 3.0, true)
+			else:
+				draw_line(from, to, LINE_LOCKED, 2.0, true)
+		# Etiquetas flotantes de sector, lejos de cualquier nodo.
+		for sector in sector_labels:
+			var pos: Vector2 = sector["pos"]
+			var color: Color = sector["color"]
+			var text := String(sector["label"])
+			var font_size := 22
+			var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
+			draw_string(
+				font,
+				pos - Vector2(text_size.x * 0.5, 0.0),
+				text,
+				HORIZONTAL_ALIGNMENT_LEFT,
+				-1.0,
+				font_size,
+				Color(color.r, color.g, color.b, 0.50)
+			)
+
 
 const ICON_GEMS: Texture2D = preload("res://assets/ui/icons/icon_gems.png")
+const CURSOR_GRAB_TEXTURE: Texture2D = preload("res://assets/ui/icons/cursor_grab.svg")
+const CURSOR_HOTSPOT: Vector2 = Vector2(16, 16)
 
-## Torres que se compran con gemas. Se listan solo si no vienen desbloqueadas.
-const SHOP_TOWERS: Array[TowerData] = [
-	preload("res://data/towers/support_tower.tres"),
-	preload("res://data/towers/alchemist_tower.tres"),
-	preload("res://data/towers/tesla_tower.tres"),
-	preload("res://data/towers/ballista_tower.tres"),
-	preload("res://data/towers/mine_tower.tres"),
-	preload("res://data/towers/vortex_tower.tres"),
+const SECTORS: Array[Dictionary] = [
+	{
+		"key": &"general",
+		"label": "GENERAL",
+		"color": Color("#4FA8D8"),
+		"label_angle": -90.0,
+		"label_radius": 900.0,
+	},
+	{
+		"key": &"tiradores",
+		"label": "TIRADORES",
+		"color": Color("#28C76F"),
+		"label_angle": -155.0,
+		"label_radius": 950.0,
+	},
+	{
+		"key": &"artilleria",
+		"label": "ARTILLERÍA",
+		"color": Color("#E0A44A"),
+		"label_angle": 124.0,
+		"label_radius": 880.0,
+	},
+	{
+		"key": &"elemental",
+		"label": "ELEMENTAL",
+		"color": Color("#A77BFF"),
+		"label_angle": -13.0,
+		"label_radius": 980.0,
+	},
+	{
+		"key": &"tactico",
+		"label": "TÁCTICO",
+		"color": Color("#4FD6E8"),
+		"label_angle": 56.0,
+		"label_radius": 880.0,
+	},
 ]
 
-const BRANCH_ORDER: Array[StringName] = [&"economia", &"arsenal", &"elementos", &"fortaleza"]
-const BRANCH_NAMES: Dictionary = {
-	&"economia": "Economía",
-	&"arsenal": "Arsenal",
-	&"elementos": "Elementos",
-	&"fortaleza": "Fortaleza",
+const SECTOR_NAMES: Dictionary = {
+	&"general": "General",
+	&"tiradores": "Tiradores",
+	&"artilleria": "Artillería",
+	&"elemental": "Elemental",
+	&"tactico": "Táctico",
 }
 
-const NODE_SIZE: float = 62.0
-const NODE_BADGE_HEIGHT: float = 24.0
-const COLUMN_GAP: float = 6.0
-const ROW_Y: Array[float] = [64.0, 192.0, 320.0]
-const TREE_FALLBACK_WIDTH: float = 852.0
-const TAB_ANIM_DURATION: float = 0.25
+const ROOT_IDS: Array[StringName] = [
+	&"enemy_gold",
+	&"base_health",
+	&"tower_arrow",
+	&"tower_cannon",
+	&"tower_frost",
+	&"tower_damage",
+]
+
+const INITIAL_ZOOM: float = 0.56
+const ALL_ZOOM: float = 0.52
+const SECTOR_ZOOM: float = 0.78
+const MIN_ZOOM: float = 0.36
+const MAX_ZOOM: float = 1.45
+const ZOOM_STEP: float = 1.12
+const DRAG_THRESHOLD: float = 6.0
+const INERTIA_DECAY: float = 6.5
+const VIEW_TWEEN_DURATION: float = 0.5
+const PAN_MARGIN: float = 520.0
+
+const NODE_SIZE_TOWER: float = 86.0
+const NODE_SIZE_KEYSTONE: float = 74.0
+const NODE_SIZE_DEFAULT: float = 58.0
+const ICON_SIZE_TOWER: float = 46.0
+const ICON_SIZE_KEYSTONE: float = 38.0
+const ICON_SIZE_DEFAULT: float = 30.0
+const PILL_HEIGHT: float = 22.0
 
 const COLOR_EMERALD: Color = Color("#28C76F")
 const COLOR_GOLD: Color = Color("#F0C66B")
 const COLOR_STEEL: Color = Color("#4A5260")
 const COLOR_TEXT_DIM: Color = Color("#B6C2D4")
 const COLOR_TEXT_MUTED: Color = Color("#6A7280")
-const COLOR_NODE_BG: Color = Color("#17191E")
-const COLOR_NODE_BG_UNLOCKED: Color = Color("#14241B")
-const COLOR_NODE_BG_OWNED: Color = Color("#1C3A2A")
+const COLOR_NODE_BG: Color = Color("#131822")
+const COLOR_NODE_BG_UNLOCKED: Color = Color("#14201C")
+const COLOR_NODE_BG_OWNED: Color = Color("#16261F")
 const COLOR_AMBER: Color = Color("#E0A44A")
+const COLOR_VIOLET: Color = Color("#A77BFF")
+const COLOR_CYAN: Color = Color("#4FD6E8")
 const COLOR_PANEL_SLATE: Color = Color("#141922")
+const COLOR_SELECTED: Color = Color("#FFF4D6")
+const COLOR_PILL_BG: Color = Color("#0E131B")
+const COLOR_PILL_LOCKED_BORDER: Color = Color("#3A4558")
 
-@onready var _gems_pill: Control = $Margin/Center/Panel/VBox/Header/GemsPill
-@onready var _gems_label: Label = $Margin/Center/Panel/VBox/Header/GemsPill/HBox/GemsLabel
-@onready var _header_back_button: Button = $Margin/Center/Panel/VBox/Header/HeaderBackButton
-@onready var _skills_tab: Button = $Margin/Center/Panel/VBox/Tabs/SkillsTab
-@onready var _towers_tab: Button = $Margin/Center/Panel/VBox/Tabs/TowersTab
-@onready var _reset_button: Button = $Margin/Center/Panel/VBox/Header/ResetButton
-@onready var _skills_page: Control = $Margin/Center/Panel/VBox/Content/MainColumn/SkillsPage
-@onready var _tree_area: Control = $Margin/Center/Panel/VBox/Content/MainColumn/SkillsPage/TreeArea
-@onready var _towers_page: ScrollContainer = $Margin/Center/Panel/VBox/Content/MainColumn/TowersPage
-@onready var _towers_list: VBoxContainer = $Margin/Center/Panel/VBox/Content/MainColumn/TowersPage/TowersList
-@onready var _inspector: PanelContainer = $Margin/Center/Panel/VBox/Content/Inspector
-@onready var _inspector_box: VBoxContainer = $Margin/Center/Panel/VBox/Content/Inspector/InspectorLayout/InspectorScroll/InspectorBox
-@onready var _inspector_footer: VBoxContainer = $Margin/Center/Panel/VBox/Content/Inspector/InspectorLayout/InspectorFooter
-@onready var _back_button: Button = $Margin/Center/Panel/VBox/Footer/BackButton
+static var _drag_cursor_ready: bool = false
+
+@onready var _gems_pill: Control = $Margin/Panel/VBox/Header/GemsPill
+@onready var _gems_label: Label = $Margin/Panel/VBox/Header/GemsPill/HBox/GemsLabel
+@onready var _header_back_button: Button = $Margin/Panel/VBox/Header/HeaderBackButton
+@onready var _reset_button: Button = $Margin/Panel/VBox/Header/ResetButton
+@onready var _summary_label: Label = $Margin/Panel/VBox/NavBar/SummaryLabel
+@onready var _tree_viewport: Control = $Margin/Panel/VBox/Content/TreeViewport
+@onready var _tree_canvas: Control = $Margin/Panel/VBox/Content/TreeViewport/TreeCanvas
+@onready var _zoom_out_button: Button = $Margin/Panel/VBox/Content/TreeViewport/ZoomControls/ZoomOut
+@onready var _zoom_reset_button: Button = $Margin/Panel/VBox/Content/TreeViewport/ZoomControls/ZoomReset
+@onready var _zoom_in_button: Button = $Margin/Panel/VBox/Content/TreeViewport/ZoomControls/ZoomIn
+@onready var _inspector_scroll: ScrollContainer = $Margin/Panel/VBox/Content/Inspector/InspectorLayout/InspectorScroll
+@onready var _inspector_box: VBoxContainer = $Margin/Panel/VBox/Content/Inspector/InspectorLayout/InspectorScroll/InspectorBox
+@onready var _inspector_footer: VBoxContainer = $Margin/Panel/VBox/Content/Inspector/InspectorLayout/InspectorFooter
 
 var _lines: TreeLines
-var _tab_tween: Tween
+var _view_tween: Tween
 var _selected_id: StringName = &""
-var _showing_towers: bool = false
-var _rebuilding_tree: bool = false
-## id -> botón/etiqueta de cada nodo, para re-estilar sin reconstruir el árbol.
+var _rebuilt_once: bool = false
+## id -> botón / pill / etiqueta de estado de cada nodo.
 var _node_buttons: Dictionary = {}
-var _node_badges: Dictionary = {}
+var _node_pills: Dictionary = {}
+var _node_pill_labels: Dictionary = {}
+var _node_pill_styles: Dictionary = {}
+var _node_pill_borders: Dictionary = {}
+var _sector_buttons: Dictionary = {}
 var _last_click_id: StringName = &""
 var _last_click_msec: int = 0
+
+## Pulso suave de los nodos comprables ahora mismo.
+var _pulse_time: float = 0.0
+var _pulse_styles: Array[Dictionary] = []
+
+## Vista (pan + zoom) del lienzo.
+var _zoom: float = INITIAL_ZOOM
+var _pan: Vector2 = Vector2.ZERO
+var _last_view_size: Vector2 = Vector2.ZERO
+
+## Arrastre del lienzo (mouse o táctil).
+var _pressing: bool = false
+var _dragging: bool = false
+var _suppress_click: bool = false
+var _press_pos: Vector2 = Vector2.ZERO
+var _last_pos: Vector2 = Vector2.ZERO
+var _velocity: Vector2 = Vector2.ZERO
+var _touch_index: int = -1
 
 
 func _ready() -> void:
 	visible = false
-	_back_button.pressed.connect(func() -> void: back_pressed.emit())
 	_header_back_button.pressed.connect(func() -> void: back_pressed.emit())
 	_reset_button.pressed.connect(_on_reset_pressed)
-	_skills_tab.pressed.connect(_show_tab.bind(false, true))
-	_towers_tab.pressed.connect(_show_tab.bind(true, true))
-	_tree_area.resized.connect(_on_tree_area_resized)
+	_zoom_out_button.pressed.connect(_on_zoom_button_pressed.bind(0.90))
+	_zoom_in_button.pressed.connect(_on_zoom_button_pressed.bind(1.12))
+	_zoom_reset_button.pressed.connect(_on_zoom_reset_pressed)
+
+	_sector_buttons = {
+		&"general": $Margin/Panel/VBox/NavBar/SectorGeneral,
+		&"tiradores": $Margin/Panel/VBox/NavBar/SectorTiradores,
+		&"artilleria": $Margin/Panel/VBox/NavBar/SectorArtilleria,
+		&"elemental": $Margin/Panel/VBox/NavBar/SectorElemental,
+		&"tactico": $Margin/Panel/VBox/NavBar/SectorTactico,
+		&"all": $Margin/Panel/VBox/NavBar/SectorTodo,
+	}
+	for sector_key in _sector_buttons:
+		var sector_button: Button = _sector_buttons[sector_key]
+		sector_button.pressed.connect(_on_sector_pressed.bind(sector_key))
+
+	DragScroll.attach(_inspector_scroll, false, true, false)
+	_tree_viewport.resized.connect(_on_viewport_resized)
 	Wallet.balance_changed.connect(_on_balance_changed)
-	MetaProgress.tower_unlocked.connect(_on_tower_unlocked)
 	MetaProgress.changed.connect(_on_progress_changed)
 	_update_gems_label()
-	_show_tab(false, false)
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		if _pressing or _dragging:
+			_stop_dragging()
+		return
+	if event is InputEventMagnifyGesture:
+		var gesture := event as InputEventMagnifyGesture
+		_apply_zoom(_zoom * gesture.factor, _tree_viewport.size * 0.5)
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton:
+		_handle_mouse_button(event as InputEventMouseButton)
+	elif event is InputEventMouseMotion and _pressing:
+		_handle_drag_motion((event as InputEventMouseMotion).position, get_process_delta_time())
+	elif event is InputEventScreenTouch:
+		_handle_screen_touch(event as InputEventScreenTouch)
+	elif event is InputEventScreenDrag and _touch_index == (event as InputEventScreenDrag).index and _pressing:
+		var drag := event as InputEventScreenDrag
+		_handle_drag_motion(drag.position, get_process_delta_time())
+
+
+func _handle_mouse_button(mouse_button: InputEventMouseButton) -> void:
+	var local_rect := _tree_viewport.get_global_rect()
+	if (
+		mouse_button.button_index == MOUSE_BUTTON_WHEEL_UP
+		or mouse_button.button_index == MOUSE_BUTTON_WHEEL_DOWN
+	):
+		if mouse_button.pressed and local_rect.has_point(mouse_button.position):
+			var local_pos := mouse_button.position - local_rect.position
+			var factor := ZOOM_STEP if mouse_button.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / ZOOM_STEP
+			_apply_zoom(_zoom * factor, local_pos)
+			get_viewport().set_input_as_handled()
+		return
+	if (
+		mouse_button.button_index != MOUSE_BUTTON_LEFT
+		and mouse_button.button_index != MOUSE_BUTTON_MIDDLE
+	):
+		return
+	if mouse_button.pressed:
+		if local_rect.has_point(mouse_button.position):
+			_pressing = true
+			_dragging = false
+			_suppress_click = false
+			_press_pos = mouse_button.position
+			_last_pos = mouse_button.position
+			_velocity = Vector2.ZERO
+			_kill_view_tween()
+	elif _pressing and _touch_index == -1:
+		var was_dragging := _dragging
+		_end_press()
+		if was_dragging:
+			_suppress_click = true
+			get_viewport().set_input_as_handled()
+
+
+func _handle_screen_touch(touch: InputEventScreenTouch) -> void:
+	if touch.pressed:
+		if _touch_index == -1 and _tree_viewport.get_global_rect().has_point(touch.position):
+			_touch_index = touch.index
+			_pressing = true
+			_dragging = false
+			_suppress_click = false
+			_press_pos = touch.position
+			_last_pos = touch.position
+			_velocity = Vector2.ZERO
+			_kill_view_tween()
+	elif touch.index == _touch_index:
+		_touch_index = -1
+		var was_dragging := _dragging
+		_end_press()
+		if was_dragging:
+			_suppress_click = true
+			if is_instance_valid(get_viewport()):
+				get_viewport().set_input_as_handled()
+
+
+func _handle_drag_motion(pos: Vector2, delta_time: float) -> void:
+	if not _pressing:
+		return
+	if not _dragging:
+		if pos.distance_to(_press_pos) < DRAG_THRESHOLD:
+			return
+		_dragging = true
+		_ensure_drag_cursor()
+		Input.set_default_cursor_shape(Input.CURSOR_DRAG)
+	var delta := pos - _last_pos
+	_last_pos = pos
+	if delta.length_squared() > 0.0:
+		_pan += delta
+		_clamp_pan()
+		_apply_transform()
+		_velocity = delta / maxf(delta_time, 0.001)
+	get_viewport().set_input_as_handled()
+
+
+func _end_press() -> void:
+	_pressing = false
+	_dragging = false
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+func _stop_dragging() -> void:
+	_pressing = false
+	_dragging = false
+	_touch_index = -1
+	_velocity = Vector2.ZERO
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+static func _ensure_drag_cursor() -> void:
+	if _drag_cursor_ready:
+		return
+	Input.set_custom_mouse_cursor(CURSOR_GRAB_TEXTURE, Input.CURSOR_DRAG, CURSOR_HOTSPOT)
+	_drag_cursor_ready = true
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_update_inertia(delta)
+	if not _pulse_styles.is_empty():
+		_pulse_time += delta
+		var glow := 0.5 + 0.5 * sin(_pulse_time * 4.0)
+		var mix := 0.15 + 0.45 * glow
+		for entry in _pulse_styles:
+			var style := entry.get("style") as StyleBoxFlat
+			var base: Color = entry.get("base", COLOR_GOLD)
+			var button := entry.get("button") as Button
+			if style != null:
+				style.border_color = base.lerp(Color.WHITE, mix)
+			if button != null and is_instance_valid(button):
+				button.queue_redraw()
+
+
+func _update_inertia(delta: float) -> void:
+	if _pressing or _dragging:
+		return
+	if _velocity.length_squared() < 4.0:
+		_velocity = Vector2.ZERO
+		return
+	_pan += _velocity * delta
+	_clamp_pan()
+	_apply_transform()
+	_velocity *= exp(-INERTIA_DECAY * delta)
+
+
+func _apply_zoom(target_zoom: float, anchor_local: Vector2) -> void:
+	_kill_view_tween()
+	var world_before := (anchor_local - _pan) / _zoom
+	_zoom = clampf(target_zoom, MIN_ZOOM, MAX_ZOOM)
+	_pan = anchor_local - world_before * _zoom
+	_clamp_pan()
+	_apply_transform()
+
+
+func _apply_transform() -> void:
+	if _tree_canvas == null:
+		return
+	_tree_canvas.position = _pan
+	_tree_canvas.scale = Vector2.ONE * _zoom
+
+
+func _clamp_pan() -> void:
+	var view_size := _tree_viewport.size
+	if view_size.x <= 1.0 or view_size.y <= 1.0:
+		return
+	var margin := PAN_MARGIN * _zoom
+	_pan.x = clampf(_pan.x, -margin, view_size.x + margin)
+	_pan.y = clampf(_pan.y, -margin, view_size.y + margin)
+
+
+func _kill_view_tween() -> void:
+	if _view_tween != null and _view_tween.is_valid():
+		_view_tween.kill()
+	_view_tween = null
+
+
+func _on_viewport_resized() -> void:
+	if _tree_viewport == null:
+		return
+	var new_size := _tree_viewport.size
+	if _last_view_size.x > 1.0 and _last_view_size.y > 1.0:
+		_pan += (new_size - _last_view_size) * 0.5
+		_clamp_pan()
+		_apply_transform()
+	_last_view_size = new_size
+
+
+func _on_zoom_button_pressed(factor: float) -> void:
+	if _tree_viewport.size.x <= 1.0:
+		return
+	_apply_zoom(_zoom * factor, _tree_viewport.size * 0.5)
+
+
+func _on_zoom_reset_pressed() -> void:
+	_animate_view(Vector2.ZERO, INITIAL_ZOOM, true)
+
+
+func _animate_view(world_center: Vector2, target_zoom: float, animated: bool) -> void:
+	var view_size := _tree_viewport.size
+	if view_size.x <= 1.0 or view_size.y <= 1.0:
+		view_size = Vector2(900.0, 600.0)
+	var target_pan := view_size * 0.5 - world_center * target_zoom
+	_kill_view_tween()
+	_velocity = Vector2.ZERO
+	if not animated:
+		_zoom = target_zoom
+		_pan = target_pan
+		_clamp_pan()
+		_apply_transform()
+		return
+	var start_pan := _pan
+	var start_zoom := _zoom
+	_view_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_view_tween.tween_method(
+		_tween_view.bind(start_pan, target_pan, start_zoom, target_zoom),
+		0.0,
+		1.0,
+		VIEW_TWEEN_DURATION
+	)
+
+
+func _tween_view(
+	t: float, start_pan: Vector2, target_pan: Vector2, start_zoom: float, target_zoom: float
+) -> void:
+	_pan = start_pan.lerp(target_pan, t)
+	_zoom = lerpf(start_zoom, target_zoom, t)
+	_clamp_pan()
+	_apply_transform()
+
+
+func _center_view(animated: bool) -> void:
+	_animate_view(Vector2.ZERO, INITIAL_ZOOM, animated)
 
 
 func show_shop() -> void:
@@ -107,240 +502,398 @@ func show_shop() -> void:
 	_update_gems_label()
 	_ensure_selection()
 	_build_tree()
-	_build_tower_cards()
 	_refresh_inspector()
+	_last_view_size = _tree_viewport.size
+	_center_view(false)
+	call_deferred("_deferred_center_on_open")
 
 
-func _show_tab(towers: bool, animate: bool = true) -> void:
-	_showing_towers = towers
-	_skills_page.visible = not towers
-	_towers_page.visible = towers
-	_inspector.visible = not towers
-	_skills_tab.theme_type_variation = &"GhostButton" if towers else &"PrimaryFlatButton"
-	_towers_tab.theme_type_variation = &"PrimaryFlatButton" if towers else &"GhostButton"
-
-	# El tab seleccionado ocupa 2/3 del ancho y el otro 1/3.
-	var skills_ratio := 1.0 if towers else 2.0
-	var towers_ratio := 2.0 if towers else 1.0
-	if animate:
-		if _tab_tween != null and _tab_tween.is_valid():
-			_tab_tween.kill()
-		_tab_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_tab_tween.tween_property(_skills_tab, "size_flags_stretch_ratio", skills_ratio, TAB_ANIM_DURATION)
-		_tab_tween.tween_property(_towers_tab, "size_flags_stretch_ratio", towers_ratio, TAB_ANIM_DURATION)
-	else:
-		_skills_tab.size_flags_stretch_ratio = skills_ratio
-		_towers_tab.size_flags_stretch_ratio = towers_ratio
-
-	if towers:
-		_build_tower_cards()
-	else:
-		_build_tree()
-		_refresh_inspector()
+func _deferred_center_on_open() -> void:
+	await get_tree().process_frame
+	if visible:
+		_last_view_size = _tree_viewport.size
+		_center_view(false)
 
 
 func _update_gems_label() -> void:
 	_gems_label.text = str(Wallet.get_balance(Wallet.GEMS))
 
 
+## Al abrir, prioriza un nodo comprable; si no hay, tower_arrow o enemy_gold.
 func _ensure_selection() -> void:
-	if MetaProgress.get_upgrade(_selected_id) != null:
+	var current := MetaProgress.get_upgrade(_selected_id)
+	if current != null and MetaProgress.can_buy(current):
 		return
-	var all := MetaProgress.get_upgrades()
-	if not all.is_empty():
-		_selected_id = all[0].id
+	for upgrade in MetaProgress.get_upgrades():
+		if MetaProgress.can_buy(upgrade):
+			_selected_id = upgrade.id
+			return
+	if current != null:
+		return
+	var fallback := MetaProgress.get_upgrade(&"tower_arrow")
+	if fallback == null:
+		fallback = MetaProgress.get_upgrade(&"enemy_gold")
+	if fallback == null:
+		var all := MetaProgress.get_upgrades()
+		if not all.is_empty():
+			fallback = all[0]
+	if fallback != null:
+		_selected_id = fallback.id
 
 
-# --- Árbol de habilidades ---------------------------------------------------
+func _update_summary() -> void:
+	var towers_owned := 0
+	var towers_total := 0
+	var upgrades_current := 0
+	var upgrades_total := 0
+	for upgrade in MetaProgress.get_upgrades():
+		if upgrade.node_kind == UpgradeData.NodeKind.TOWER_UNLOCK:
+			towers_total += 1
+			if MetaProgress.get_level(upgrade.id) > 0:
+				towers_owned += 1
+		else:
+			upgrades_current += MetaProgress.get_level(upgrade.id)
+			upgrades_total += upgrade.max_level
+	_summary_label.text = "Torres: %d/%d · Mejoras: %d/%d" % [
+		towers_owned,
+		towers_total,
+		upgrades_current,
+		upgrades_total,
+	]
+
+
+# --- Lienzo y nodos ---------------------------------------------------------
 
 func _build_tree() -> void:
-	if _rebuilding_tree:
-		return
-	_rebuilding_tree = true
 	_node_buttons.clear()
-	_node_badges.clear()
-	for child in _tree_area.get_children():
-		_tree_area.remove_child(child)
+	_node_pills.clear()
+	_node_pill_labels.clear()
+	_node_pill_styles.clear()
+	_node_pill_borders.clear()
+	_pulse_styles.clear()
+	for child in _tree_canvas.get_children():
+		_tree_canvas.remove_child(child)
 		child.queue_free()
 
-	var tree_width := _tree_area.size.x
-	if tree_width < 200.0:
-		tree_width = TREE_FALLBACK_WIDTH
-	var column_width := (
-		(tree_width - COLUMN_GAP * float(BRANCH_ORDER.size() - 1)) / float(BRANCH_ORDER.size())
-	)
+	var upgrades := MetaProgress.get_upgrades()
 
 	_lines = TreeLines.new()
 	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_lines.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_tree_area.add_child(_lines)
+	_lines.position = Vector2.ZERO
+	_lines.size = Vector2(1.0, 1.0)
+	var sector_labels: Array[Dictionary] = []
+	for sector in SECTORS:
+		sector_labels.append({
+			"pos": Vector2.from_angle(deg_to_rad(float(sector["label_angle"]))) * float(sector["label_radius"]),
+			"label": sector["label"],
+			"color": sector["color"],
+		})
+	_lines.sector_labels = sector_labels
+	var root_links: Array[Vector2] = []
+	for root_id in ROOT_IDS:
+		var root_node := MetaProgress.get_upgrade(root_id)
+		if root_node != null:
+			root_links.append(root_node.tree_pos)
+	_lines.root_links = root_links
+	_tree_canvas.add_child(_lines)
+
+	for upgrade in upgrades:
+		_make_node(upgrade)
 
 	var connections: Array[Dictionary] = []
-	for branch_index in BRANCH_ORDER.size():
-		var branch := BRANCH_ORDER[branch_index]
-		var column_x := float(branch_index) * (column_width + COLUMN_GAP)
-		_add_branch_header(branch, column_x, column_width)
-
-		var upgrades := MetaProgress.get_branch_upgrades(branch)
-		upgrades.sort_custom(_sort_by_tier_and_lane)
-		var rects: Dictionary = {}
-		for upgrade in upgrades:
-			var node_rect := _node_rect(upgrade, column_x, column_width)
-			_make_node(upgrade, node_rect.position)
-			rects[upgrade.id] = node_rect
-
-		for upgrade in upgrades:
-			if upgrade.tier < 2:
+	for upgrade in upgrades:
+		var child_owned := MetaProgress.get_level(upgrade.id) >= 1
+		for prereq_id in upgrade.prerequisites:
+			var prereq := MetaProgress.get_upgrade(prereq_id)
+			if prereq == null:
 				continue
-			var target_rect: Rect2 = rects.get(upgrade.id, Rect2())
-			for prereq_id in _visual_parents(upgrade):
-				var source_rect: Rect2 = rects.get(prereq_id, Rect2())
-				connections.append(_make_connection(source_rect, target_rect, upgrade))
+			var prereq_owned := MetaProgress.get_level(prereq_id) >= 1
+			connections.append({
+				"from": prereq.tree_pos,
+				"to": upgrade.tree_pos,
+				"prereq_owned": prereq_owned,
+				"both_owned": prereq_owned and child_owned,
+			})
 
 	_lines.connections = connections
 	_lines.queue_redraw()
-	_rebuilding_tree = false
+	_rebuilt_once = true
+	_update_summary()
 
 
-## Padres visuales de un nodo: sus prerrequisitos o, en keystones, todo el T2 de la rama.
-func _visual_parents(upgrade: UpgradeData) -> Array[StringName]:
-	var parents: Array[StringName] = []
-	if not upgrade.prerequisites.is_empty():
-		parents.assign(upgrade.prerequisites)
-		return parents
-	if upgrade.tier == 3:
-		for other in MetaProgress.get_branch_upgrades(upgrade.branch):
-			if other.tier == 2:
-				parents.append(other.id)
-	return parents
+func _node_size(upgrade: UpgradeData) -> float:
+	match upgrade.node_kind:
+		UpgradeData.NodeKind.TOWER_UNLOCK:
+			return NODE_SIZE_TOWER
+		UpgradeData.NodeKind.KEYSTONE:
+			return NODE_SIZE_KEYSTONE
+	return NODE_SIZE_DEFAULT
 
 
-func _sort_by_tier_and_lane(a: UpgradeData, b: UpgradeData) -> bool:
-	if a.tier != b.tier:
-		return a.tier < b.tier
-	return a.grid_col < b.grid_col
+func _icon_size(upgrade: UpgradeData) -> float:
+	match upgrade.node_kind:
+		UpgradeData.NodeKind.TOWER_UNLOCK:
+			return ICON_SIZE_TOWER
+		UpgradeData.NodeKind.KEYSTONE:
+			return ICON_SIZE_KEYSTONE
+	return ICON_SIZE_DEFAULT
 
 
-func _node_rect(upgrade: UpgradeData, column_x: float, column_width: float) -> Rect2:
-	var row := clampi(upgrade.tier - 1, 0, ROW_Y.size() - 1)
-	var y := ROW_Y[row]
-	var x := column_x
-	if upgrade.tier == 2:
-		var lane := clampi(upgrade.grid_col, 0, 1)
-		x += 18.0 + float(lane) * (column_width - NODE_SIZE - 36.0)
-	else:
-		x += (column_width - NODE_SIZE) * 0.5
-	return Rect2(Vector2(x, y), Vector2(NODE_SIZE, NODE_SIZE))
+func _pill_width(upgrade: UpgradeData) -> float:
+	match upgrade.node_kind:
+		UpgradeData.NodeKind.TOWER_UNLOCK:
+			return 132.0
+		UpgradeData.NodeKind.KEYSTONE:
+			return 92.0
+	return 100.0
 
 
-func _make_connection(source: Rect2, target: Rect2, upgrade: UpgradeData) -> Dictionary:
-	return {
-		"from": source.get_center() + Vector2(0.0, source.size.y * 0.5 + NODE_BADGE_HEIGHT + 2.0),
-		"to": target.get_center() - Vector2(0.0, target.size.y * 0.5 + 2.0),
-		"unlocked": MetaProgress.is_node_unlocked(upgrade),
-	}
+func _make_node(upgrade: UpgradeData) -> void:
+	var node_size := _node_size(upgrade)
+	var icon_size := _icon_size(upgrade)
+	var pill_width := _pill_width(upgrade)
 
-
-func _add_branch_header(branch: StringName, column_x: float, column_width: float) -> void:
-	var header := VBoxContainer.new()
-	header.position = Vector2(column_x, 0.0)
-	header.size = Vector2(column_width, 48.0)
-	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	header.add_theme_constant_override("separation", 0)
-
-	var name_label := Label.new()
-	name_label.text = BRANCH_NAMES.get(branch, String(branch))
-	name_label.add_theme_font_size_override("font_size", 20)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_child(name_label)
-
-	var pts_label := Label.new()
-	pts_label.text = "%d pts" % MetaProgress.get_branch_points(branch)
-	pts_label.add_theme_color_override("font_color", COLOR_GOLD)
-	pts_label.add_theme_font_size_override("font_size", 15)
-	pts_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_child(pts_label)
-
-	_tree_area.add_child(header)
-
-
-func _make_node(upgrade: UpgradeData, node_position: Vector2) -> void:
-	var holder := VBoxContainer.new()
-	holder.position = node_position
-	holder.size = Vector2(NODE_SIZE, NODE_SIZE + NODE_BADGE_HEIGHT)
+	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_theme_constant_override("separation", 2)
+	holder.position = upgrade.tree_pos - Vector2(pill_width * 0.5, node_size * 0.5)
+	holder.size = Vector2(pill_width, node_size + PILL_HEIGHT + 4.0)
 
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(NODE_SIZE, NODE_SIZE)
-	button.icon = upgrade.icon
-	button.expand_icon = true
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.add_theme_constant_override("icon_max_width", 34)
+	button.position = Vector2((pill_width - node_size) * 0.5, 0.0)
+	button.size = Vector2(node_size, node_size)
+	button.custom_minimum_size = Vector2(node_size, node_size)
 	button.focus_mode = Control.FOCUS_NONE
 	button.tooltip_text = upgrade.display_name
-	button.gui_input.connect(_on_node_gui_input.bind(upgrade))
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.pressed.connect(_on_node_pressed.bind(upgrade))
 	holder.add_child(button)
 
-	var badge := Label.new()
-	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.add_theme_font_size_override("font_size", 14)
-	holder.add_child(badge)
+	var icon := TextureRect.new()
+	icon.texture = upgrade.icon
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.position = Vector2((node_size - icon_size) * 0.5, (node_size - icon_size) * 0.5)
+	icon.size = Vector2(icon_size, icon_size)
+	button.add_child(icon)
+
+	# Pill opaco debajo del círculo: nunca lo tapan líneas ni otros textos.
+	var pill := PanelContainer.new()
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.z_index = 5
+	pill.position = Vector2(0.0, node_size + 2.0)
+	pill.custom_minimum_size = Vector2(pill_width, PILL_HEIGHT)
+	pill.size = Vector2(pill_width, PILL_HEIGHT)
+	holder.add_child(pill)
+
+	var pill_label := Label.new()
+	pill_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pill_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pill_label.clip_text = true
+	pill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill_label.add_theme_font_size_override("font_size", 11)
+	pill.add_child(pill_label)
+
+	_tree_canvas.add_child(holder)
 	_node_buttons[upgrade.id] = button
-	_node_badges[upgrade.id] = badge
+	_node_pills[upgrade.id] = pill
+	_node_pill_labels[upgrade.id] = pill_label
+	_style_node(button, pill, pill_label, upgrade)
 
-	_tree_area.add_child(holder)
-	_style_node(button, badge, upgrade)
+
+func _short_tower_name(upgrade: UpgradeData) -> String:
+	var tower := upgrade.unlocks_tower
+	var source := tower.display_name if tower != null else upgrade.display_name
+	for prefix in ["Torre de ", "Torre ", "Bobina de "]:
+		if source.begins_with(prefix):
+			source = source.substr(prefix.length())
+			break
+	return source
 
 
-func _style_node(button: Button, badge: Label, upgrade: UpgradeData) -> void:
+func _make_pill_style(border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = COLOR_PILL_BG
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 4.0
+	style.content_margin_right = 4.0
+	style.content_margin_top = 1.0
+	style.content_margin_bottom = 1.0
+	return style
+
+
+func _style_node(button: Button, pill: PanelContainer, pill_label: Label, upgrade: UpgradeData) -> void:
 	var level := MetaProgress.get_level(upgrade.id)
 	var unlocked := MetaProgress.is_node_unlocked(upgrade)
+	var owned := level > 0
+	var affordable := MetaProgress.can_buy(upgrade)
+	var is_tower := upgrade.node_kind == UpgradeData.NodeKind.TOWER_UNLOCK
 	var is_keystone := upgrade.node_kind == UpgradeData.NodeKind.KEYSTONE
-	var selected := upgrade.id == _selected_id
+	var is_selected := upgrade.id == _selected_id
 
 	var bg := COLOR_NODE_BG
-	var border := COLOR_STEEL
-	if unlocked:
-		bg = COLOR_NODE_BG_OWNED if level > 0 else COLOR_NODE_BG_UNLOCKED
-		border = COLOR_EMERALD
-	if is_keystone:
-		border = COLOR_GOLD
-	if selected:
-		border = border.lightened(0.35)
+	if owned:
+		bg = COLOR_NODE_BG_OWNED
+	elif unlocked:
+		bg = COLOR_NODE_BG_UNLOCKED
 
-	var radius := int(NODE_SIZE * 0.5) if is_keystone else (14 if upgrade.tier == 2 else 10)
-	var border_width := 3 if selected else 2
-	button.add_theme_stylebox_override("normal", _make_node_style(bg, border, radius, border_width))
+	var border := COLOR_STEEL
+	if is_tower:
+		border = COLOR_EMERALD if owned else COLOR_CYAN
+	elif is_keystone:
+		border = COLOR_VIOLET if owned else COLOR_AMBER
+	elif owned:
+		border = COLOR_EMERALD
+	elif unlocked:
+		border = COLOR_EMERALD.darkened(0.25)
+	if affordable:
+		border = COLOR_GOLD
+	if is_selected:
+		border = COLOR_SELECTED
+
+	var border_width := 2
+	if is_tower:
+		border_width = 4
+	elif is_keystone or upgrade.node_kind == UpgradeData.NodeKind.NOTABLE:
+		border_width = 3
+	var glow := 0.0
+	if is_tower or is_keystone or is_selected:
+		glow = 8.0 if is_selected else 6.0
+	if affordable:
+		glow = maxf(glow, 5.0)
+
+	var normal := _make_node_style(bg, border, border_width, glow)
+	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override(
-		"hover", _make_node_style(bg.lightened(0.06), border.lightened(0.15), radius, border_width)
+		"hover",
+		_make_node_style(bg.lightened(0.06), border.lightened(0.15), border_width, glow)
 	)
 	button.add_theme_stylebox_override(
-		"pressed", _make_node_style(bg.darkened(0.12), border, radius, border_width)
+		"pressed",
+		_make_node_style(bg.darkened(0.12), border, border_width, glow)
 	)
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	button.modulate = Color.WHITE if unlocked else Color(0.62, 0.66, 0.72)
+	button.tooltip_text = upgrade.display_name
 
-	badge.text = "Nv %d/%d" % [level, upgrade.max_level]
-	if level > 0:
-		badge.add_theme_color_override("font_color", COLOR_GOLD)
+	if affordable:
+		_pulse_styles.append({"style": normal, "base": COLOR_GOLD, "button": button})
+
+	# Color de estado para el borde del pill.
+	var pill_border := COLOR_PILL_LOCKED_BORDER
+	var pill_text_color := COLOR_TEXT_MUTED
+	if affordable:
+		pill_border = COLOR_GOLD
+		pill_text_color = COLOR_GOLD
+	elif owned:
+		pill_border = COLOR_VIOLET if is_keystone else COLOR_EMERALD
+		pill_text_color = COLOR_GOLD if not is_tower else COLOR_EMERALD
 	elif unlocked:
-		badge.add_theme_color_override("font_color", COLOR_EMERALD)
-	else:
-		badge.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
+		pill_border = COLOR_EMERALD.darkened(0.15)
+		pill_text_color = COLOR_EMERALD
+
+	var pill_style := _make_pill_style(pill_border)
+	pill.add_theme_stylebox_override("panel", pill_style)
+	_node_pill_styles[upgrade.id] = pill_style
+	_node_pill_borders[upgrade.id] = pill_border
+	pill_label.add_theme_color_override("font_color", pill_text_color)
+
+	if is_tower:
+		var short_name := _short_tower_name(upgrade)
+		if owned:
+			pill_label.text = "%s · ACTIVA" % short_name
+		elif unlocked:
+			pill_label.text = "%s · 💎 %d" % [short_name, MetaProgress.get_upgrade_cost(upgrade.id)]
+		else:
+			pill_label.text = "%s · 🔒" % short_name
+		return
+	if is_keystone:
+		if owned:
+			pill_label.text = "1/1"
+		elif unlocked:
+			pill_label.text = "💎 %d" % MetaProgress.get_upgrade_cost(upgrade.id)
+		else:
+			pill_label.text = "🔒"
+		return
+
+	var text := "%d/%d" % [level, upgrade.max_level]
+	if level < upgrade.max_level and unlocked:
+		text += " · 💎 %d" % MetaProgress.get_upgrade_cost(upgrade.id)
+	pill_label.text = text
 
 
-func _make_node_style(bg: Color, border: Color, radius: int, border_width: int) -> StyleBoxFlat:
+func _make_node_style(bg: Color, border: Color, border_width: int, glow: float) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg
 	style.border_color = border
 	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(radius)
-	style.content_margin_left = 6.0
-	style.content_margin_top = 6.0
-	style.content_margin_right = 6.0
-	style.content_margin_bottom = 6.0
+	style.set_corner_radius_all(999)
+	style.content_margin_left = 4.0
+	style.content_margin_top = 4.0
+	style.content_margin_right = 4.0
+	style.content_margin_bottom = 4.0
+	if glow > 0.0:
+		style.shadow_color = Color(border.r, border.g, border.b, 0.34)
+		style.shadow_size = int(glow)
 	return style
+
+
+## Re-estila los nodos existentes sin destruir el árbol.
+func _restyle_nodes() -> void:
+	_pulse_styles.clear()
+	for key in _node_buttons:
+		var button := _node_buttons[key] as Button
+		var pill := _node_pills.get(key) as PanelContainer
+		var pill_label := _node_pill_labels.get(key) as Label
+		var upgrade := MetaProgress.get_upgrade(key)
+		if (
+			button != null and is_instance_valid(button)
+			and pill != null and is_instance_valid(pill)
+			and pill_label != null and is_instance_valid(pill_label)
+			and upgrade != null
+		):
+			_style_node(button, pill, pill_label, upgrade)
+	# Las conexiones dependen del estado de compra.
+	if _lines != null and is_instance_valid(_lines):
+		var connections: Array[Dictionary] = []
+		for upgrade in MetaProgress.get_upgrades():
+			var child_owned := MetaProgress.get_level(upgrade.id) >= 1
+			for prereq_id in upgrade.prerequisites:
+				var prereq := MetaProgress.get_upgrade(prereq_id)
+				if prereq == null:
+					continue
+				var prereq_owned := MetaProgress.get_level(prereq_id) >= 1
+				connections.append({
+					"from": prereq.tree_pos,
+					"to": upgrade.tree_pos,
+					"prereq_owned": prereq_owned,
+					"both_owned": prereq_owned and child_owned,
+				})
+		_lines.connections = connections
+		_lines.queue_redraw()
+
+
+# --- Navegación -------------------------------------------------------------
+
+func _sector_center(sector_key: StringName) -> Vector2:
+	var sum := Vector2.ZERO
+	var count := 0
+	for upgrade in MetaProgress.get_upgrades():
+		if upgrade.sector == sector_key:
+			sum += upgrade.tree_pos
+			count += 1
+	if count == 0:
+		return Vector2.ZERO
+	return sum / float(count)
+
+
+func _on_sector_pressed(sector_key: StringName) -> void:
+	if sector_key == &"all":
+		_animate_view(Vector2.ZERO, ALL_ZOOM, true)
+		return
+	_animate_view(_sector_center(sector_key), SECTOR_ZOOM, true)
 
 
 # --- Inspector --------------------------------------------------------------
@@ -364,6 +917,10 @@ func _refresh_inspector() -> void:
 		return
 
 	var level := MetaProgress.get_level(upgrade.id)
+	var is_tower := (
+		upgrade.node_kind == UpgradeData.NodeKind.TOWER_UNLOCK
+		and upgrade.unlocks_tower != null
+	)
 
 	var icon := TextureRect.new()
 	icon.texture = upgrade.icon
@@ -379,145 +936,84 @@ func _refresh_inspector() -> void:
 	title.add_theme_font_size_override("font_size", 26)
 	_inspector_box.add_child(title)
 
-	var kind := Label.new()
-	kind.text = "%s · %s" % [
-		_kind_name(upgrade),
-		BRANCH_NAMES.get(upgrade.branch, String(upgrade.branch)),
-	]
-	kind.add_theme_font_size_override("font_size", 16)
-	kind.add_theme_color_override(
-		"font_color",
-		COLOR_GOLD if upgrade.node_kind == UpgradeData.NodeKind.KEYSTONE else COLOR_EMERALD
-	)
-	_inspector_box.add_child(kind)
-
-	var level_label := Label.new()
-	level_label.text = "Nivel %d / %d" % [level, upgrade.max_level]
-	level_label.add_theme_font_size_override("font_size", 17)
-	level_label.add_theme_color_override("font_color", COLOR_GOLD)
-	_inspector_box.add_child(level_label)
-
-	_add_requirements(upgrade)
-
-	# Separador sutil entre el estado y la descripción.
-	var separator := HSeparator.new()
-	separator.modulate = Color(1.0, 1.0, 1.0, 0.35)
-	_inspector_box.add_child(separator)
+	var chips := HBoxContainer.new()
+	chips.add_theme_constant_override("separation", 8)
+	chips.add_child(_make_chip(_kind_name(upgrade), _kind_color(upgrade)))
+	chips.add_child(_make_chip(
+		String(SECTOR_NAMES.get(upgrade.sector, String(upgrade.sector))),
+		COLOR_TEXT_DIM
+	))
+	_inspector_box.add_child(chips)
 
 	var description := Label.new()
 	description.text = upgrade.description
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.add_theme_font_size_override("font_size", 17)
+	description.add_theme_font_size_override("font_size", 16)
 	description.add_theme_color_override("font_color", COLOR_TEXT_DIM)
 	_inspector_box.add_child(description)
 
-	var effect := Label.new()
-	var next_level := mini(level + 1, upgrade.max_level)
-	if level >= upgrade.max_level:
-		effect.text = "Efecto: %s (máximo)" % upgrade.get_current_bonus_text(level)
+	if is_tower:
+		_add_tower_info(upgrade, level)
 	else:
-		effect.text = "Actual: %s\nSiguiente: %s" % [
-			upgrade.get_current_bonus_text(level),
-			upgrade.get_current_bonus_text(next_level),
-		]
-	effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	effect.add_theme_font_size_override("font_size", 16)
-	effect.add_theme_color_override("font_color", COLOR_EMERALD)
-	_inspector_box.add_child(effect)
+		_add_upgrade_info(upgrade, level)
 
-	if not MetaProgress.is_maxed(upgrade):
-		var cost := MetaProgress.get_upgrade_cost(upgrade.id)
-		var status_text := ""
-		if not MetaProgress.is_node_unlocked(upgrade):
-			status_text = "Cumplí los requisitos"
-		elif not Wallet.can_afford(Wallet.GEMS, cost):
-			status_text = "Te faltan %d gemas" % (cost - Wallet.get_balance(Wallet.GEMS))
-		if not status_text.is_empty():
-			var status := Label.new()
-			status.text = status_text
-			status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			status.add_theme_font_size_override("font_size", 15)
-			status.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
-			_inspector_footer.add_child(status)
-
-	_inspector_footer.add_child(_make_buy_button(upgrade))
-
-
-func _make_buy_button(upgrade: UpgradeData) -> Button:
-	var button := Button.new()
-	button.theme_type_variation = &"PrimaryFlatButton"
-	button.custom_minimum_size = Vector2(0, 44)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.tooltip_text = upgrade.description
-	if MetaProgress.is_maxed(upgrade):
-		_add_button_content(button, "Máx.", "", false)
-		button.disabled = true
-		return button
-	var cost := MetaProgress.get_upgrade_cost(upgrade.id)
-	var locked := not MetaProgress.is_node_unlocked(upgrade)
-	_add_button_content(button, "Bloqueado" if locked else "Comprar", str(cost), true)
-	button.disabled = not MetaProgress.can_buy(upgrade)
-	if not button.disabled:
-		button.pressed.connect(_on_buy_pressed.bind(upgrade))
-	return button
-
-
-## Contenido centrado y compacto del botón: prefijo opcional + ícono de gemas + costo.
-func _add_button_content(button: Button, prefix: String, cost_text: String, show_gems: bool) -> void:
-	var content := HBoxContainer.new()
-	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.set_anchors_preset(Control.PRESET_FULL_RECT)
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 6)
-	if not prefix.is_empty():
-		content.add_child(_make_button_label(prefix))
-	if show_gems:
-		var gem := TextureRect.new()
-		gem.custom_minimum_size = Vector2(20, 20)
-		gem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		gem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		gem.texture = ICON_GEMS
-		gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(gem)
-	if not cost_text.is_empty():
-		content.add_child(_make_button_label(cost_text))
-	button.add_child(content)
-
-
-func _make_button_label(text: String) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 18)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
+	_add_footer(upgrade, is_tower)
 
 
 func _kind_name(upgrade: UpgradeData) -> String:
-	match upgrade.node_kind:
-		UpgradeData.NodeKind.NOTABLE:
-			return "Notable"
-		UpgradeData.NodeKind.KEYSTONE:
-			return "Keystone"
-	return "Conector"
+	if upgrade.node_kind == UpgradeData.NodeKind.TOWER_UNLOCK:
+		return "Torre"
+	if upgrade.node_kind == UpgradeData.NodeKind.KEYSTONE:
+		return "Keystone"
+	if upgrade.target == UpgradeData.Target.TOWER:
+		return "Mejora de Torre"
+	return "Mejora General"
 
 
-## Panel de requisitos pendientes: solo se muestra con el nodo aún bloqueado.
-func _add_requirements(upgrade: UpgradeData) -> void:
-	if MetaProgress.is_node_unlocked(upgrade):
-		return
-	if upgrade.required_branch_points <= 0 and upgrade.prerequisites.is_empty():
-		return
+func _kind_color(upgrade: UpgradeData) -> Color:
+	if upgrade.node_kind == UpgradeData.NodeKind.TOWER_UNLOCK:
+		return COLOR_CYAN
+	if upgrade.node_kind == UpgradeData.NodeKind.KEYSTONE:
+		return COLOR_VIOLET
+	if upgrade.target == UpgradeData.Target.TOWER:
+		return COLOR_EMERALD
+	return COLOR_GOLD
 
+
+func _make_chip(text: String, color: Color) -> PanelContainer:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(color.r, color.g, color.b, 0.14)
+	style.border_color = Color(color.r, color.g, color.b, 0.55)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 10.0
+	style.content_margin_right = 10.0
+	style.content_margin_top = 3.0
+	style.content_margin_bottom = 3.0
+
+	var chip := PanelContainer.new()
+	chip.add_theme_stylebox_override("panel", style)
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", color.lightened(0.2))
+	chip.add_child(label)
+	return chip
+
+
+## Devuelve el VBox interior de un panel informativo para añadirle filas.
+func _make_info_panel(title: String, accent: Color = COLOR_GOLD) -> VBoxContainer:
 	var style := StyleBoxFlat.new()
 	style.bg_color = COLOR_PANEL_SLATE
-	style.border_color = COLOR_AMBER
+	style.border_color = Color(accent.r, accent.g, accent.b, 0.55)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(8)
-	style.content_margin_left = 10.0
-	style.content_margin_top = 8.0
-	style.content_margin_right = 10.0
-	style.content_margin_bottom = 8.0
+	style.content_margin_left = 12.0
+	style.content_margin_top = 10.0
+	style.content_margin_right = 12.0
+	style.content_margin_bottom = 10.0
 
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", style)
@@ -528,127 +1024,160 @@ func _add_requirements(upgrade: UpgradeData) -> void:
 	panel.add_child(box)
 
 	var header := Label.new()
-	header.text = "REQUISITOS"
-	header.add_theme_font_size_override("font_size", 14)
-	header.add_theme_color_override("font_color", COLOR_AMBER)
+	header.text = title
+	header.add_theme_font_size_override("font_size", 13)
+	header.add_theme_color_override("font_color", accent)
 	box.add_child(header)
-
-	if upgrade.required_branch_points > 0:
-		var required := upgrade.required_branch_points
-		var current := MetaProgress.get_branch_points(upgrade.branch)
-		if current < required:
-			box.add_child(_make_requirement_row(false, "%d pts en %s (%d/%d)" % [
-				required,
-				BRANCH_NAMES.get(upgrade.branch, String(upgrade.branch)),
-				mini(current, required),
-				required,
-			]))
-			var bar := ProgressBar.new()
-			bar.custom_minimum_size = Vector2(0, 6)
-			bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			bar.show_percentage = false
-			bar.min_value = 0
-			bar.max_value = required
-			bar.value = mini(current, required)
-			box.add_child(bar)
-			# Los T2 piden puntos de rama y además el T1 previo: mostramos solo
-			# los puntos para no duplicar dos requisitos que miden lo mismo.
-			return
-
-	for prereq_id in upgrade.prerequisites:
-		var level := MetaProgress.get_level(prereq_id)
-		if level >= 1:
-			continue
-		var prereq := MetaProgress.get_upgrade(prereq_id)
-		var prereq_name := prereq.display_name if prereq != null else String(prereq_id)
-		box.add_child(_make_requirement_row(false, "%s (Nv %d/1)" % [prereq_name, mini(level, 1)]))
+	return box
 
 
-func _make_requirement_row(met: bool, text: String) -> HBoxContainer:
+func _make_stat_row(label_text: String, value_text: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 0)
-	var mark := Label.new()
-	mark.text = "✓ " if met else "✗ "
-	mark.add_theme_font_size_override("font_size", 16)
-	mark.add_theme_color_override("font_color", COLOR_EMERALD if met else COLOR_AMBER)
-	row.add_child(mark)
-	var body := Label.new()
-	body.text = text
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_theme_font_size_override("font_size", 16)
-	body.add_theme_color_override("font_color", COLOR_TEXT_DIM)
-	row.add_child(body)
+	var name_label := Label.new()
+	name_label.text = label_text
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.add_theme_font_size_override("font_size", 15)
+	name_label.add_theme_color_override("font_color", COLOR_TEXT_DIM)
+	row.add_child(name_label)
+	var value_label := Label.new()
+	value_label.text = value_text
+	value_label.add_theme_font_size_override("font_size", 15)
+	value_label.add_theme_color_override("font_color", Color("#F2F0EB"))
+	row.add_child(value_label)
 	return row
 
 
-# --- Pestaña de torres ------------------------------------------------------
-
-func _build_tower_cards() -> void:
-	for child in _towers_list.get_children():
-		_towers_list.remove_child(child)
-		child.queue_free()
-	for tower in SHOP_TOWERS:
-		if tower != null and not tower.unlocked_by_default:
-			_towers_list.add_child(_make_tower_card(tower))
+func _format_number(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return str(int(roundf(value)))
+	return "%.1f" % value
 
 
-func _make_tower_card(tower_data: TowerData) -> PanelContainer:
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"CardPanel"
+func _add_tower_info(upgrade: UpgradeData, level: int) -> void:
+	var tower := upgrade.unlocks_tower
+	var level_data: TowerLevelData = null
+	if not tower.upgrade_levels.is_empty():
+		level_data = tower.upgrade_levels[0]
+	var damage_mult := level_data.damage_mult if level_data != null else 1.0
+	var rate_mult := level_data.fire_rate_mult if level_data != null else 1.0
+	var range_mult := level_data.attack_range_mult if level_data != null else 1.0
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	card.add_child(row)
+	var state := Label.new()
+	if level > 0:
+		state.text = "Desbloqueada"
+		state.add_theme_color_override("font_color", COLOR_EMERALD)
+	else:
+		state.text = "Costo: %d gemas" % tower.gems_cost
+		state.add_theme_color_override("font_color", COLOR_GOLD)
+	state.add_theme_font_size_override("font_size", 17)
+	_inspector_box.add_child(state)
 
-	var icon := TextureRect.new()
-	icon.custom_minimum_size = Vector2(56, 56)
-	icon.texture = tower_data.icon
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(icon)
+	var stats := _make_info_panel("STATS BASE", COLOR_CYAN)
+	stats.add_child(_make_stat_row("Oro", str(tower.cost)))
+	stats.add_child(_make_stat_row("Daño", _format_number(tower.damage * damage_mult)))
+	stats.add_child(_make_stat_row("Cadencia", "%.2f/s" % (tower.fire_rate * rate_mult)))
+	stats.add_child(_make_stat_row("Alcance", _format_number(tower.attack_range * range_mult)))
 
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("separation", 4)
 
-	var title := Label.new()
-	title.text = tower_data.display_name
-	title.add_theme_font_size_override("font_size", 22)
-	info.add_child(title)
+func _add_upgrade_info(upgrade: UpgradeData, level: int) -> void:
+	var level_label := Label.new()
+	level_label.text = "Nivel %d / %d" % [level, upgrade.max_level]
+	level_label.add_theme_font_size_override("font_size", 18)
+	level_label.add_theme_color_override("font_color", COLOR_GOLD)
+	_inspector_box.add_child(level_label)
 
-	var description := Label.new()
-	description.text = tower_data.description
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.add_theme_color_override("font_color", COLOR_TEXT_DIM)
-	description.add_theme_font_size_override("font_size", 16)
-	info.add_child(description)
-	row.add_child(info)
+	var effect_panel := _make_info_panel("EFECTO", COLOR_EMERALD)
+	var current := Label.new()
+	current.text = "Actual: %s" % upgrade.get_current_bonus_text(level)
+	current.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	current.add_theme_font_size_override("font_size", 15)
+	current.add_theme_color_override("font_color", COLOR_EMERALD)
+	effect_panel.add_child(current)
+	if level < upgrade.max_level:
+		var next := Label.new()
+		next.text = "Siguiente: %s" % upgrade.get_current_bonus_text(level + 1)
+		next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		next.add_theme_font_size_override("font_size", 15)
+		next.add_theme_color_override("font_color", COLOR_TEXT_DIM)
+		effect_panel.add_child(next)
+	else:
+		var maxed := Label.new()
+		maxed.text = "Nivel máximo alcanzado"
+		maxed.add_theme_font_size_override("font_size", 15)
+		maxed.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
+		effect_panel.add_child(maxed)
 
+	if not MetaProgress.is_node_unlocked(upgrade):
+		var req_panel := _make_info_panel("REQUISITOS FALTANTES", COLOR_AMBER)
+		var missing := _missing_requirements(upgrade)
+		for requirement in missing:
+			var row := Label.new()
+			row.text = "• %s" % requirement
+			row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			row.add_theme_font_size_override("font_size", 15)
+			row.add_theme_color_override("font_color", COLOR_AMBER)
+			req_panel.add_child(row)
+		if missing.is_empty():
+			var ok := Label.new()
+			ok.text = "Cumplí los requisitos"
+			ok.add_theme_font_size_override("font_size", 15)
+			ok.add_theme_color_override("font_color", COLOR_AMBER)
+			req_panel.add_child(ok)
+
+
+func _missing_requirements(upgrade: UpgradeData) -> Array[String]:
+	var result: Array[String] = []
+	if upgrade.required_branch_points > 0:
+		var current := MetaProgress.get_branch_points(upgrade.branch)
+		if current < upgrade.required_branch_points:
+			result.append("%d pts en %s (%d/%d)" % [
+				upgrade.required_branch_points,
+				String(SECTOR_NAMES.get(upgrade.branch, String(upgrade.branch))),
+				mini(current, upgrade.required_branch_points),
+				upgrade.required_branch_points,
+			])
+	for prereq_id in upgrade.prerequisites:
+		if MetaProgress.get_level(prereq_id) >= 1:
+			continue
+		var prereq := MetaProgress.get_upgrade(prereq_id)
+		var prereq_name := prereq.display_name if prereq != null else String(prereq_id)
+		result.append(prereq_name)
+	return result
+
+
+func _add_footer(upgrade: UpgradeData, is_tower: bool) -> void:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(130, 44)
-	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.theme_type_variation = &"PrimaryFlatButton"
-	if MetaProgress.is_tower_unlocked(tower_data):
-		button.text = "Desbloqueada"
+	button.custom_minimum_size = Vector2(0, 52)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 18)
+	button.tooltip_text = upgrade.description
+
+	if MetaProgress.is_maxed(upgrade):
+		button.text = "Torre desbloqueada" if is_tower else "Nivel máximo"
+		button.disabled = true
+	elif not MetaProgress.is_node_unlocked(upgrade):
+		button.text = "Bloqueado (faltan requisitos)"
 		button.disabled = true
 	else:
-		_add_button_content(button, "", str(tower_data.gems_cost), true)
-		button.disabled = not Wallet.can_afford(Wallet.GEMS, tower_data.gems_cost)
-		button.tooltip_text = tower_data.description
-		button.pressed.connect(_on_unlock_tower_pressed.bind(tower_data))
-	row.add_child(button)
-	return card
+		var cost := MetaProgress.get_upgrade_cost(upgrade.id)
+		var balance := Wallet.get_balance(Wallet.GEMS)
+		if cost > balance:
+			button.text = "Faltan %d gemas" % (cost - balance)
+			button.disabled = true
+		else:
+			var prefix := "Desbloquear Torre" if is_tower else "Mejorar"
+			button.text = "%s (%d gemas)" % [prefix, cost]
+			button.disabled = false
+			button.pressed.connect(_on_buy_pressed.bind(upgrade))
+	_inspector_footer.add_child(button)
 
 
 # --- Callbacks --------------------------------------------------------------
 
-func _on_node_gui_input(event: InputEvent, upgrade: UpgradeData) -> void:
-	if not (event is InputEventMouseButton):
-		return
-	var mouse_event := event as InputEventMouseButton
-	if mouse_event.button_index != MOUSE_BUTTON_LEFT or not mouse_event.pressed:
+func _on_node_pressed(upgrade: UpgradeData) -> void:
+	if _suppress_click:
+		_suppress_click = false
 		return
 
 	_selected_id = upgrade.id
@@ -657,9 +1186,7 @@ func _on_node_gui_input(event: InputEvent, upgrade: UpgradeData) -> void:
 
 	# Doble clic real o dos clics seguidos sobre el mismo nodo en menos de 400 ms.
 	var now := Time.get_ticks_msec()
-	var is_double := mouse_event.double_click or (
-		_last_click_id == upgrade.id and now - _last_click_msec <= 400
-	)
+	var is_double := _last_click_id == upgrade.id and now - _last_click_msec <= 400
 	_last_click_id = upgrade.id
 	_last_click_msec = now
 	if not is_double:
@@ -671,19 +1198,9 @@ func _on_node_gui_input(event: InputEvent, upgrade: UpgradeData) -> void:
 		_shake_node(upgrade.id)
 
 
-## Re-estila los nodos existentes sin destruir el árbol.
-func _restyle_nodes() -> void:
-	for key in _node_buttons:
-		var button: Button = _node_buttons[key]
-		var badge: Label = _node_badges.get(key)
-		var upgrade := MetaProgress.get_upgrade(key)
-		if is_instance_valid(button) and is_instance_valid(badge) and upgrade != null:
-			_style_node(button, badge, upgrade)
-
-
 ## Sacudida horizontal sutil cuando el nodo no se puede comprar.
 func _shake_node(id: StringName) -> void:
-	var button: Button = _node_buttons.get(id)
+	var button := _node_buttons.get(id) as Button
 	if button == null or not is_instance_valid(button):
 		return
 	var base_x := button.position.x
@@ -698,30 +1215,25 @@ func _on_buy_pressed(upgrade: UpgradeData) -> void:
 	_try_buy_upgrade(upgrade)
 
 
-func _on_unlock_tower_pressed(tower_data: TowerData) -> void:
-	if MetaProgress.try_unlock_tower(tower_data):
-		AudioManager.play_sfx(&"upgrade")
-		_pulse_gems_pill()
-
-
 ## Compra la mejora y dispara el feedback. Devuelve false si no se pudo.
 func _try_buy_upgrade(upgrade: UpgradeData) -> bool:
 	if not MetaProgress.buy(upgrade):
 		return false
 	AudioManager.play_sfx(&"upgrade")
 	# buy() emite `changed` y reconstruye el árbol antes de volver: animamos el botón nuevo.
-	_play_purchase_feedback(upgrade.id)
+	_play_purchase_feedback(upgrade)
 	return true
 
 
-func _play_purchase_feedback(upgrade_id: StringName) -> void:
+func _play_purchase_feedback(upgrade: UpgradeData) -> void:
 	# Espera un frame para que el árbol reconstruido tenga tamaño asignado.
 	await get_tree().process_frame
-	var button: Button = _node_buttons.get(upgrade_id)
+	var button := _node_buttons.get(upgrade.id) as Button
 	if button != null and is_instance_valid(button):
 		_animate_bought_node(button)
-		_spawn_float_text(upgrade_id, "+1 Nv")
-	_pulse_gems_pill()
+		var is_tower := upgrade.node_kind == UpgradeData.NodeKind.TOWER_UNLOCK
+		_spawn_float_text(upgrade.id, "Torre desbloqueada" if is_tower else "+1 Nv")
+		_pulse_gems_pill()
 
 
 func _animate_bought_node(button: Button) -> void:
@@ -737,8 +1249,8 @@ func _animate_bought_node(button: Button) -> void:
 
 
 func _spawn_float_text(upgrade_id: StringName, text: String) -> void:
-	var button: Button = _node_buttons.get(upgrade_id)
-	if button == null or not is_instance_valid(button):
+	var upgrade := MetaProgress.get_upgrade(upgrade_id)
+	if upgrade == null:
 		return
 	var label := Label.new()
 	label.text = text
@@ -746,8 +1258,8 @@ func _spawn_float_text(upgrade_id: StringName, text: String) -> void:
 	label.z_index = 10
 	label.add_theme_font_size_override("font_size", 16)
 	label.add_theme_color_override("font_color", COLOR_GOLD)
-	label.position = button.global_position - _tree_area.global_position + Vector2(0, -6)
-	_tree_area.add_child(label)
+	label.position = upgrade.tree_pos + Vector2(-50.0, -_node_size(upgrade) * 0.5 - 22.0)
+	_tree_canvas.add_child(label)
 	var tween := create_tween()
 	tween.bind_node(label)
 	tween.set_parallel(true)
@@ -774,24 +1286,14 @@ func _on_progress_changed() -> void:
 	if not visible:
 		return
 	_build_tree()
-	_build_tower_cards()
 	_refresh_inspector()
-
-
-func _on_tower_unlocked(_tower_id: StringName) -> void:
-	if visible:
-		_build_tower_cards()
 
 
 func _on_balance_changed(currency: StringName, _value: int) -> void:
 	if currency != Wallet.GEMS:
 		return
 	_update_gems_label()
-	if visible and not _showing_towers:
-		_refresh_inspector()
-
-
-func _on_tree_area_resized() -> void:
-	if not visible or _showing_towers or _rebuilding_tree:
+	if not visible:
 		return
-	_build_tree()
+	_restyle_nodes()
+	_refresh_inspector()

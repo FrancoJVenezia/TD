@@ -64,6 +64,10 @@ func _hit() -> void:
 		_explode(global_position)
 	elif is_instance_valid(target):
 		target.apply_damage(damage_info)
+		var vfx_parent := get_parent() as Node3D
+		CombatVfx.spawn_impact_burst(
+			vfx_parent, global_position, Color(1.0, 0.82, 0.45), 5, 1.2, 0.07, 0.24, false
+		)
 	queue_free()
 
 
@@ -77,3 +81,6 @@ func _explode(impact: Vector3) -> void:
 	var color: Color = CombatVfx.COLOR_FROST if damage_info.has_effect_on(StatId.MOVE_SPEED) \
 		else CombatVfx.COLOR_EXPLOSION
 	CombatVfx.spawn_pulse(parent, impact, damage_info.splash_radius, color)
+	CombatVfx.spawn_impact_burst(
+		parent, impact + Vector3.UP * 0.2, CombatVfx.COLOR_EXPLOSION, 12, 1.8, 0.1, 0.34
+	)
